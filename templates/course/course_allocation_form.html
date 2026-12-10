@@ -28,10 +28,18 @@
                         <option value="{{ code }}" {% if current_division == code %}selected{% endif %}>{{ name }}</option>
                         {% endfor %}
                     </select>
+                    <label for="streamSelect" class="form-label mt-2">{% trans 'Class stream' %}</label>
+                    <select name="sub_class" id="streamSelect" class="form-select browser-default custom-select" onchange="this.form.submit()">
+                        <option value="">{% trans 'Whole class level / no stream' %}</option>
+                        {% for stream in class_streams %}
+                        <option value="{{ stream.pk }}" {% if current_stream == stream.pk|stringformat:'s' %}selected{% endif %}>{{ stream }}</option>
+                        {% endfor %}
+                    </select>
                 </form>
 
                 <form action="" method="POST">{% csrf_token %}
                       {{ form.teacher|as_crispy_field }}
+                      {{ form.sub_class|as_crispy_field }}
                       {{ form.courses|as_crispy_field }}
                         
                     {% for course in form.courses.all %}{{ course }}{% endfor %}

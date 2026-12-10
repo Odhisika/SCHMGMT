@@ -273,15 +273,18 @@ class CourseAllocationFormView(CreateView):
         division = self.request.GET.get('division')
         if division:
             kwargs['division_filter'] = division
+        stream_id = self.request.GET.get("sub_class")
+        if stream_id:
+            kwargs.setdefault("initial", {}).update({"sub_class": stream_id})
             
         return kwargs
 
     def form_valid(self, form):
         teacher = form.cleaned_data["teacher"]
         selected_courses = form.cleaned_data["courses"]
-        allocation = CourseAllocation.objects.filter(teacher=teacher).first()
-        if allocation is None:
-            allocation = CourseAllocation.objects.create(teacher=teacher)
+        allocation, _ = CourseAllocation.objects.get_or_create(
+            teacher=teacher, sub_class=form.cleaned_data.get("sub_class")
+        )
         # New allocation adds subjects to this teacher's current set; replacing
         # the set here silently removed subjects already assigned to them.
         allocation.courses.add(*selected_courses)
@@ -298,6 +301,11 @@ class CourseAllocationFormView(CreateView):
         context["title"] = "Assign Course"
         context["division_choices"] = get_division_choices(self.request.school)
         context["current_division"] = self.request.GET.get('division', '')
+        context["current_stream"] = self.request.GET.get("sub_class", "")
+        from accounts.models import SubClass
+        context["class_streams"] = SubClass.objects.filter(
+            school=self.request.school, is_active=True
+        ).order_by("level", "display_order", "name")
         return context
 
 
@@ -351,7 +359,7 @@ class CourseAllocationFilterView(FilterView):
 @login_required
 @lecturer_required
 def edit_allocated_course(request, pk):
-    allocation = get_object_or_404(CourseAllocation, pk=pk)
+    allocation = get_object_or_404(CourseAllocation, pk=pk, teacher__school=request.school)
     if request.method == "POST":
         form = EditCourseAllocationForm(
             request.POST, instance=allocation, request=request
@@ -363,17 +371,29 @@ def edit_allocated_course(request, pk):
         messages.error(request, "Correct the error(s) below.")
     else:
         form = EditCourseAllocationForm(instance=allocation, request=request)
+    from accounts.models import SubClass
     return render(
         request,
         "course/course_allocation_form.html",
-        {"title": "Edit Course Allocation", "form": form},
+        {
+            "title": "Edit Course Allocation",
+            "form": form,
+            "class_streams": SubClass.objects.filter(
+                school=request.school, is_active=True
+            ).order_by("level", "display_order", "name"),
+            "current_stream": request.GET.get(
+                "sub_class", str(allocation.sub_class_id or "")
+            ),
+            "division_choices": get_division_choices(request.school),
+            "current_division": request.GET.get("division", ""),
+        },
     )
 
 
 @login_required
 @lecturer_required
 def deallocate_course(request, pk):
-    allocation = get_object_or_404(CourseAllocation, pk=pk)
+    allocation = get_object_or_404(CourseAllocation, pk=pk, teacher__school=request.school)
     allocation.delete()
     messages.success(request, "Successfully deallocated courses.")
     return redirect("course_allocation_view")

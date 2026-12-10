@@ -234,6 +234,14 @@ class CourseAllocation(models.Model):
         on_delete=models.CASCADE,
         related_name="allocated_teacher",
     )
+    sub_class = models.ForeignKey(
+        "accounts.SubClass",
+        on_delete=models.CASCADE,
+        related_name="course_allocations",
+        null=True,
+        blank=True,
+        help_text=_("Optional class stream; leave blank for a whole class level."),
+    )
     # Keep lecturer field for backward compatibility
     @property
     def lecturer(self):

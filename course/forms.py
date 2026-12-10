@@ -2,6 +2,7 @@ from django import forms
 from accounts.models import User
 from core.models import Term
 from .models import Program, Course, CourseAllocation, Upload, UploadVideo, LessonNote
+from accounts.models import SubClass
 
 
 class ProgramForm(forms.ModelForm):
@@ -62,10 +63,15 @@ class CourseAllocationForm(forms.ModelForm):
         widget=forms.Select(attrs={"class": "browser-default custom-select"}),
         label="Teacher",
     )
+    sub_class = forms.ModelChoiceField(
+        queryset=SubClass.objects.none(), required=False,
+        widget=forms.Select(attrs={"class": "browser-default custom-select"}),
+        label="Class stream",
+    )
 
     class Meta:
         model = CourseAllocation
-        fields = ["teacher", "courses"]
+        fields = ["teacher", "sub_class", "courses"]
 
     def __init__(self, *args, **kwargs):
         request = kwargs.pop("request", None)
@@ -74,15 +80,28 @@ class CourseAllocationForm(forms.ModelForm):
         
         if request:
             teachers = User.objects.filter(is_lecturer=True, school=request.school)
-            courses = Course.objects.filter(school=request.school).order_by("program", "level")
-            
-            # Filter out courses that already have a teacher assigned
-            # We want 1:1 teacher-course mapping per level
-            allocated_course_ids = CourseAllocation.objects.filter(
-                teacher__school=request.school
-            ).values_list('courses__id', flat=True)
-            
-            courses = courses.exclude(id__in=allocated_course_ids)
+            courses = Course.objects.filter(school=request.school).order_by("program", "level", "title")
+            streams = SubClass.objects.filter(school=request.school, is_active=True).order_by("level", "display_order", "name")
+            self.fields["sub_class"].queryset = streams
+            selected_stream = None
+            stream_id = self.data.get("sub_class") or self.initial.get("sub_class")
+            if stream_id:
+                selected_stream = streams.filter(pk=stream_id).first()
+            if selected_stream:
+                courses = courses.filter(level=selected_stream.level)
+                # A course may be taught by different teachers in different streams.
+                occupied_ids = CourseAllocation.objects.filter(
+                    teacher__school=request.school,
+                    sub_class=selected_stream,
+                ).values_list("courses__id", flat=True)
+                courses = courses.exclude(id__in=occupied_ids)
+            else:
+                # Streamless allocation is the whole-level assignment (used by
+                # JHS and schools without configured streams).
+                occupied_ids = CourseAllocation.objects.filter(
+                    teacher__school=request.school, sub_class__isnull=True
+                ).values_list("courses__id", flat=True)
+                courses = courses.exclude(id__in=occupied_ids)
             
             # Apply Division Filter if present
             if division_filter:
@@ -111,6 +130,14 @@ class CourseAllocationForm(forms.ModelForm):
             self.fields["teacher"].queryset = User.objects.filter(is_lecturer=True)
             self.fields["courses"].queryset = Course.objects.all().order_by("level")
 
+    def clean(self):
+        cleaned = super().clean()
+        stream = cleaned.get("sub_class")
+        courses = cleaned.get("courses")
+        if stream and courses and courses.exclude(level=stream.level).exists():
+            self.add_error("courses", "Selected subjects must belong to the selected class level.")
+        return cleaned
+
 
 class EditCourseAllocationForm(forms.ModelForm):
     courses = forms.ModelMultipleChoiceField(
@@ -123,10 +150,15 @@ class EditCourseAllocationForm(forms.ModelForm):
         widget=forms.Select(attrs={"class": "browser-default custom-select"}),
         label="Teacher",
     )
+    sub_class = forms.ModelChoiceField(
+        queryset=SubClass.objects.none(), required=False,
+        widget=forms.Select(attrs={"class": "browser-default custom-select"}),
+        label="Class stream",
+    )
 
     class Meta:
         model = CourseAllocation
-        fields = ["teacher", "courses"]
+        fields = ["teacher", "sub_class", "courses"]
 
     def __init__(self, *args, **kwargs):
         request = kwargs.pop("request", None)
@@ -134,22 +166,32 @@ class EditCourseAllocationForm(forms.ModelForm):
         if request:
             teachers = User.objects.filter(is_lecturer=True, school=request.school)
             self.fields["teacher"].queryset = teachers
+            self.fields["sub_class"].queryset = SubClass.objects.filter(
+                school=request.school, is_active=True
+            ).order_by("level", "display_order", "name")
             courses_qs = Course.objects.filter(school=request.school).order_by(
                 "program", "level"
             )
 
-            # Filter out courses allocated to OTHER teachers
-            # We want 1:1 teacher-course mapping per level
-            allocated_to_others = CourseAllocation.objects.filter(
-                teacher__school=request.school
-            ).exclude(teacher=self.instance.teacher)
-            
-            other_allocated_ids = allocated_to_others.values_list('courses__id', flat=True)
-            courses_qs = courses_qs.exclude(id__in=other_allocated_ids)
-
-            # If we are editing, filter courses by the teacher's department
-            if self.instance and self.instance.teacher.department:
-                courses_qs = courses_qs.filter(program=self.instance.teacher.department)
+            stream = self.instance.sub_class if self.instance else None
+            selected_stream_id = self.data.get("sub_class") or request.GET.get("sub_class")
+            if selected_stream_id:
+                stream = self.fields["sub_class"].queryset.filter(pk=selected_stream_id).first()
+                if stream and not self.is_bound:
+                    self.initial["sub_class"] = stream.pk
+            if stream:
+                courses_qs = courses_qs.filter(level=stream.level)
+                occupied_ids = CourseAllocation.objects.filter(
+                    teacher__school=request.school, sub_class=stream
+                ).exclude(pk=self.instance.pk).values_list("courses__id", flat=True)
+                courses_qs = courses_qs.exclude(id__in=occupied_ids)
+            else:
+                occupied_ids = CourseAllocation.objects.filter(
+                    teacher__school=request.school, sub_class__isnull=True
+                ).exclude(pk=self.instance.pk).values_list("courses__id", flat=True)
+                courses_qs = courses_qs.exclude(id__in=occupied_ids)
+                if self.instance and self.instance.teacher.department:
+                    courses_qs = courses_qs.filter(program=self.instance.teacher.department)
 
             self.fields["courses"].queryset = courses_qs
 
@@ -162,6 +204,14 @@ class EditCourseAllocationForm(forms.ModelForm):
         else:
             self.fields["teacher"].queryset = User.objects.filter(is_lecturer=True)
             self.fields["courses"].queryset = Course.objects.all().order_by("level")
+
+    def clean(self):
+        cleaned = super().clean()
+        stream = cleaned.get("sub_class")
+        courses = cleaned.get("courses")
+        if stream and courses and courses.exclude(level=stream.level).exists():
+            self.add_error("courses", "Selected subjects must belong to the selected class level.")
+        return cleaned
 
 
 # Upload files to specific course
