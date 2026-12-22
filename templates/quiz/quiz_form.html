@@ -1,152 +1,168 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
-{% load i18n %}
-
-{% block title %}{% trans 'Quiz Form' %} | {{ course }}{% endblock %}
+{% load i18n crispy_forms_tags static %}
+{% block title %}{% trans 'Quiz Form' %} | {{ course }}{% endblock title %}
 
 {% block content %}
+<main class="qz-page">
+    <nav class="qz-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Programs' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ course.get_absolute_url }}">{{ course }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Quiz Form' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Quiz Form' %}</li>
-    </ol>
-</nav>
+    <header class="qz-heading">
+        <div>
+            <p class="qz-eyebrow">{% trans 'Quiz setup' %}</p>
+            <h1>{% trans 'Quiz Form For' %} <span class="qz-course-name">{{ course|truncatechars:25 }}</span></h1>
+            <p class="qz-intro">{{ course.code }}</p>
+        </div>
+    </header>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-0">{% trans 'Quiz Form For' %} <strong>{{ course|truncatechars:25 }}</strong></h2>
-        <p class="text-muted small mb-0">{{ course.code }}</p>
-    </div>
-</div>
+    {% include 'snippets/messages.html' %}
 
+    <form action="" method="POST" novalidate>
+        {% csrf_token %}
+        <div hidden>{{ form.course }}{{ form.questions }}</div>
 
-<form action="" method="POST">{% csrf_token %}
-    <!-- Hidden fields -->
-    <div hidden>
-        {{ form.course }}
-        {{ form.questions }}
-    </div>
-
-    <div class="row g-4">
-
-        <!-- LEFT: Quiz Details -->
-        <div class="col-lg-6">
-            <div class="card h-100 border-0 shadow-sm">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0"><i class="fas fa-edit me-2 text-primary"></i>{% trans 'Quiz Details' %}</h5>
+        <div class="qz-form-grid">
+            <section class="qz-form-panel">
+                <div class="qz-form-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Content' %}</p>
+                    <h2><i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Quiz Details' %}</h2>
                 </div>
-                <div class="card-body">
+                <div class="qz-form-panel-body">
                     {{ form.category|as_crispy_field }}
                     {{ form.title|as_crispy_field }}
                     {{ form.pass_mark|as_crispy_field }}
                     {{ form.description|as_crispy_field }}
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- RIGHT: Settings -->
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0"><i class="fas fa-cog me-2 text-secondary"></i>{% trans 'Quiz Settings' %}</h5>
-                </div>
-                <div class="card-body">
-                    {{ form.random_order|as_crispy_field }}
-                    {{ form.answers_at_end|as_crispy_field }}
-                    {{ form.exam_paper|as_crispy_field }}
-                    {{ form.single_attempt|as_crispy_field }}
-                    {{ form.max_attempts|as_crispy_field }}
-                    {{ form.allow_review_after_submission|as_crispy_field }}
-                </div>
-            </div>
-
-            <!-- Draft and publish status -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0">
-                        <i class="fas fa-eye-slash me-2 text-warning"></i>{% trans 'Visibility' %}
-                    </h5>
-                </div>
-                <div class="card-body">
-                    {{ form.draft|as_crispy_field }}
-                    <div class="alert alert-info small py-2 mt-1">
-                        <i class="fas fa-info-circle me-1"></i>
-                        {% trans 'Draft quizzes are hidden from students. Set a "Publish At" date below to auto-publish on schedule.' %}
+            <div class="qz-form-stack">
+                <section class="qz-form-panel">
+                    <div class="qz-form-panel-header">
+                        <p class="qz-panel-eyebrow">{% trans 'Behavior' %}</p>
+                        <h2><i class="fas fa-sliders-h" aria-hidden="true"></i>{% trans 'Quiz Settings' %}</h2>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
+                    <div class="qz-form-panel-body">
+                        {{ form.random_order|as_crispy_field }}
+                        {{ form.answers_at_end|as_crispy_field }}
+                        {{ form.exam_paper|as_crispy_field }}
+                        {{ form.single_attempt|as_crispy_field }}
+                        {{ form.max_attempts|as_crispy_field }}
+                        {{ form.allow_review_after_submission|as_crispy_field }}
+                    </div>
+                </section>
 
-    <!-- SCHEDULING AND TIMING ROW -->
-    <div class="row g-4 mt-1">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0"><i class="fas fa-stopwatch me-2 text-danger"></i>{% trans 'Time Limit' %}</h5>
+                <section class="qz-form-panel">
+                    <div class="qz-form-panel-header">
+                        <p class="qz-panel-eyebrow">{% trans 'Visibility' %}</p>
+                        <h2><i class="fas fa-eye-slash" aria-hidden="true"></i>{% trans 'Draft & publish' %}</h2>
+                    </div>
+                    <div class="qz-form-panel-body">
+                        {{ form.draft|as_crispy_field }}
+                        <p class="qz-help"><i class="fas fa-circle-info" aria-hidden="true"></i>{% trans 'Draft quizzes are hidden from students. Set a "Publish At" date below to auto-publish on schedule.' %}</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="qz-form-panel">
+                <div class="qz-form-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Timing' %}</p>
+                    <h2><i class="fas fa-stopwatch" aria-hidden="true"></i>{% trans 'Time Limit' %}</h2>
                 </div>
-                <div class="card-body">
+                <div class="qz-form-panel-body">
                     {{ form.time_limit_minutes|as_crispy_field }}
-                    <div class="alert alert-warning small py-2 mt-1">
-                        <i class="fas fa-exclamation-triangle me-1"></i>
-                        {% trans 'When the time runs out, the student\'s quiz is automatically submitted.' %}
-                    </div>
+                    <p class="qz-help qz-help-warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>{% trans 'When the time runs out, the student’s quiz is automatically submitted.' %}</p>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2 text-success"></i>{% trans 'Availability Window' %}</h5>
+            <section class="qz-form-panel">
+                <div class="qz-form-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Schedule' %}</p>
+                    <h2><i class="fas fa-calendar-days" aria-hidden="true"></i>{% trans 'Availability Window' %}</h2>
                 </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{% trans 'Publish At' %} <small class="text-muted fw-normal">({% trans 'optional' %})</small></label>
+                <div class="qz-form-panel-body">
+                    <div class="qz-field">
+                        <label class="qz-label" for="{{ form.available_from.id_for_label }}">{% trans 'Publish At' %} <span class="qz-optional">{% trans 'optional' %}</span></label>
                         {{ form.available_from }}
-                        {% if form.available_from.errors %}
-                        <div class="text-danger small mt-1">{{ form.available_from.errors }}</div>
-                        {% endif %}
-                        <small class="text-muted d-block mt-1">{% trans 'Quiz becomes visible to students at this time.' %}</small>
+                        {% if form.available_from.errors %}<div class="qz-field-error">{{ form.available_from.errors }}</div>{% endif %}
+                        <p class="qz-help-sm">{% trans 'Quiz becomes visible to students at this time.' %}</p>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{% trans 'Close At' %} <small class="text-muted fw-normal">({% trans 'optional' %})</small></label>
+                    <div class="qz-field">
+                        <label class="qz-label" for="{{ form.available_until.id_for_label }}">{% trans 'Close At' %} <span class="qz-optional">{% trans 'optional' %}</span></label>
                         {{ form.available_until }}
-                        {% if form.available_until.errors %}
-                        <div class="text-danger small mt-1">{{ form.available_until.errors }}</div>
-                        {% endif %}
-                        <small class="text-muted d-block mt-1">{% trans 'After this time, students can no longer attempt the quiz (review only).' %}</small>
+                        {% if form.available_until.errors %}<div class="qz-field-error">{{ form.available_until.errors }}</div>{% endif %}
+                        <p class="qz-help-sm">{% trans 'After this time, students can no longer attempt the quiz (review only).' %}</p>
                     </div>
-                    <div class="mb-1">
-                        <label class="form-label fw-semibold">{% trans 'Show Correct Answers After' %} <small class="text-muted fw-normal">({% trans 'optional' %})</small></label>
+                    <div class="qz-field">
+                        <label class="qz-label" for="{{ form.show_correct_answers_after.id_for_label }}">{% trans 'Show Correct Answers After' %} <span class="qz-optional">{% trans 'optional' %}</span></label>
                         {{ form.show_correct_answers_after }}
-                        {% if form.show_correct_answers_after.errors %}
-                        <div class="text-danger small mt-1">{{ form.show_correct_answers_after.errors }}</div>
-                        {% endif %}
-                        <small class="text-muted d-block mt-1">{% trans 'Correct answers will be revealed in review mode after this date.' %}</small>
+                        {% if form.show_correct_answers_after.errors %}<div class="qz-field-error">{{ form.show_correct_answers_after.errors }}</div>{% endif %}
+                        <p class="qz-help-sm">{% trans 'Correct answers will be revealed in review mode after this date.' %}</p>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
 
-    <div class="d-flex flex-wrap gap-2 mt-4 mb-5">
-        <button class="btn btn-primary px-5" type="submit">
-            <i class="fas fa-save me-2"></i>{% trans 'Save & Continue' %}
-        </button>
-        {% if form.instance.pk %}
-        <a href="{% url 'quiz_questions' slug=course.slug quiz_id=form.instance.pk %}" class="btn btn-outline-primary px-4">
-            <i class="fas fa-list-ol me-2"></i>{% trans 'Manage Questions' %}
-            ({{ form.instance.get_questions.count }})
-        </a>
-        {% endif %}
-        <a href="{% url 'quiz_index' course.slug %}" class="btn btn-light px-4">{% trans 'Cancel' %}</a>
-    </div>
-</form>
+        <div class="qz-form-actions">
+            <button class="qz-btn qz-btn-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save & Continue' %}</button>
+            {% if form.instance.pk %}
+            <a href="{% url 'quiz_questions' slug=course.slug quiz_id=form.instance.pk %}" class="qz-btn qz-btn-secondary"><i class="fas fa-list-ol" aria-hidden="true"></i>{% trans 'Manage Questions' %} ({{ form.instance.get_questions.count }})</a>
+            {% endif %}
+            <a href="{% url 'quiz_index' course.slug %}" class="qz-btn qz-btn-ghost">{% trans 'Cancel' %}</a>
+        </div>
+    </form>
+</main>
 
-{% endblock %}
+<style>
+    .qz-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qz-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qz-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qz-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qz-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .qz-eyebrow, .qz-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qz-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .qz-course-name { color: #64748b; font-size: .6em; font-weight: 600; letter-spacing: 0; }
+    .qz-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; }
+    .qz-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .qz-form-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .qz-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .qz-form-panel-header { padding: 20px 22px 0; }
+    .qz-form-panel-header h2 { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .qz-form-panel-header h2 i { color: #5b7aa6; font-size: .9em; }
+    .qz-form-panel-body { padding: 20px 22px 22px; }
+    .qz-form-panel .form-label, .qz-label { display: block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .qz-form-panel .form-control, .qz-form-panel select, .qz-form-panel textarea { border-color: #cfd9e5; border-radius: 8px; font-size: .88rem; }
+    .qz-form-panel .form-control:focus, .qz-form-panel select:focus, .qz-form-panel textarea:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .qz-form-panel .form-check-input { width: 18px; height: 18px; margin-top: 0; }
+    .qz-form-panel .form-check-label { font-size: .86rem; color: #334155; }
+    .qz-optional { color: #94a3b8; font-weight: 500; font-size: .78rem; }
+    .qz-field { margin-bottom: 16px; }
+    .qz-field:last-child { margin-bottom: 0; }
+    .qz-help { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 10px 12px; border-radius: 7px; background: #f4f8ff; color: #475569; font-size: .8rem; line-height: 1.6; }
+    .qz-help i { color: #2563eb; margin-top: 2px; }
+    .qz-help-warn { background: #fffaf0; }
+    .qz-help-warn i { color: #b45309; }
+    .qz-help-sm { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .78rem; line-height: 1.5; }
+    .qz-field-error { margin-top: 5px; color: #b42318; font-size: .8rem; }
+    .qz-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .qz-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .qz-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .qz-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .qz-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .qz-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    @media (max-width: 991.98px) { .qz-form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .qz-page { padding: 10px 0 40px; } .qz-form-actions { flex-direction: column; } .qz-btn { justify-content: center; } }
+</style>
+{% endblock content %}

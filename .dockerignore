@@ -1,0 +1,12 @@
+.git
+.agents
+.agent
+.codex
+.aws
+.freebuff
+venv
+__pycache__
+*.py[cod]
+*.bak
+staticfiles
+.pytest_cache

@@ -1,16 +1,29 @@
 {% load i18n %}
 {% if filter.form %}
-
-<form action="" method="get">
-    <div class="d-flex flex-wrap align-items-center">
+<form action="" method="get" class="ds-filter-form">
+    <div class="ds-filter-row">
         {% for field in filter.form %}
-        <div class="mb-2 me-2">
+        <div class="ds-filter-field">
             {{ field }}
         </div>
         {% endfor %}
-        <button class="btn btn-sm mb-2" type="submit">
-            <i class="fa fa-sliders"></i> {% trans 'Filter' %}
+        <button class="ds-filter-submit" type="submit">
+            <i class="fas fa-sliders" aria-hidden="true"></i> {% trans 'Filter' %}
         </button>
     </div>
 </form>
+<style>
+    .ds-filter-form { margin: 0; }
+    .ds-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .ds-filter-field { min-width: 180px; flex: 0 1 240px; }
+    .ds-filter-field .form-control, .ds-filter-field .form-select, .ds-filter-field input, .ds-filter-field select {
+        min-height: 40px; border: 1px solid #cfd9e5; border-radius: 8px; font-size: .86rem; color: #334155;
+    }
+    .ds-filter-field .form-control:focus, .ds-filter-field .form-select:focus, .ds-filter-field input:focus, .ds-filter-field select:focus {
+        border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0;
+    }
+    .ds-filter-submit { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid #d5e1ef; border-radius: 8px; background: #fff; color: #334155; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .ds-filter-submit:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .ds-filter-field { flex: 1 1 100%; min-width: 0; } .ds-filter-submit { width: 100%; justify-content: center; } }
+</style>
 {% endif %}

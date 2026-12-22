@@ -1,9 +1,25 @@
 {% extends 'base.html' %}
-{% block title %}PayLike{% endblock title %}
-{% load static %}
+{% load i18n static %}
+{% block title %}{% trans 'Paylike' %} | {% trans 'Learning management system' %}{% endblock %}
 
 {% block content %}
-<div class="container">
-	<center><h1>PayLike</h1></center>
-</div>
-{% endblock content %}
+<main class="pg-page" style="max-width:760px;margin:0 auto;padding:18px 8px 56px;color:#0f172a;">
+    <nav style="display:flex;align-items:center;gap:10px;margin:0 0 20px;color:#64748b;font-size:.82rem;flex-wrap:wrap;" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}" style="color:#2563eb;font-weight:600;text-decoration:none;">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'payment_gateways' %}" style="color:#2563eb;font-weight:600;text-decoration:none;">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Paylike' %}</span>
+    </nav>
+    <section style="border:1px solid #e2e8f0;border-radius:10px;background:#fff;overflow:hidden;">
+        <div style="padding:18px 22px;border-bottom:1px solid #edf2f7;background:#fbfdff;">
+            <p style="margin:0 0 8px;color:#5a6d87;font-size:.73rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;">{% trans 'Payment gateway' %}</p>
+            <h1 style="margin:0;color:#172554;font-size:1.3rem;font-weight:700;">{% trans 'Paylike' %}</h1>
+        </div>
+        <div style="padding:24px 22px;">
+            <p style="margin:0 0 18px;color:#64748b;font-size:.9rem;line-height:1.7;">{% trans 'Paylike payment integration is not fully configured on this page yet.' %}</p>
+            <a href="{% url 'payment_gateways' %}" style="display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:8px;font-size:.84rem;font-weight:600;text-decoration:none;border:1px solid #d5e1ef;color:#334155;background:#fff;">{% trans 'Back to payment options' %}</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

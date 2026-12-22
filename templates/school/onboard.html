@@ -1,126 +1,162 @@
 {% extends 'base.html' %}
 {% load i18n crispy_forms_tags %}
 
-{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock %}
 
 {% block content %}
+<main class="ob-page">
+    <nav class="ob-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'school_list' %}">{% trans 'Schools' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Onboard school' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'school_list' %}">{% trans 'Manage Schools' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Onboard School' %}</li>
-    </ol>
-</nav>
-
-<div class="title-1">
-    <i class="fas fa-school"></i> {% trans 'Onboard New School' %}
-</div>
-
-
-<div class="row">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <h5>{% trans 'School Information' %}</h5>
-                <p class="text-muted">{% trans 'Enter the basic information for the new school' %}</p>
-            </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.name|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.plan|as_crispy_field }}
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.email|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.phone|as_crispy_field }}
-                        </div>
-                    </div>
-                    
-                    {{ form.address|as_crispy_field }}
-                    {{ form.website|as_crispy_field }}
-                    
-                    <hr>
-                    <h5>{% trans 'School Administrator' %}</h5>
-                    <p class="text-muted">{% trans 'Create the first administrator account for this school' %}</p>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.admin_first_name|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.admin_last_name|as_crispy_field }}
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            {{ form.admin_email|as_crispy_field }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form.admin_phone|as_crispy_field }}
-                        </div>
-                    </div>
-                    
-                    <div class="mt-4">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> {% trans 'Create School & Admin' %}
-                        </button>
-                        <a href="{% url 'school_list' %}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> {% trans 'Cancel' %}
-                        </a>
-                    </div>
-                </form>
-            </div>
+    <header class="ob-heading">
+        <div>
+            <p class="ob-eyebrow">{% trans 'Platform administration' %}</p>
+            <h1><i class="fas fa-rocket" aria-hidden="true"></i>{% trans 'Onboard new school' %}</h1>
+            <p class="ob-intro">{% trans 'Create a new school, its divisions, and the first school administrator account in one setup flow.' %}</p>
         </div>
-    </div>
-    
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header">
-                <h5>{% trans 'Onboarding Process' %}</h5>
-            </div>
-            <div class="card-body">
-                <ol>
-                    <li>{% trans 'Enter school details' %}</li>
-                    <li>{% trans 'Provide administrator information' %}</li>
-                    <li>{% trans 'System creates school record' %}</li>
-                    <li>{% trans 'Administrator account is automatically created' %}</li>
-                    <li>{% trans 'Welcome email with credentials is sent' %}</li>
-                    <li>{% trans 'School can start using the system' %}</li>
-                </ol>
-                
-                <div class="alert alert-info mt-3">
-                    <i class="fas fa-info-circle"></i>
-                    <strong>{% trans 'Note:' %}</strong> {% trans 'The administrator will receive temporary credentials via email and should change their password on first login.' %}
+    </header>
+
+    <form method="post" class="ob-form">{% csrf_token %}
+        <section class="ob-panel">
+            <div class="ob-panel-header">
+                <div>
+                    <p class="ob-panel-eyebrow">{% trans 'Step 1' %}</p>
+                    <h2>{% trans 'School information' %}</h2>
                 </div>
             </div>
-        </div>
-        
-        <div class="card mt-3">
-            <div class="card-header">
-                <h5>{% trans 'Subscription Plans' %}</h5>
+            <div class="ob-panel-body">
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form.name|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.short_name|as_crispy_field }}</div>
+                    <div class="col-12">{{ form.address|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.phone|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.email|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.current_session|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.current_semester|as_crispy_field }}</div>
+                </div>
             </div>
-            <div class="card-body">
-                <ul class="list-unstyled">
-                    <li><strong>Free:</strong> 100 students, 10 teachers</li>
-                    <li><strong>Basic:</strong> 500 students, 50 teachers</li>
-                    <li><strong>Premium:</strong> 2000 students, 200 teachers</li>
-                    <li><strong>Enterprise:</strong> Unlimited</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</div>
+        </section>
 
-{% endblock content %}
+        <section class="ob-panel">
+            <div class="ob-panel-header">
+                <div>
+                    <p class="ob-panel-eyebrow">{% trans 'Step 2' %}</p>
+                    <h2>{% trans 'Education divisions' %}</h2>
+                    <p class="ob-panel-sub">{% trans 'Select the divisions this school operates. You can configure classes and subjects later in school settings.' %}</p>
+                </div>
+            </div>
+            <div class="ob-panel-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="ob-check-card">
+                            {{ form.has_creche }}
+                            <span class="ob-check-card-body">
+                                <span class="ob-check-card-title">{% trans 'Creche' %}</span>
+                                <span class="ob-check-card-text">{% trans 'Early childhood care' %}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="ob-check-card">
+                            {{ form.has_nursery }}
+                            <span class="ob-check-card-body">
+                                <span class="ob-check-card-title">{% trans 'Nursery / KG' %}</span>
+                                <span class="ob-check-card-text">{% trans 'Nursery 1–2, KG 1–2' %}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="ob-check-card">
+                            {{ form.has_primary }}
+                            <span class="ob-check-card-body">
+                                <span class="ob-check-card-title">{% trans 'Primary' %}</span>
+                                <span class="ob-check-card-text">{% trans 'Basic 1–6' %}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="ob-check-card">
+                            {{ form.has_jhs }}
+                            <span class="ob-check-card-body">
+                                <span class="ob-check-card-title">{% trans 'JHS' %}</span>
+                                <span class="ob-check-card-text">{% trans 'JHS 1–3' %}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="ob-check-card">
+                            {{ form.has_shs }}
+                            <span class="ob-check-card-body">
+                                <span class="ob-check-card-title">{% trans 'SHS' %}</span>
+                                <span class="ob-check-card-text">{% trans 'SHS 1–3' %}</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ob-panel">
+            <div class="ob-panel-header">
+                <div>
+                    <p class="ob-panel-eyebrow">{% trans 'Step 3' %}</p>
+                    <h2>{% trans 'School administrator' %}</h2>
+                    <p class="ob-panel-sub">{% trans 'Create the first administrator account for this school. They will be able to sign in and complete the remaining setup.' %}</p>
+                </div>
+            </div>
+            <div class="ob-panel-body">
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form.admin_first_name|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.admin_last_name|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.admin_username|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.admin_email|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.admin_password|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.admin_password_confirm|as_crispy_field }}</div>
+                </div>
+                <div class="ob-actions">
+                    <button type="submit" class="ob-btn ob-btn-primary"><i class="fas fa-rocket" aria-hidden="true"></i>{% trans 'Create school and administrator' %}</button>
+                    <a href="{% url 'school_list' %}" class="ob-btn ob-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </div>
+        </section>
+    </form>
+</main>
+
+<style>
+    .ob-page { max-width: 1040px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ob-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ob-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ob-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ob-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ob-eyebrow, .ob-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ob-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.35rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ob-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .ob-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; max-width: 760px; }
+    .ob-panel { margin-bottom: 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ob-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .ob-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .ob-panel-sub { margin: 6px 0 0; color: #64748b; font-size: .84rem; line-height: 1.65; }
+    .ob-panel-body { padding: 22px; }
+    .ob-form .form-label { color: #334155; font-size: .84rem; font-weight: 600; }
+    .ob-form .form-control, .ob-form .form-select, .ob-form textarea { border-color: #cfd9e5; border-radius: 8px; font-size: .88rem; }
+    .ob-form .form-control, .ob-form .form-select { min-height: 42px; }
+    .ob-form .form-control:focus, .ob-form .form-select:focus, .ob-form textarea:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .ob-check-card { display: flex; gap: 12px; align-items: flex-start; min-height: 100%; padding: 14px 16px; border: 1px solid #dbe5f1; border-radius: 10px; background: #fcfdff; cursor: pointer; }
+    .ob-check-card input { margin-top: 4px; width: 16px; height: 16px; flex-shrink: 0; }
+    .ob-check-card-body { display: block; }
+    .ob-check-card-title { display: block; color: var(--ds-brand, #172554); font-size: .88rem; font-weight: 700; }
+    .ob-check-card-text { display: block; margin-top: 3px; color: #64748b; font-size: .78rem; line-height: 1.5; }
+    .ob-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .ob-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .ob-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ob-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ob-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .ob-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .ob-page { padding: 10px 0 40px; } .ob-btn { width: 100%; } }
+</style>
+{% endblock %}

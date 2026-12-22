@@ -1,186 +1,187 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-<style>
-    .status-badge {
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-    .status-paid { background: #e6f4ea; color: #1e8e3e; }
-    .status-partial { background: #fef7e0; color: #f9ab00; }
-    .status-owing { background: #fce8e6; color: #d93025; }
-    
-    .filter-section {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        margin-bottom: 24px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-
-    /* Modern 3D Buttons Styling */
-    .btn-3d {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 20px;
-        border-radius: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        border: none;
-        cursor: pointer;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-        transform: translateY(0);
-    }
-    
-    .btn-3d:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
-    }
-    
-    .btn-3d:active {
-        transform: translateY(1px);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .btn-3d-info { background-color: #00bcd4; color: white; }
-    .btn-3d-success { background-color: #34a853; color: white; }
-</style>
-{% endblock %}
-
-{% block title %}{% trans 'Defaulters List' %} | {{ block.super }}{% endblock %}
+{% block title %}{% trans 'Fee status' %} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Fee Status' %}</li>
-    </ol>
-</nav>
+<main class="dl-page">
+    <nav class="dl-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Fee status' %}</span>
+    </nav>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div class="title-1 mb-0"><i class="fas fa-user-times"></i> {% trans 'Fee Defaulters & Payments' %}</div>
-    <div class="text-muted small">{% trans 'Term' %}: <strong>{{ current_term }}</strong></div>
-</div>
+    <header class="dl-heading">
+        <div>
+            <p class="dl-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-file-invoice" aria-hidden="true"></i>{% trans 'Fee defaulters and payments' %}</h1>
+            <p class="dl-intro">{% trans 'Review student fee balances by division, class, and payment status for the current term.' %}</p>
+        </div>
+        <div class="dl-term-note">{% trans 'Term' %}: <strong>{{ current_term }}</strong></div>
+    </header>
 
-
-<!-- Division Tabs -->
-<ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
-    {% for division_code, division_name in divisions %}
-    <li class="nav-item" role="presentation">
-        <a class="nav-link {% if current_division == division_code %}active{% endif %}" 
-           href="?division={{ division_code }}{% if status_filter %}&status={{ status_filter }}{% endif %}" role="tab">
+    <div class="dl-tabs" role="tablist" aria-label="{% trans 'Division' %}">
+        {% for division_code, division_name in divisions %}
+        <a class="dl-tab {% if current_division == division_code %}is-active{% endif %}" href="?division={{ division_code }}{% if status_filter %}&status={{ status_filter }}{% endif %}" role="tab" aria-selected="{% if current_division == division_code %}true{% else %}false{% endif %}">
             {{ division_name }}
         </a>
-    </li>
-    {% endfor %}
-</ul>
-
-<!-- Filters -->
-<div class="filter-section">
-    <form method="get" class="row g-3 align-items-center">
-        <input type="hidden" name="division" value="{{ current_division }}">
-        
-        <div class="col-md-4">
-            <label class="form-label small fw-bold">{% trans 'Filter by Level' %}</label>
-            <select name="level" class="form-select" onchange="this.form.submit()">
-                <option value="">{% trans 'All Levels' %}</option>
-                {% for code, name in division_levels %}
-                <option value="{{ code }}" {% if selected_level == code %}selected{% endif %}>{{ name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        
-        <div class="col-md-4">
-            <label class="form-label small fw-bold">{% trans 'Filter by Status' %}</label>
-            <select name="status" class="form-select" onchange="this.form.submit()">
-                <option value="">{% trans 'All Statuses' %}</option>
-                <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>{% trans 'Fully Paid' %}</option>
-                <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>{% trans 'Partially Paid' %}</option>
-                <option value="owing" {% if status_filter == 'owing' %}selected{% endif %}>{% trans 'Not Paid' %}</option>
-            </select>
-        </div>
-        
-        <div class="col-md-4 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary w-100">
-                <i class="fas fa-search me-2"></i> {% trans 'Filter Students' %}
-            </button>
-        </div>
-    </form>
-</div>
-
-<div class="card p-0 shadow-sm border-0">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="bg-light">
-                <tr>
-                    <th class="ps-4">{% trans 'Student' %}</th>
-                    <th>{% trans 'Level' %}</th>
-                    <th>{% trans 'Total Fees' %}</th>
-                    <th>{% trans 'Amount Paid' %}</th>
-                    <th>{% trans 'Balance' %}</th>
-                    <th>{% trans 'Status' %}</th>
-                    <th class="text-end pe-4">{% trans 'Actions' %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in student_data %}
-                <tr>
-                    <td class="ps-4">
-                        <div class="d-flex align-items-center">
-                            <div class="avatar-sm me-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                <i class="fas fa-user text-secondary"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold">{{ item.student.student.get_full_name }}</div>
-                                <div class="text-muted small">{{ item.student.student.username }}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td>{{ item.student.level }}</td>
-                    <td>{{ settings.CURRENCY_SYMBOL }}{{ item.total_fees|floatformat:2 }}</td>
-                    <td class="text-success fw-bold">{{ settings.CURRENCY_SYMBOL }}{{ item.total_paid|floatformat:2 }}</td>
-                    <td class="{% if item.balance > 0 %}text-danger{% endif %} fw-bold">
-                        {{ settings.CURRENCY_SYMBOL }}{{ item.balance|floatformat:2 }}
-                    </td>
-                    <td>
-                        <span class="status-badge status-{{ item.status|lower }}">
-                            {% if item.status == 'PAID' %}{% trans 'Fully Paid' %}
-                            {% elif item.status == 'PARTIAL' %}{% trans 'Partial' %}
-                            {% else %}{% trans 'Owing' %}{% endif %}
-                        </span>
-                    </td>
-                    <td class="text-end pe-4">
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{% url 'fees:payment_history' item.student.id %}" class="btn-3d btn-3d-info" style="padding: 8px 12px;" title="{% trans 'Payment History' %}">
-                                <i class="fas fa-history"></i>
-                            </a>
-                            <a href="{% url 'fees:record_payment_student' student_id=item.student.id %}" class="btn-3d btn-3d-success" style="padding: 8px 12px;" title="{% trans 'Record Payment' %}">
-                                <i class="fas fa-plus"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="7" class="text-center py-5">
-                        <div class="text-muted">
-                            <i class="fas fa-search mb-3" style="font-size: 40px;"></i>
-                            <p>{% trans 'No students found matching the selected filters.' %}</p>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        {% endfor %}
     </div>
-</div>
+
+    <section class="dl-panel">
+        <div class="dl-panel-header">
+            <div>
+                <p class="dl-panel-eyebrow">{% trans 'Filters' %}</p>
+                <h2>{% trans 'Filter students' %}</h2>
+            </div>
+        </div>
+        <div class="dl-panel-body">
+            <form method="get" class="dl-filter-form">
+                <input type="hidden" name="division" value="{{ current_division }}">
+                <div class="dl-field">
+                    <label class="dl-label" for="level">{% trans 'Level' %}</label>
+                    <select name="level" id="level" class="dl-input" onchange="this.form.submit()">
+                        <option value="">{% trans 'All levels' %}</option>
+                        {% for code, name in division_levels %}
+                        <option value="{{ code }}" {% if selected_level == code %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="dl-field">
+                    <label class="dl-label" for="status">{% trans 'Status' %}</label>
+                    <select name="status" id="status" class="dl-input" onchange="this.form.submit()">
+                        <option value="">{% trans 'All statuses' %}</option>
+                        <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>{% trans 'Fully paid' %}</option>
+                        <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>{% trans 'Partially paid' %}</option>
+                        <option value="owing" {% if status_filter == 'owing' %}selected{% endif %}>{% trans 'Not paid' %}</option>
+                    </select>
+                </div>
+                <div class="dl-field dl-field-action">
+                    <button type="submit" class="dl-btn dl-btn-primary"><i class="fas fa-filter" aria-hidden="true"></i>{% trans 'Apply' %}</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="dl-panel">
+        <div class="dl-panel-header">
+            <div>
+                <p class="dl-panel-eyebrow">{% trans 'Students' %}</p>
+                <h2>{% trans 'Fee status list' %}</h2>
+            </div>
+        </div>
+        <div class="dl-table-wrap">
+            {% if student_data %}
+            <table class="dl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans 'Student' %}</th>
+                        <th scope="col">{% trans 'Level' %}</th>
+                        <th scope="col" class="dl-col-right">{% trans 'Total fees' %}</th>
+                        <th scope="col" class="dl-col-right">{% trans 'Amount paid' %}</th>
+                        <th scope="col" class="dl-col-right">{% trans 'Balance' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col" class="dl-col-actions">{% trans 'Actions' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in student_data %}
+                    <tr>
+                        <td>
+                            <div class="dl-student">
+                                <div class="dl-avatar" aria-hidden="true"><i class="fas fa-user"></i></div>
+                                <div>
+                                    <div class="dl-name">{{ item.student.student.get_full_name }}</div>
+                                    <div class="dl-meta">{{ item.student.student.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.student.level }}</td>
+                        <td class="dl-col-right">{{ settings.CURRENCY_SYMBOL }}{{ item.total_fees|floatformat:2 }}</td>
+                        <td class="dl-col-right dl-good">{{ settings.CURRENCY_SYMBOL }}{{ item.total_paid|floatformat:2 }}</td>
+                        <td class="dl-col-right {% if item.balance > 0 %}dl-bad{% endif %}">{{ settings.CURRENCY_SYMBOL }}{{ item.balance|floatformat:2 }}</td>
+                        <td>
+                            {% if item.status == 'PAID' %}
+                            <span class="dl-pill dl-pill-good">{% trans 'Fully paid' %}</span>
+                            {% elif item.status == 'PARTIAL' %}
+                            <span class="dl-pill dl-pill-warn">{% trans 'Partial' %}</span>
+                            {% else %}
+                            <span class="dl-pill dl-pill-bad">{% trans 'Owing' %}</span>
+                            {% endif %}
+                        </td>
+                        <td class="dl-col-actions">
+                            <div class="dl-actions">
+                                <a href="{% url 'fees:payment_history' item.student.id %}" class="dl-icon-btn" title="{% trans 'Payment history' %}"><i class="fas fa-history" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Payment history' %}</span></a>
+                                <a href="{% url 'fees:record_payment_student' student_id=item.student.id %}" class="dl-icon-btn dl-icon-primary" title="{% trans 'Record payment' %}"><i class="fas fa-plus" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Record payment' %}</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="dl-empty">
+                <div class="dl-empty-icon"><i class="fas fa-search" aria-hidden="true"></i></div>
+                <p class="dl-empty-title">{% trans 'No students found' %}</p>
+                <p class="dl-empty-text">{% trans 'No students match the selected filters.' %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<style>
+    .dl-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color:#0f172a; }
+    .dl-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .dl-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .dl-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .dl-eyebrow,.dl-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .dl-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.7rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; }
+    .dl-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .dl-intro { margin:9px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; }
+    .dl-term-note { padding:10px 14px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; color:#475569; font-size:.84rem; }
+    .dl-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .dl-tab { display:inline-flex; align-items:center; min-height:38px; padding:8px 14px; border:1px solid #d5e1ef; border-radius:999px; background:#fff; color:#475569; font-size:.82rem; font-weight:600; text-decoration:none; }
+    .dl-tab:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    .dl-tab.is-active { background:#172554; border-color:#172554; color:#fff; }
+    .dl-panel { margin-bottom:20px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .dl-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .dl-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .dl-panel-body { padding:22px; }
+    .dl-filter-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:end; }
+    .dl-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+    .dl-input { width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem; }
+    .dl-input:focus { border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0; }
+    .dl-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; width:100%; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .dl-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .dl-btn-primary:hover { background:#1d4ed8; color:#fff; }
+    .dl-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .dl-table { width:100%; min-width:980px; border-collapse:separate; border-spacing:0; }
+    .dl-table th,.dl-table td { padding:13px 16px; text-align:left; vertical-align:middle; border-bottom:1px solid #edf2f7; font-size:.85rem; }
+    .dl-table th { color:#475569; font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; background:#f8fafc; border-bottom:1px solid #dbe5f1; white-space:nowrap; }
+    .dl-table tbody tr:hover { background:#fafcff; }
+    .dl-table tbody tr:last-child td { border-bottom:0; }
+    .dl-col-right { text-align:right !important; white-space:nowrap; }
+    .dl-col-actions { width:110px; text-align:right !important; }
+    .dl-student { display:flex; align-items:center; gap:12px; }
+    .dl-avatar { width:38px; height:38px; border-radius:10px; background:#f3f6fa; color:#64748b; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .dl-name { color:#172554; font-weight:600; }
+    .dl-meta { margin-top:2px; color:#64748b; font-size:.78rem; }
+    .dl-good { color:#166534; font-weight:600; }
+    .dl-bad { color:#b42318; font-weight:700; }
+    .dl-pill { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:.72rem; font-weight:700; border:1px solid transparent; white-space:nowrap; }
+    .dl-pill-good { color:#166534; background:#ecfdf3; border-color:#ccebd8; }
+    .dl-pill-warn { color:#92400e; background:#fffbeb; border-color:#fde68a; }
+    .dl-pill-bad { color:#b42318; background:#fff7f7; border-color:#f2d6d6; }
+    .dl-actions { display:inline-flex; gap:8px; align-items:center; justify-content:flex-end; }
+    .dl-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; border:1px solid #dbe5f1; color:#475569; background:#fff; text-decoration:none; }
+    .dl-icon-btn:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    .dl-icon-primary { color:#2563eb; border-color:#bfdbfe; background:#f7faff; }
+    .dl-empty { padding:42px 24px; text-align:center; }
+    .dl-empty-icon { width:52px; height:52px; margin:0 auto 14px; border-radius:14px; background:#f3f6fa; color:#7b8ea8; display:flex; align-items:center; justify-content:center; font-size:1.15rem; }
+    .dl-empty-title { margin:0; color:#172554; font-size:.98rem; font-weight:700; }
+    .dl-empty-text { margin:6px 0 0; color:#64748b; font-size:.84rem; }
+    @media (max-width: 991.98px) { .dl-filter-form { grid-template-columns:1fr; } }
+    @media (max-width: 767.98px) { .dl-page { padding:10px 0 40px; } }
+</style>
 {% endblock %}

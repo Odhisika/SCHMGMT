@@ -1,87 +1,100 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Reference Lookup' %}</li>
-    </ol>
-</nav>
+<main class="rl-page">
+    <nav class="rl-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Reference lookup' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-search"></i> {% trans 'Payment Reference Lookup' %}</div>
-<br>
+    <header class="rl-heading">
+        <div>
+            <p class="rl-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-search" aria-hidden="true"></i>{% trans 'Payment reference lookup' %}</h1>
+            <p class="rl-intro">{% trans 'Find a student by payment reference code and continue to record a payment.' %}</p>
+        </div>
+    </header>
 
-
-<div class="row">
-    <div class="col-md-6 offset-md-3">
-        <div class="card-clean">
-            <div class="card-body-clean">
-                <form method="get" class="form-clean">
-                    <div class="form-group">
-                        <label>{% trans 'Enter Payment Reference' %}</label>
-                        <div class="input-group">
-                            <input type="text" name="ref" class="form-control" placeholder="SCH-..." value="{{ reference }}">
-                            <button type="submit" class="btn-success-clean" style="margin-top: 0; border-top-left-radius: 0; border-bottom-left-radius: 0;">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </form>
+    <section class="rl-panel">
+        <div class="rl-panel-header">
+            <div>
+                <p class="rl-panel-eyebrow">{% trans 'Search' %}</p>
+                <h2>{% trans 'Enter reference code' %}</h2>
             </div>
         </div>
-        
-        {% if student %}
-            <div class="card-clean mt-4" style="border-left: 4px solid #28a745;">
-                <div class="card-body-clean">
-                    <h4 class="mb-3 text-success">{% trans 'Student Found' %}</h4>
-                    
-                    <div class="d-flex align-items-center mb-3">
-                        {% if student.student.picture %}
-                            <img src="{{ student.student.get_picture }}" alt="Profile" class="rounded-circle mr-3" style="width: 60px; height: 60px; object-fit: cover;">
-                        {% else %}
-                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mr-3" style="width: 60px; height: 60px;">
-                                <i class="fas fa-user fa-2x text-muted"></i>
-                            </div>
-                        {% endif %}
-                        <div style="margin-left: 15px;">
-                            <h5 class="mb-0">{{ student.student.get_full_name }}</h5>
-                            <small class="text-muted">{{ student.student.username }}</small>
-                        </div>
-                    </div>
-                    
-                    <hr>
-                    
-                    <div class="row">
-                        <div class="col-6">
-                            <strong>{% trans 'Class/Level:' %}</strong><br>
-                            {{ student.level }}
-                        </div>
-                        <div class="col-6">
-                            <strong>{% trans 'Reference:' %}</strong><br>
-                            <span class="badge bg-success">{{ reference }}</span>
-                        </div>
-                    </div>
-                    
-                    <div class="mt-4 text-center">
-                        <a href="{% url 'fees:record_payment_student' student.id %}" class="btn-success-clean btn-block">
-                            <i class="fas fa-cash-register"></i> {% trans 'Record Payment for Student' %}
-                        </a>
+        <div class="rl-panel-body">
+            <form method="get" class="rl-form">
+                <label class="rl-label" for="ref">{% trans 'Payment reference' %}</label>
+                <div class="rl-row">
+                    <input type="text" id="ref" name="ref" class="rl-input" placeholder="SCH-..." value="{{ reference }}">
+                    <button type="submit" class="rl-btn rl-btn-primary"><i class="fas fa-search" aria-hidden="true"></i>{% trans 'Look up' %}</button>
+                </div>
+            </form>
+
+            {% if student %}
+            <div class="rl-result rl-result-good">
+                <p class="rl-result-label">{% trans 'Student found' %}</p>
+                <div class="rl-student">
+                    {% if student.student.picture %}
+                        <img src="{{ student.student.get_picture }}" alt="{{ student.student.get_full_name }}" class="rl-avatar">
+                    {% else %}
+                        <div class="rl-avatar rl-avatar-fallback" aria-hidden="true"><i class="fas fa-user"></i></div>
+                    {% endif %}
+                    <div>
+                        <div class="rl-name">{{ student.student.get_full_name }}</div>
+                        <div class="rl-meta">{{ student.student.username }}{% if student.level %} <span class="rl-sep" aria-hidden="true">&bull;</span> {{ student.level }}{% endif %}</div>
+                        <div class="rl-ref">{% trans 'Reference' %}: <span class="rl-mono">{{ reference }}</span></div>
                     </div>
                 </div>
+                <a href="{% url 'fees:record_payment_student' student.id %}" class="rl-btn rl-btn-primary"><i class="fas fa-cash-register" aria-hidden="true"></i>{% trans 'Record payment for student' %}</a>
             </div>
-        {% elif reference %}
-            <div class="alert alert-warning mt-4">
-                <i class="fas fa-exclamation-triangle"></i> {% trans 'No student found with reference code:' %} <strong>{{ reference }}</strong>
+            {% elif reference %}
+            <div class="rl-result rl-result-warn" role="status">
+                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                <span>{% trans 'No student found with reference code:' %} <strong>{{ reference }}</strong></span>
             </div>
-        {% endif %}
-    </div>
-</div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<style>
+    .rl-page { max-width: 860px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .rl-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .rl-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .rl-heading { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .rl-eyebrow, .rl-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .rl-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .rl-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .rl-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.7; }
+    .rl-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .rl-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .rl-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .rl-panel-body { padding: 22px; }
+    .rl-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .rl-row { display: flex; gap: 10px; align-items: stretch; }
+    .rl-input { flex: 1; min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; }
+    .rl-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .rl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .rl-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .rl-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .rl-result { margin-top: 20px; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .rl-result-good { border-color: #ccebd8; background: #f7fcf9; }
+    .rl-result-warn { display: flex; gap: 10px; align-items: flex-start; border-color: #fde68a; background: #fffbeb; color: #92400e; font-size: .86rem; }
+    .rl-result-label { margin: 0 0 14px; color: #166534; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .rl-student { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+    .rl-avatar { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 1px solid #dbe5f1; background: #fff; flex-shrink: 0; }
+    .rl-avatar-fallback { display: flex; align-items: center; justify-content: center; color: #64748b; background: #f3f6fa; }
+    .rl-name { color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+    .rl-meta, .rl-ref { margin-top: 4px; color: #64748b; font-size: .84rem; }
+    .rl-sep { margin: 0 6px; color: #94a3b8; }
+    .rl-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (max-width: 767.98px) { .rl-page { padding: 10px 0 40px; } .rl-row { flex-direction: column; } .rl-btn { width: 100%; } .rl-student { align-items: flex-start; } }
+</style>
 {% endblock %}

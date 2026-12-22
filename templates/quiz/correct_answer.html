@@ -1,32 +1,48 @@
 {% load i18n %}
+{% if previous.answers or previous.correct_answer %}
 {% if previous.answers %}
-  <table class="table table-striped table-bordered">
-    <tbody>
-  	  {% for answer in previous.answers %}
-        {% if answer.correct %}
-  	    <tr class="success">
-  		  <td>{{ answer }}</td>
-  		  <td class="text-success"><strong>{% trans "This is the correct answer" %}</strong></td>
-		</tr>
-        {% else %}
-  		<tr>
-      	  <td>{{ answer }}</td>
-  		  <td>
-  			{% if previous.question_type.MCQuestion %}
-  			  {% if answer.id|add:"0" == previous.previous_answer|add:"0" %}
-  			    {% trans "This was your answer." %}
-  			  {% endif %}
-  			{% endif %}
-  		  </td>
-		</tr>
-  	  {% endif %}
-  	{% endfor %}
-    </tbody>
-  </table>
-
-  {% if user_was_incorrect %}
-    <div class="text-danger">
-  	  <strong>{% trans "You answered the above question incorrectly" %}</strong>
-    </div>
-  {% endif %}
+<div class="qz-correct-table-wrap">
+    <table class="qz-correct-table">
+        <tbody>
+            {% for answer in previous.answers %}
+            {% if answer.correct %}
+            <tr class="is-correct">
+                <td>{{ answer }}</td>
+                <td class="qz-correct-flag"><i class="fas fa-check" aria-hidden="true"></i>{% trans "This is the correct answer" %}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td>{{ answer }}</td>
+                <td class="qz-correct-flag">
+                    {% if previous.question_type.MCQuestion %}
+                        {% if answer.id|add:"0" == previous.previous_answer|add:"0" %}
+                        <i class="fas fa-times" aria-hidden="true"></i>{% trans "This was your answer." %}
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif previous.correct_answer %}
+<p class="qz-correct-text"><strong>{% trans "Correct answer" %}:</strong> {{ previous.correct_answer }}</p>
 {% endif %}
+
+{% if user_was_incorrect %}
+<div class="qz-incorrect-note"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><strong>{% trans "You answered the above question incorrectly" %}</strong></div>
+{% endif %}
+{% endif %}
+
+<style>
+    .qz-correct-table-wrap { overflow-x: auto; border: 1px solid #e6edf6; border-radius: 8px; background: #fff; }
+    .qz-correct-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .qz-correct-table td { padding: 9px 12px; border-bottom: 1px solid #edf2f7; font-size: .84rem; color: #475569; }
+    .qz-correct-table tr:last-child td { border-bottom: 0; }
+    .qz-correct-table tr.is-correct { background: #f6fbf8; color: #166534; }
+    .qz-correct-flag { text-align: right; color: #64748b; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+    .qz-correct-table tr.is-correct .qz-correct-flag { color: #166534; }
+    .qz-incorrect-note { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: #b42318; font-size: .8rem; }
+    .qz-correct-text { margin: 0; padding: 11px 13px; border: 1px solid #d5e9dd; border-radius: 8px; background: #f6fbf8; color: #166534; font-size: .86rem; }
+</style>

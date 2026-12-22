@@ -1,35 +1,70 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} | Learning management system{% endblock title %}
+{% load i18n %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 {% load crispy_forms_tags %}
 {% load static %}
 
 {% block content %}
+<main class="sp-page">
+    <nav class="sp-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'student_list' %}">{% trans 'Students' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Update' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">Home</a></li>
-      <li class="breadcrumb-item"><a href="{% url 'student_list' %}">Students</a></li>
-      <li class="breadcrumb-item active" aria-current="page">Update</li>
-    </ol>
-</nav>
+    <header class="sp-heading">
+        <div>
+            <p class="sp-eyebrow">{% trans 'Administration' %}</p>
+            <h1><i class="fas fa-cog" aria-hidden="true"></i>{% trans 'Student Program Update Form' %}</h1>
+        </div>
+    </header>
 
-<h4 class="fw-bold mb-3"><i class="fas fa-cog me-2"></i>Student Program Update Form</h4>
-
-
-<form action="" method="POST" enctype="multipart/form-data">{% csrf_token %}
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <div class="card">
-                <p class="form-title">Program</p>
-
-                <div class="card-body">
-                    <p>Change <a href="{{ student.student.get_absolute_url }}">{{ student.student.get_full_name }}'s</a> program</p>
-                    <hr>
-                    {{ form.program|as_crispy_field }}
-                </div>
+    <section class="sp-panel">
+        <div class="sp-panel-header">
+            <div>
+                <p class="sp-panel-eyebrow">{% trans 'Program' %}</p>
+                <h2>{% trans 'Change student program' %}</h2>
             </div>
         </div>
-    </div>
-    <input class="btn btn-primary" type="submit" value="Save">
-</form>
+        <div class="sp-panel-body">
+            <p class="sp-note">
+                {% trans 'Change' %} <a href="{{ student.student.get_absolute_url }}" class="sp-link">{{ student.student.get_full_name }}</a> {% trans "program" %}
+            </p>
+            <form action="" method="POST" enctype="multipart/form-data" class="sp-form">{% csrf_token %}
+                {{ form.program|as_crispy_field }}
+                <div class="sp-actions">
+                    <button class="sp-btn sp-btn-primary" type="submit">{% trans 'Save' %}</button>
+                    <a class="sp-btn sp-btn-secondary" href="{% url 'student_list' %}">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .sp-page { max-width: 760px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .sp-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .sp-breadcrumb a, .sp-link { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .sp-breadcrumb a:hover, .sp-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .sp-heading { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .sp-eyebrow, .sp-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .sp-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .sp-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .sp-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .sp-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .sp-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .sp-panel-body { padding: 22px; }
+    .sp-note { margin: 0 0 16px; color: #475569; font-size: .9rem; line-height: 1.6; }
+    .sp-form .form-control, .sp-form .form-select { min-height: 42px; border-color: #cfd9e5; border-radius: 8px; font-size: .88rem; }
+    .sp-form .form-control:focus, .sp-form .form-select:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .sp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .sp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .sp-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .sp-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .sp-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .sp-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .sp-page { padding: 10px 0 40px; } .sp-btn { width: 100%; } }
+</style>
 {% endblock content %}

@@ -1,115 +1,195 @@
 {% extends 'base.html' %}
-{% load i18n timetable_tags %}
+{% load i18n timetable_tags static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="tt-page">
+    <nav class="tt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ level_display }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ level_display }}</li>
-    </ol>
-</nav>
+    <header class="tt-heading">
+        <div>
+            <p class="tt-eyebrow">{% trans 'Class timetable' %}</p>
+            <h1>{{ level_display }}</h1>
+            <p class="tt-intro">{% trans 'Weekly schedule showing periods, subjects, and assigned teachers.' %}</p>
+        </div>
+        <div class="tt-heading-actions">
+            {% if request.user.is_superuser or request.user.is_school_admin %}
+            <a class="tt-btn tt-btn-primary" href="{% url 'timetable:timetable_entry_add' %}?level={{ level }}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add entry' %}</a>
+            {% endif %}
+        </div>
+    </header>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div class="title-1">
-        <i class="fas fa-table"></i> {{ level_display }} {% trans 'Timetable' %}
-    </div>
-    {% if request.user.is_superuser or request.user.is_school_admin %}
-    <div>
-        <a href="{% url 'timetable:timetable_entry_add' %}?level={{ level }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> {% trans 'Add Entry' %}
-        </a>
+    {% if current_term %}
+    <div class="tt-term-banner" role="status">
+        <div class="tt-term-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <p class="tt-term-label">{% trans 'Term' %}</p>
+            <p class="tt-term-value">{{ current_term }}</p>
+        </div>
     </div>
     {% endif %}
-</div>
 
-{% if current_term %}
-<div class="alert alert-info">
-    <i class="fas fa-calendar"></i> {% trans 'Term' %}: <strong>{{ current_term }}</strong>
-</div>
-{% endif %}
-
-
-<div class="table-responsive">
-    <table class="table table-bordered table-hover">
-        <thead class="table-primary">
-            <tr>
-                <th style="width: 120px;">{% trans 'Time' %}</th>
-                {% for day in days %}
-                <th class="text-center">{{ DAYS_DISPLAY|get_item:day }}</th>
-                {% endfor %}
-            </tr>
-        </thead>
-        <tbody>
-            {% for period in all_periods %}
-            <tr {% if period.period_type == 'BREAK' or period.period_type == 'ASSEMBLY' %}class="table-warning"{% endif %}>
-                <td>
-                    <strong>{{ period.name }}</strong><br>
-                    <small class="text-muted">{{ period.start_time|time:"H:i" }} - {{ period.end_time|time:"H:i" }}</small>
-                </td>
-                {% if period.period_type == 'LESSON' %}
-                    {% for day in days %}
-                    <td class="text-center">
-                        {% with entry=timetable_grid|get_item:day|get_item:period.id %}
-                        {% if entry %}
-                            <div class="timetable-entry">
-                                <strong>{{ entry.subject.title|default:"Free Period" }}</strong><br>
-                                {% if entry.teacher %}
-                                <small class="text-muted">{{ entry.teacher.get_full_name }}</small><br>
-                                {% endif %}
-                                {% if entry.classroom %}
-                                <small class="badge bg-secondary">{{ entry.classroom }}</small>
-                                {% endif %}
-                                {% if request.user.is_superuser or request.user.is_school_admin %}
-                                <div class="mt-1">
-                                    <a href="{% url 'timetable:timetable_entry_edit' pk=entry.pk %}" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="{% url 'timetable:timetable_entry_delete' pk=entry.pk %}" class="btn btn-sm btn-outline-danger">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                </div>
-                                {% endif %}
-                            </div>
-                        {% else %}
-                            <span class="text-muted">-</span>
-                            {% if request.user.is_superuser or request.user.is_school_admin %}
-                            <br><a href="{% url 'timetable:timetable_entry_add' %}?level={{ level }}&day={{ day }}&period={{ period.id }}" class="btn btn-sm btn-outline-success mt-1">
-                                <i class="fas fa-plus"></i>
-                            </a>
+    <section class="tt-panel">
+        <div class="tt-panel-header tt-panel-header-row">
+            <div>
+                <p class="tt-panel-eyebrow">{% trans 'Weekly schedule' %}</p>
+                <h2>{% trans 'Timetable grid' %}</h2>
+            </div>
+            <p class="tt-legend"><span class="tt-legend-dot"></span>{% trans 'Break / assembly periods are shaded' %}</p>
+        </div>
+        <div class="tt-panel-body">
+            <div class="tt-grid-wrap">
+                <table class="tt-grid">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="tt-col-time">{% trans 'Time' %}</th>
+                            {% for day in days %}
+                            <th scope="col" class="tt-col-day">{{ DAYS_DISPLAY|get_item:day }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for period in all_periods %}
+                        <tr class="{% if period.period_type == 'BREAK' or period.period_type == 'ASSEMBLY' %}tt-row-break{% endif %}">
+                            <th scope="row" class="tt-time-cell">
+                                <span class="tt-period-name">{{ period.name }}</span>
+                                <span class="tt-period-time">{{ period.start_time|time:"H:i" }} – {{ period.end_time|time:"H:i" }}</span>
+                            </th>
+                            {% if period.period_type == 'LESSON' %}
+                                {% for day in days %}
+                                <td class="tt-cell">
+                                    {% with entry=timetable_grid|get_item:day|get_item:period.id %}
+                                    {% if entry %}
+                                        <div class="tt-entry">
+                                            <p class="tt-entry-subject">{{ entry.subject.title|default:_("Free period") }}</p>
+                                            {% if entry.teacher %}<p class="tt-entry-teacher">{{ entry.teacher.get_full_name }}</p>{% endif %}
+                                            {% if entry.classroom %}<p class="tt-entry-room"><i class="fas fa-location-dot" aria-hidden="true"></i>{{ entry.classroom }}</p>{% endif %}
+                                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                                            <div class="tt-entry-actions">
+                                                <a class="tt-icon-btn" href="{% url 'timetable:timetable_entry_edit' pk=entry.pk %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit entry' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                                <a class="tt-icon-btn is-danger" href="{% url 'timetable:timetable_entry_delete' pk=entry.pk %}" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete entry' %}"><i class="fas fa-trash-can" aria-hidden="true"></i></a>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <div class="tt-empty-cell">
+                                            <span class="tt-empty-mark" aria-hidden="true">—</span>
+                                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                                            <a class="tt-add-inline" href="{% url 'timetable:timetable_entry_add' %}?level={{ level }}&day={{ day }}&period={{ period.id }}" aria-label="{% trans 'Add entry' %}"><i class="fas fa-plus" aria-hidden="true"></i><span>{% trans 'Add' %}</span></a>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                {% endfor %}
+                            {% else %}
+                                <td colspan="5" class="tt-break-cell">
+                                    <span class="tt-break-label">{{ period.get_period_type_display }}</span>
+                                </td>
                             {% endif %}
-                        {% endif %}
-                        {% endwith %}
-                    </td>
-                    {% endfor %}
-                {% else %}
-                    <td colspan="5" class="text-center">
-                        <strong>{{ period.get_period_type_display }}</strong>
-                    </td>
-                {% endif %}
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="text-center text-danger">
-                    {% if request.user.is_superuser or request.user.is_school_admin %}
-                    {% trans 'No periods defined. Please' %} <a href="{% url 'timetable:period_list' %}">{% trans 'add periods' %}</a> {% trans 'first.' %}
-                    {% else %}
-                    {% trans 'No timetable has been generated for this class yet.' %}
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="tt-no-periods">
+                                <div class="tt-empty">
+                                    <div class="tt-empty-icon" aria-hidden="true"><i class="fas fa-clock"></i></div>
+                                    <div>
+                                        <h3>{% trans 'No periods defined' %}</h3>
+                                        <p>
+                                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                                                {% trans 'Add periods first, then create timetable entries for this class.' %}
+                                                <a class="tt-inline-link" href="{% url 'timetable:period_list' %}">{% trans 'Go to period management' %}</a>
+                                            {% else %}
+                                                {% trans 'No timetable has been generated for this class yet.' %}
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div class="tt-footer-link">
+        <a href="{% url 'timetable:timetable_dashboard' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to timetable' %}</a>
+    </div>
+</main>
 
 <style>
-.timetable-entry {
-    padding: 8px;
-    min-height: 80px;
-}
-</style>
+    .tt-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .tt-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .tt-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .tt-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tt-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .tt-eyebrow, .tt-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tt-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .tt-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .tt-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .tt-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+    .tt-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .tt-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .tt-term-banner { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 24px; border: 1px solid #dbe8f7; border-radius: 10px; background: #f7faff; }
+    .tt-term-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eaf2ff; color: #1d4ed8; flex-shrink: 0; }
+    .tt-term-label { margin: 0; color: var(--ds-muted, #64748b); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .tt-term-value { margin: 3px 0 0; color: var(--ds-brand, #172554); font-size: .96rem; font-weight: 700; }
 
-{% endblock %}
+    .tt-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .tt-panel-header { padding: 22px 24px 0; }
+    .tt-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .tt-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .tt-legend { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--ds-muted, #64748b); font-size: .8rem; }
+    .tt-legend-dot { width: 12px; height: 12px; border-radius: 3px; background: #f8f1df; border: 1px solid #eadfbf; }
+    .tt-panel-body { padding: 20px 24px 24px; }
+    .tt-grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tt-grid { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; border: 1px solid #dbe5f1; border-radius: 8px; overflow: hidden; }
+    .tt-grid th, .tt-grid td { border-bottom: 1px solid #e6edf5; border-right: 1px solid #e6edf5; vertical-align: top; }
+    .tt-grid th:last-child, .tt-grid td:last-child { border-right: 0; }
+    .tt-grid tbody tr:last-child th, .tt-grid tbody tr:last-child td { border-bottom: 0; }
+    .tt-grid thead th { padding: 12px 14px; background: #f4f8fc; color: #334e68; font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: left; }
+    .tt-col-time { width: 140px; }
+    .tt-time-cell { padding: 14px; background: #fbfdff; min-width: 140px; }
+    .tt-period-name { display: block; color: var(--ds-brand, #172554); font-size: .88rem; font-weight: 700; }
+    .tt-period-time { display: block; margin-top: 4px; color: var(--ds-muted, #64748b); font-size: .76rem; white-space: nowrap; }
+    .tt-cell { padding: 10px; min-width: 150px; height: 110px; background: #fff; }
+    .tt-entry { height: 100%; min-height: 86px; padding: 12px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fcfdff; }
+    .tt-entry-subject { margin: 0; color: var(--ds-ink, #0f172a); font-size: .86rem; font-weight: 700; line-height: 1.4; }
+    .tt-entry-teacher { margin: 6px 0 0; color: #475569; font-size: .78rem; line-height: 1.45; }
+    .tt-entry-room { margin: 8px 0 0; color: #5a6d87; font-size: .74rem; display: inline-flex; align-items: center; gap: 6px; }
+    .tt-entry-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .tt-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; border: 1px solid #dbe5f1; background: #fff; color: #475569; text-decoration: none; font-size: .74rem; }
+    .tt-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .tt-icon-btn.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .tt-empty-cell { height: 100%; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #94a3b8; }
+    .tt-empty-mark { font-size: .9rem; }
+    .tt-add-inline { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; color: #64748b; font-size: .74rem; font-weight: 600; text-decoration: none; }
+    .tt-add-inline:hover { background: #f3f7fb; color: var(--ds-accent, #2563eb); }
+    .tt-row-break .tt-time-cell, .tt-row-break .tt-break-cell { background: #fbf7ee; }
+    .tt-break-cell { padding: 16px; text-align: center; vertical-align: middle; }
+    .tt-break-label { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #f3ead2; color: #6b5a2a; font-size: .76rem; font-weight: 700; letter-spacing: .03em; }
+    .tt-no-periods { padding: 20px; }
+    .tt-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .tt-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .tt-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .tt-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    .tt-inline-link { color: var(--ds-accent, #2563eb); font-weight: 600; }
+    .tt-footer-link { margin-top: 20px; }
+    .tt-footer-link a { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-size: .86rem; font-weight: 600; text-decoration: none; }
+    .tt-footer-link a:hover { color: var(--ds-accent, #2563eb); }
+
+    @media (max-width: 767.98px) {
+        .tt-page { padding: 10px 0 40px; }
+        .tt-heading { flex-direction: column; align-items: stretch; }
+        .tt-btn { justify-content: center; }
+    }
+</style>
+{% endblock content %}

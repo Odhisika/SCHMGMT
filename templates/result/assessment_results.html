@@ -3,101 +3,147 @@
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="ar-page">
+    <nav class="ar-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Assesment Results' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-  <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Assesment Results' %}</li>
-  </ol>
-</nav>
+    <header class="ar-heading">
+        <div>
+            <p class="ar-eyebrow">{% trans 'Exams & Results' %}</p>
+            <h1><i class="fa fa-spell-check" aria-hidden="true"></i>{% trans 'Assesment Results' %}</h1>
+            <p class="ar-subtitle">{{ student.level }} {% trans 'Result' %}</p>
+        </div>
+    </header>
 
+    <section class="ar-panel">
+        <div class="ar-panel-header">
+            <h2>{% trans 'First Term:' %}</h2>
+        </div>
+        <div class="ar-panel-body">
+            <div class="ar-table-wrap">
+                <table class="ar-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ar-col-num">#</th>
+                            <th scope="col">{% trans 'Course Title' %}</th>
+                            <th scope="col">{% trans 'Course Code' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Cr.Hr(s)' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Assignment' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Mid exam' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Quiz' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Attendance' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Final exam' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Total' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        {% if course.course.semester == "First" %}
+                        <tr class="{% if forloop.counter|divisibleby:2 %}bg-gray{% endif %}">
+                            <th scope="row" class="ar-col-num">{{ forloop.counter }}</th>
+                            <td><a href="{{ course.course.get_absolute_url }}" class="ar-course">{{ course.course.title }}</a></td>
+                            <td class="ar-code">{{ course.course.code }}</td>
+                            <td class="ar-col-center">{{ course.course.credit }}</td>
+                            <td class="ar-col-center">{{ course.assignment }}</td>
+                            <td class="ar-col-center">{{ course.mid_exam }}</td>
+                            <td class="ar-col-center">{{ course.quiz }}</td>
+                            <td class="ar-col-center">{{ course.attendance }}</td>
+                            <td class="ar-col-center">{{ course.final_exam }}</td>
+                            {% if course.total >= 45 %}
+                            <td class="ar-col-center ar-pass success"><i class="fas fa-check-circle" aria-hidden="true"></i> {{ course.total }}</td>
+                            {% else %}
+                            <td class="ar-col-center ar-fail danger"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ course.total }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-<div class="title-1"><i class="fa fa-spell-check"></i>{% trans 'Assesment Results' %}</div>
-<p>{{ student.level }} {% trans 'Result' %}</p>
+    <section class="ar-panel">
+        <div class="ar-panel-header">
+            <h2>{% trans 'Second Term:' %}</h2>
+        </div>
+        <div class="ar-panel-body">
+            <div class="ar-table-wrap">
+                <table class="ar-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ar-col-num">#</th>
+                            <th scope="col">{% trans 'Course Title' %}</th>
+                            <th scope="col">{% trans 'Course Code' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Cr.Hr(s)' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Assignment' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Mid exam' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Quiz' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Attendance' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Final exam' %}</th>
+                            <th scope="col" class="ar-col-center">{% trans 'Total' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        {% if course.course.semester == "Second" %}
+                        <tr>
+                            <th scope="row" class="ar-col-num">{{ forloop.counter }}</th>
+                            <td><a href="{{ course.course.get_absolute_url }}" class="ar-course">{{ course.course.title }}</a></td>
+                            <td class="ar-code">{{ course.course.code }}</td>
+                            <td class="ar-col-center">{{ course.course.credit }}</td>
+                            <td class="ar-col-center">{{ course.assignment }}</td>
+                            <td class="ar-col-center">{{ course.mid_exam }}</td>
+                            <td class="ar-col-center">{{ course.quiz }}</td>
+                            <td class="ar-col-center">{{ course.attendance }}</td>
+                            <td class="ar-col-center">{{ course.final_exam }}</td>
+                            {% if course.total >= 45 %}
+                            <td class="ar-col-center ar-pass success"><i class="fas fa-check-circle" aria-hidden="true"></i> {{ course.total }}</td>
+                            {% else %}
+                            <td class="ar-col-center ar-fail danger"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ course.total }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
 
-<div class="table-responsive p-0 px-2 mt-3">
-  <div class="table-title"><u>{% trans 'First Term:' %}</u></div>
-  <table class="table table-light">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>{% trans 'Course Title' %}</th>
-        <th>{% trans 'Course Code' %}</th>
-        <th>{% trans 'Cr.Hr(s)' %}</th>
-        <th>{% trans 'Assignment' %}</th>
-        <th>{% trans 'Mid exam' %}</th>
-        <th>{% trans 'Quiz' %}</th>
-        <th>{% trans 'Attendance' %}</th>
-        <th>{% trans 'Final exam' %}</th>
-        <th>{% trans 'Total' %}</th>
-      </tr>
-    </thead>
-    {% for course in courses %}
-    {% if course.course.semester == "First" %}
-    <tbody>
-      <tr class="{% if forloop.counter|divisibleby:2 %}bg-gray{% endif %}">
-        <th scope="row">{{ forloop.counter }}</th>
-        <td><a href="{{ course.course.get_absolute_url }}">{{ course.course.title }}</a></td>
-        <td>{{ course.course.code }}</td>
-        <td>{{ course.course.credit }}</td>
-        <td>{{ course.assignment }}</td>
-        <td>{{ course.mid_exam }}</td>
-        <td>{{ course.quiz }}</td>
-        <td>{{ course.attendance }}</td>
-        <td>{{ course.final_exam }}</td>
-        {% if course.total >= 45 %}
-        <td class="success"><i class="fas fa-check-circle"></i> {{ course.total }}</td>
-        {% else %}
-        <td class="danger"><i class="fas fa-exclamation-circle"></i> {{ course.total }}</td>
-        {% endif %}
-      </tr>
-    </tbody>
-    {% endif %}
-    {% endfor %}
-  </table>
-  </div>
-
-  <div class="table-responsive p-3 mt-3">
-    <div class="table-title"><u>{% trans 'Second Term:' %}</u></div>
-    <table class="table table-light">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>{% trans 'Course Title' %}</th>
-        <th>{% trans 'Course Code' %}</th>
-        <th>{% trans 'Cr.Hr(s)' %}</th>
-        <th>{% trans 'Assignment' %}</th>
-        <th>{% trans 'Mid exam' %}</th>
-        <th>{% trans 'Quiz' %}</th>
-        <th>{% trans 'Attendance' %}</th>
-        <th>{% trans 'Final exam' %}</th>
-        <th>{% trans 'Total' %}</th>
-      </tr>
-    </thead>
-    {% for course in courses %}
-    {% if course.course.semester == "Second" %}
-    <tbody>
-      <tr>
-        <th scope="row">{{ forloop.counter }}</th>
-        <td><a href="{{ course.course.get_absolute_url }}">{{ course.course.title }}</a></td>
-        <td>{{ course.course.code }}</td>
-        <td>{{ course.course.credit }}</td>
-        <td>{{ course.assignment }}</td>
-        <td>{{ course.mid_exam }}</td>
-        <td>{{ course.quiz }}</td>
-        <td>{{ course.attendance }}</td>
-        <td>{{ course.final_exam }}</td>
-        {% if course.total >= 45 %}
-        <td class="success"><i class="fas fa-check-circle"></i> {{ course.total }}</td>
-        {% else %}
-        <td class="danger"><i class="fas fa-exclamation-circle"></i> {{ course.total }}</td>
-        {% endif %}
-      </tr>
-    </tbody>
-    {% endif %}
-    {% endfor %}
-  </table>
-</div>
-
-<br>
-{% endblock %}
+<style>
+    .ar-page { max-width: 1320px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ar-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ar-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ar-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ar-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ar-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ar-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ar-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .ar-subtitle { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; }
+    .ar-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 22px; }
+    .ar-panel:last-child { margin-bottom: 0; }
+    .ar-panel-header { padding: 16px 20px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .ar-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.02rem; font-weight: 700; }
+    .ar-panel-body { padding: 18px 0 0; }
+    .ar-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ar-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; font-size: .84rem; }
+    .ar-table th, .ar-table td { padding: 11px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; }
+    .ar-table thead th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ar-table tbody tr:hover { background: #fafcff; }
+    .ar-table tbody tr.bg-gray { background: #fbfdff; }
+    .ar-table tbody tr:last-child th, .ar-table tbody tr:last-child td { border-bottom: 0; }
+    .ar-col-num { width: 52px; color: #64748b; text-align: center; }
+    .ar-col-center { text-align: center !important; }
+    .ar-course { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .ar-course:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .ar-code { color: #64748b; font-size: .8rem; }
+    .ar-pass { color: #166534; font-weight: 700; }
+    .ar-fail { color: #b42318; font-weight: 700; }
+    @media (max-width: 767.98px) { .ar-page { padding: 10px 0 40px; } .ar-heading h1 { align-items: flex-start; } }
+</style>
+{% endblock content %}

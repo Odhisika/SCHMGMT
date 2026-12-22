@@ -1,127 +1,225 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %} {% trans 'My Courses' %} | {% trans 'Learning management system' %}{% endblock title %}
-{% load static %}
+{% load i18n static %}
+{% block title %}{% trans 'My Subjects' %} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="subjects-page">
+    <nav class="subjects-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'My Subjects' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'My Courses' %}</li>
-    </ol>
-</nav>
+    <header class="subjects-heading">
+        <div>
+            <p class="subjects-eyebrow">{% trans 'Academics' %}</p>
+            <h1>{% trans 'My Subjects' %}</h1>
+            <p class="subjects-intro">
+                {% if request.user.is_lecturer or request.user.is_teacher %}
+                    {% trans 'Subjects assigned to you for teaching, with quick access to course materials and activities.' %}
+                {% elif request.user.is_student %}
+                    {% trans 'Subjects you are taking this term, with quick access to course details and learning materials.' %}
+                {% else %}
+                    {% trans 'Your subjects and course information.' %}
+                {% endif %}
+            </p>
+        </div>
+        {% if request.user.is_student and student %}
+        <div class="subjects-context">
+            <span class="subjects-context-label">{% trans 'Program' %}</span>
+            <span class="subjects-context-value">{{ student.program.title }}</span>
+        </div>
+        {% endif %}
+    </header>
 
-{% if request.user.is_student %}
-    <div class="title-1">{{ student.program.title }}</div>
-    {% if student.program.summary %}
-        <p>{{ student.program.summary }}</p>
-    {% endif %}
-{% endif %}
-
-{% if request.user.is_lecturer %}
-    <div class="title-1">{% trans 'My Courses' %}</div>
-{% endif %}
-
-
-{% if request.user.is_student %}
-<div class="table-responsive p-3 mt-3">
-    <h6 class="fw-bold text-primary"><u>{% trans 'Taken Courses:' %}</u></h6>
-    <div class="table-shadow">
-        <table class="table table-light">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th> {% trans 'Course Name' %} </th>
-                    <th> {% trans 'Course Code' %} </th>
-                    <th> {% trans 'Cr.Hr' %} </th>
-                    <th> {% trans 'Year' %} </th>
-                    <th> {% trans 'Term' %} </th>
-                    <th> {% trans 'Current Term' %} </th>
-                    <th> {% trans 'Taken' %} </th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for course in taken_courses %}
-                <tr>
-                    <td>{{ forloop.counter }}.</td> 
-                    <td><a href="{{ course.get_absolute_url }}">
-                        {{ course.course.title }}</a></td>
-                    <td>{{ course.course.code }}</td>
-                    <td>{{ course.course.credit }}</td>
-                    <td>{{ course.course.year }}</td>
-                    <td>{{ course.course.semester }}</td>
-                    <th>
-                        {% if course.course.is_current_semester == False %}
-                        <i class="fas fa-times-circle fa-1-5x danger"></i>
-                        {% else %}
-                        <i class="fas fa-check-circle"></i>
-                        {% endif %}
-                    </th>
-                    <td class="success">
-                        <i class="fas fa-check-circle"></i> {% trans 'Taken' %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endif %}
-
-<div class="table-responsive p-3">
-    <h6 class="fw-bold text-primary"><u>{% trans 'All Courses:' %}</u></h6>
-    <div class="table-shadow">
-        <table class="table table-light">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th> {% trans 'Course Name' %} </th>
-                    <th> {% trans 'Course Code' %} </th>
-                    <th> {% trans 'Cr.Hr' %} </th>
-                    <th> {% trans 'Year' %} </th>
-                    <th> {% trans 'Term' %} </th>
-                    <th> {% trans 'Current Term' %} </th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for course in courses %}
-                <tr>
-                    <td>{{ forloop.counter }}.</td> 
-                    <td><a href="{{ course.get_absolute_url }}">
-                        {{ course.title }}</a></td>
-                    <td>{{ course.code }}</td>
-                    <td>{{ course.credit }}</td>
-                    <td>{{ course.year }}</td>
-                    <td>{{ course.semester }}</td>
-                    <th>
-                        {% if course.is_current_semester == False %}
-                        <i class="fas fa-times-circle fa-1-5x danger"></i>
-                        {% else %}
-                        <i class="fas fa-check-circle"></i>
-                        {% endif %}
-                    </th>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-{% if courses.paginator.page_range|length > 1 %}
-<div class="content-center">
-    <div class="pagination">
-        <a href="?page=1">&laquo;</a>
-        {% for i in courses.paginator.page_range %}
-            {% if i == courses.number %}
-                <a class="pagination-active" href="?page={{ i }}"><b>{{ i }}</b></a>
-            {% else %}
-                <a href="?page={{ i }}">{{ i }}</a>
+    {% if request.user.is_student %}
+    <section class="subjects-panel" aria-labelledby="taken-subjects-heading">
+        <div class="subjects-panel-header">
+            <div>
+                <p class="subjects-panel-eyebrow">{% trans 'Current enrollment' %}</p>
+                <h2 id="taken-subjects-heading">{% trans 'Taken subjects' %}</h2>
+            </div>
+            {% if taken_courses %}
+            <span class="subjects-count">{{ taken_courses|length }} {% trans 'subject(s)' %}</span>
             {% endif %}
-        {% endfor %}
-        <a href="?page={{ courses.paginator.num_pages }}">&raquo;</a>
-    </div>
-</div>
-{% endif %}
+        </div>
+        <div class="subjects-panel-body">
+            {% if taken_courses %}
+            <div class="subjects-table-wrap">
+                <table class="subjects-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="subjects-col-num">#</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col">{% trans 'Code' %}</th>
+                            <th scope="col">{% trans 'Cr.Hr' %}</th>
+                            <th scope="col">{% trans 'Year' %}</th>
+                            <th scope="col">{% trans 'Term' %}</th>
+                            <th scope="col">{% trans 'Current term' %}</th>
+                            <th scope="col">{% trans 'Status' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in taken_courses %}
+                        <tr>
+                            <td class="subjects-col-num">{{ forloop.counter }}</td>
+                            <td class="subjects-title-cell">
+                                <a class="subjects-course-link" href="{{ course.get_absolute_url }}">{{ course.course.title }}</a>
+                            </td>
+                            <td><span class="subjects-code">{{ course.course.code }}</span></td>
+                            <td>{{ course.course.credit }}</td>
+                            <td>{{ course.course.year }}</td>
+                            <td>{{ course.course.semester }}</td>
+                            <td>
+                                {% if course.course.is_current_semester %}
+                                    <span class="subjects-status is-yes"><i class="fas fa-circle-check" aria-hidden="true"></i>{% trans 'Yes' %}</span>
+                                {% else %}
+                                    <span class="subjects-status is-no"><i class="fas fa-circle-minus" aria-hidden="true"></i>{% trans 'No' %}</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="subjects-status is-taken"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Taken' %}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="subjects-empty">
+                <div class="subjects-empty-icon" aria-hidden="true"><i class="fas fa-book-open"></i></div>
+                <div>
+                    <h3>{% trans 'No subjects taken yet' %}</h3>
+                    <p>{% trans 'Subjects you register for will appear here.' %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
 
+    {% if request.user.is_lecturer or request.user.is_teacher %}
+    <section class="subjects-panel" aria-labelledby="assigned-subjects-heading">
+        <div class="subjects-panel-header">
+            <div>
+                <p class="subjects-panel-eyebrow">{% trans 'Teaching assignment' %}</p>
+                <h2 id="assigned-subjects-heading">{% trans 'Assigned subjects' %}</h2>
+            </div>
+            {% if courses %}
+            <span class="subjects-count">{{ courses|length }} {% trans 'subject(s)' %}</span>
+            {% endif %}
+        </div>
+        <div class="subjects-panel-body">
+            {% if courses %}
+            <div class="subjects-table-wrap">
+                <table class="subjects-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="subjects-col-num">#</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col">{% trans 'Code' %}</th>
+                            <th scope="col">{% trans 'Cr.Hr' %}</th>
+                            <th scope="col">{% trans 'Year' %}</th>
+                            <th scope="col">{% trans 'Term' %}</th>
+                            <th scope="col">{% trans 'Current term' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td class="subjects-col-num">{{ forloop.counter }}</td>
+                            <td class="subjects-title-cell">
+                                <a class="subjects-course-link" href="{{ course.get_absolute_url }}">{{ course.title }}</a>
+                            </td>
+                            <td><span class="subjects-code">{{ course.code }}</span></td>
+                            <td>{{ course.credit }}</td>
+                            <td>{{ course.year }}</td>
+                            <td>{{ course.semester }}</td>
+                            <td>
+                                {% if course.is_current_semester %}
+                                    <span class="subjects-status is-yes"><i class="fas fa-circle-check" aria-hidden="true"></i>{% trans 'Yes' %}</span>
+                                {% else %}
+                                    <span class="subjects-status is-no"><i class="fas fa-circle-minus" aria-hidden="true"></i>{% trans 'No' %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="subjects-empty">
+                <div class="subjects-empty-icon" aria-hidden="true"><i class="fas fa-book"></i></div>
+                <div>
+                    <h3>{% trans 'No subjects assigned' %}</h3>
+                    <p>{% trans 'Subjects allocated to you will appear here. If you expected to see a subject, contact your school administrator.' %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not request.user.is_student and not request.user.is_lecturer and not request.user.is_teacher %}
+    <section class="subjects-panel">
+        <div class="subjects-panel-body">
+            <div class="subjects-empty">
+                <div class="subjects-empty-icon" aria-hidden="true"><i class="fas fa-circle-info"></i></div>
+                <div>
+                    <h3>{% trans 'No subject list available' %}</h3>
+                    <p>{% trans 'Subject lists are shown for students and teaching staff.' %}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+<style>
+    .subjects-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .subjects-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .subjects-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .subjects-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .subjects-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .subjects-eyebrow, .subjects-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .subjects-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .subjects-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .subjects-context { padding: 14px 18px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fbfdff; min-width: 220px; }
+    .subjects-context-label { display: block; margin-bottom: 4px; color: var(--ds-muted, #64748b); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .subjects-context-value { display: block; color: var(--ds-brand, #172554); font-size: .95rem; font-weight: 700; line-height: 1.4; }
+
+    .subjects-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .subjects-panel + .subjects-panel { margin-top: 20px; }
+    .subjects-panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 0; }
+    .subjects-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .subjects-count { flex-shrink: 0; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .subjects-panel-body { padding: 20px 24px 24px; }
+
+    .subjects-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .subjects-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; }
+    .subjects-table th, .subjects-table td { padding: 13px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .subjects-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .subjects-table tbody tr:hover { background: #fafcff; }
+    .subjects-table tbody tr:last-child td { border-bottom: 0; }
+    .subjects-col-num { width: 52px; color: #64748b; }
+    .subjects-title-cell { min-width: 220px; }
+    .subjects-course-link { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .subjects-course-link:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .subjects-code { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+
+    .subjects-status { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .subjects-status.is-yes { color: #166534; }
+    .subjects-status.is-no { color: #64748b; }
+    .subjects-status.is-taken { color: #1d4ed8; }
+
+    .subjects-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .subjects-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; font-size: 1rem; }
+    .subjects-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .subjects-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; max-width: 560px; }
+
+    @media (max-width: 767.98px) {
+        .subjects-page { padding: 10px 0 40px; }
+        .subjects-heading { flex-direction: column; align-items: stretch; }
+        .subjects-context { min-width: 0; }
+        .subjects-panel-header { flex-direction: column; align-items: flex-start; }
+    }
+</style>
 {% endblock content %}

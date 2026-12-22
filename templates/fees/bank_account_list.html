@@ -1,95 +1,134 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Bank Accounts' %}</li>
-    </ol>
-</nav>
+<main class="ba-page">
+    <nav class="ba-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Bank accounts' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-university"></i> {% trans 'Bank Account Management' %}</div>
-<br>
-
-
-<div class="card-clean">
-    <div class="card-header-clean">
-        <div class="d-flex justify-content-between align-items-center">
-            <h3>{% trans 'Payment Collection Accounts' %}</h3>
-            <a href="{% url 'fees:bank_account_create' %}" class="btn-success-clean">
-                <i class="fas fa-plus"></i> {% trans 'Add Account' %}
-            </a>
+    <header class="ba-heading">
+        <div>
+            <p class="ba-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-university" aria-hidden="true"></i>{% trans 'Payment collection accounts' %}</h1>
+            <p class="ba-intro">{% trans 'Manage bank and mobile money accounts used to collect payments.' %}</p>
         </div>
-    </div>
-    <div class="card-body-clean">
-        {% if accounts %}
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>{% trans 'Type' %}</th>
-                            <th>{% trans 'Account Name' %}</th>
-                            <th>{% trans 'Details' %}</th>
-                            <th>{% trans 'Status' %}</th>
-                            <th>{% trans 'Actions' %}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for account in accounts %}
-                        <tr>
-                            <td>
-                                {% if account.account_type == 'BANK' %}
-                                    <span class="badge bg-primary">{% trans 'Bank' %}</span>
-                                {% else %}
-                                    <span class="badge bg-success">{% trans 'Mobile Money' %}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ account.account_name }}</td>
-                            <td>
-                                {% if account.account_type == 'BANK' %}
-                                    {{ account.bank_name }} - {{ account.account_number }}
-                                {% else %}
-                                    {{ account.get_mobile_money_network_display }} - {{ account.mobile_money_number }}
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if account.is_default %}
-                                    <span class="badge bg-warning">{% trans 'Default' %}</span>
-                                {% endif %}
-                                {% if account.is_active %}
-                                    <span class="badge bg-success">{% trans 'Active' %}</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">{% trans 'Inactive' %}</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <a href="{% url 'fees:bank_account_edit' account.pk %}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-edit"></i> {% trans 'Edit' %}
-                                </a>
-                                <form method="post" action="{% url 'fees:bank_account_toggle' account.pk %}" style="display: inline;">
+        <a href="{% url 'fees:bank_account_create' %}" class="ba-btn ba-btn-primary"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add account' %}</a>
+    </header>
+
+    <section class="ba-panel">
+        <div class="ba-panel-header">
+            <div>
+                <p class="ba-panel-eyebrow">{% trans 'Accounts' %}</p>
+                <h2>{% trans 'Configured accounts' %}</h2>
+            </div>
+        </div>
+        <div class="ba-table-wrap">
+            {% if accounts %}
+            <table class="ba-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans 'Type' %}</th>
+                        <th scope="col">{% trans 'Account name' %}</th>
+                        <th scope="col">{% trans 'Details' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col" class="ba-col-actions">{% trans 'Actions' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                    <tr>
+                        <td>
+                            {% if account.account_type == 'BANK' %}
+                                <span class="ba-pill ba-pill-info">{% trans 'Bank' %}</span>
+                            {% else %}
+                                <span class="ba-pill ba-pill-good">{% trans 'Mobile money' %}</span>
+                            {% endif %}
+                        </td>
+                        <td class="ba-strong">{{ account.account_name }}</td>
+                        <td class="ba-muted">
+                            {% if account.account_type == 'BANK' %}
+                                {{ account.bank_name }} - {{ account.account_number }}
+                            {% else %}
+                                {{ account.get_mobile_money_network_display }} - {{ account.mobile_money_number }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if account.is_default %}<span class="ba-pill ba-pill-warn">{% trans 'Default' %}</span>{% endif %}
+                            {% if account.is_active %}<span class="ba-pill ba-pill-good">{% trans 'Active' %}</span>{% else %}<span class="ba-pill ba-pill-muted">{% trans 'Inactive' %}</span>{% endif %}
+                        </td>
+                        <td class="ba-col-actions">
+                            <div class="ba-actions">
+                                <a href="{% url 'fees:bank_account_edit' account.pk %}" class="ba-btn ba-btn-secondary ba-btn-sm"><i class="fas fa-edit" aria-hidden="true"></i>{% trans 'Edit' %}</a>
+                                <form method="post" action="{% url 'fees:bank_account_toggle' account.pk %}" class="ba-inline-form">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-{% if account.is_active %}danger{% else %}success{% endif %}">
-                                        <i class="fas fa-toggle-{% if account.is_active %}off{% else %}on{% endif %}"></i>
+                                    <button type="submit" class="ba-btn ba-btn-sm {% if account.is_active %}ba-btn-danger{% else %}ba-btn-primary{% endif %}">
                                         {% if account.is_active %}{% trans 'Deactivate' %}{% else %}{% trans 'Activate' %}{% endif %}
                                     </button>
                                 </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="ba-empty">
+                <div class="ba-empty-icon"><i class="fas fa-university" aria-hidden="true"></i></div>
+                <p class="ba-empty-title">{% trans 'No bank accounts configured yet' %}</p>
+                <p class="ba-empty-text">{% trans 'Add an account to start collecting payments.' %}</p>
             </div>
-        {% else %}
-            <p class="text-muted">{% trans 'No bank accounts configured yet. Add one to start collecting payments.' %}</p>
-        {% endif %}
-    </div>
-</div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<style>
+    .ba-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ba-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ba-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ba-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ba-eyebrow, .ba-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ba-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ba-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .ba-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.7; }
+    .ba-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ba-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .ba-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .ba-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ba-table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; }
+    .ba-table th, .ba-table td { padding: 13px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .85rem; }
+    .ba-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ba-table tbody tr:hover { background: #fafcff; }
+    .ba-table tbody tr:last-child td { border-bottom: 0; }
+    .ba-col-actions { width: 240px; text-align: right !important; }
+    .ba-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .ba-muted { color: #64748b; }
+    .ba-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; margin-right: 4px; white-space: nowrap; }
+    .ba-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .ba-pill-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .ba-pill-info { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .ba-pill-muted { color: #475569; background: #f8fafc; border-color: #e2e8f0; }
+    .ba-actions { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+    .ba-inline-form { display: inline; margin: 0; }
+    .ba-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .ba-btn-sm { min-height: 34px; padding: 6px 12px; font-size: .78rem; }
+    .ba-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ba-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ba-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .ba-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ba-btn-danger { background: #fff; border-color: #f2caca; color: #b42318; }
+    .ba-btn-danger:hover { background: #fff7f7; }
+    .ba-empty { padding: 42px 24px; text-align: center; }
+    .ba-empty-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #f3f6fa; color: #7b8ea8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+    .ba-empty-title { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ba-empty-text { margin: 6px 0 0; color: #64748b; font-size: .84rem; }
+    @media (max-width: 767.98px) { .ba-page { padding: 10px 0 40px; } .ba-btn { width: 100%; } .ba-actions { justify-content: flex-start; } }
+</style>
 {% endblock %}

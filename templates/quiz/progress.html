@@ -1,103 +1,156 @@
 {% extends "base.html" %}
-{% load i18n %}
-
-{% block title %} {% trans "Progress Page" %} | {% trans 'Learning management system' %} {% endblock %}
-{% block description %} {% trans "User Progress Page" %} {% endblock %}
+{% load i18n static %}
+{% block title %} {% trans "Progress Page" %} | {% trans 'Learning management system' %} {% endblock title %}
+{% block description %} {% trans "User Progress Page" %} {% endblock description %}
 
 {% block content %}
+<main class="qp-page">
+    <nav class="qp-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Progress Page' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Progress Page' %}</li>
-    </ol>
-</nav>
+    <header class="qp-heading">
+        <div>
+            <p class="qp-eyebrow">{% trans 'Exams & Results' %}</p>
+            <h1><i class="fas fa-record-vinyl" aria-hidden="true"></i>{% trans 'Quiz Progress Rec' %}</h1>
+        </div>
+    </header>
 
-<p class="title-1"><i class="fas fa-record-vinyl"></i>{% trans 'Quiz Progress Rec' %}</p>
+    {% include 'snippets/messages.html' %}
 
-  {% if cat_scores %}
+    {% if cat_scores %}
+    <section class="qp-panel">
+        <div class="qp-panel-header">
+            <p class="qp-panel-eyebrow">{% trans 'Question Category Scores' %}</p>
+            <h2>{% trans "Question Category Scores" %}</h2>
+        </div>
+        <div class="qp-panel-body">
+            <div class="qp-table-wrap">
+                <table class="qp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans "Category" %}</th>
+                            <th scope="col">{% trans "Correctly answererd" %}</th>
+                            <th scope="col">{% trans "Incorrect" %}</th>
+                            <th scope="col">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat, value in cat_scores.items %}
+                        <tr>
+                            <td><span class="qp-strong">{{ cat }}</span></td>
+                            <td><span class="qp-number qp-number-pass">{{ value.0 }}</span></td>
+                            <td><span class="qp-number qp-number-fail">{{ value.1 }}</span></td>
+                            <td>
+                                <div class="qp-progress-cell">
+                                    <span class="qp-progress"><span class="qp-progress-fill" style="width: {{ value.2 }}%"></span></span>
+                                    <span class="qp-small">{{ value.2 }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-  <div class="header-title text-center">{% trans "Question Category Scores" %}</div>
-  <div class="title-line"></div>
+    {% if exams %}
+    <section class="qp-panel qp-exams">
+        <div class="qp-panel-header">
+            <div>
+                <p class="qp-panel-eyebrow">{% trans 'Attempt history' %}</p>
+                <h2>{% trans "Previous exam papers" %}</h2>
+                <p class="qp-lead">
+                    {% if request.user.is_superuser %}
+                    {% trans "Student exam results" %}
+                    {% else %}
+                    {% trans "Below are the results of exams that you have sat" %}
+                    {% endif %}
+                </p>
+            </div>
+            <span class="qp-count">{% trans 'Total complete exams:' %} {{ exams_counter }}</span>
+        </div>
+        <div class="qp-panel-body">
+            <div class="qp-table-wrap">
+                <table class="qp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="qp-col-num">#</th>
+                            <th scope="col">{% trans "Quiz Title" %}</th>
+                            <th scope="col">{% trans "Score" %}</th>
+                            <th scope="col">{% trans "Possible Score" %}</th>
+                            <th scope="col">{% trans 'Out of 100%' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td class="qp-col-num">{{ forloop.counter }}</td>
+                            <td><span class="qp-strong">{{ exam.quiz.title }}</span></td>
+                            <td><span class="qp-number">{{ exam.current_score }}</span></td>
+                            <td><span class="qp-muted">{{ exam.get_max_score }}</span></td>
+                            <td>
+                                <div class="qp-progress-cell">
+                                    <span class="qp-progress"><span class="qp-progress-fill" style="width: {{ exam.get_percent_correct }}%"></span></span>
+                                    <span class="qp-small">{{ exam.get_percent_correct }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-  <table class="table table-bordered table-striped">
+    {% if not cat_scores and not exams %}
+    <div class="qp-empty">
+        <div class="qp-empty-icon" aria-hidden="true"><i class="far fa-folder-open"></i></div>
+        <div><h2>{% trans 'Progress records will appear here' %}</h2></div>
+    </div>
+    {% endif %}
+</main>
 
-	<thead>
-	  <tr>
-		<th>{% trans "Category" %}</th>
-		<th>{% trans "Correctly answererd" %}</th>
-		<th>{% trans "Incorrect" %}</th>
-		<th>%</th>
-	  </tr>
-	</thead>
-
-	<tbody>
-
-
-	  {% for cat, value in cat_scores.items %}
-	  <tr>
-		<td>{{ cat }}</td>
-		<td>{{ value.0 }}</td>
-		<td>{{ value.1 }}</td>
-		<td>{{ value.2 }}</td>
-	  </tr>
-
-	  {% endfor %}
-
-	</tbody>
-
-  </table>
-
-
-  {% endif %}
-
-  {% if exams %}
-
-  <div class="header-title-xl">{% trans "Previous exam papers" %}</div>
-  <p class="lead fw-bold">
-	{% if request.user.is_superuser %}
-	{% trans "Student exam results" %}
-	{% else %}
-	{% trans "Below are the results of exams that you have sat" %}
-	{% endif %}
-  </p>
-  <div class="text-light bg-secondary mb-2 p-1">{% trans 'Total complete exams:' %} {{ exams_counter }}</div>
-<div class="table-responsive">
-  <table class="table table-bordered table-striped">
-
-	<thead>
-	  <tr>
-		<th>#</th>
-		<th>{% trans "Quiz Title" %}</th>
-		<th>{% trans "Score" %}</th>
-		<th>{% trans "Possible Score" %}</th>
-		<th>{% trans 'Out of 100%' %}</th>
-	  </tr>
-	</thead>
-
-	<tbody>
-
-	  {% for exam in exams %}
-
-	  <tr>
-		<td>{{ forloop.counter }}</td>
-		<td>{{ exam.quiz.title }}</td>
-		<td>{{ exam.current_score }}</td>
-		<td>{{ exam.get_max_score }}</td>
-		<td>{{ exam.get_percent_correct }}%</td>
-	  </tr>
-
-	  {% endfor %}
-
-	</tbody>
-
-  </table>
-</div>
-  {% endif %}
-  {% if not cat_scores and not exams %}
-  <h4 class="text-center mt-5 py-5 text-muted">
-	  <i class="fa-regular fa-folder-open me-2"></i>{% trans 'Progress records will appear here' %}
-  </h4>
-  {% endif %}
-
-{% endblock %}
+<style>
+    .qp-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qp-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qp-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qp-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qp-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .qp-eyebrow, .qp-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qp-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .qp-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .qp-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 24px; }
+    .qp-panel:last-child { margin-bottom: 0; }
+    .qp-panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px 0; }
+    .qp-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .qp-lead { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .88rem; line-height: 1.6; }
+    .qp-count { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; background: #edf4ff; color: #1d4ed8; font-size: .76rem; font-weight: 700; }
+    .qp-panel-body { padding: 20px 24px 24px; }
+    .qp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .qp-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 680px; }
+    .qp-table th, .qp-table td { padding: 13px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .qp-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .qp-table tbody tr:hover { background: #fafcff; }
+    .qp-table tbody tr:last-child td { border-bottom: 0; }
+    .qp-col-num { width: 48px; color: #64748b; }
+    .qp-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .qp-muted { color: #94a3b8; }
+    .qp-small { font-size: .8rem; }
+    .qp-number { display: inline-block; min-width: 34px; padding: 5px 9px; border-radius: 6px; background: #f8fafc; color: #475569; font-size: .8rem; font-weight: 700; text-align: center; border: 1px solid #e6edf5; }
+    .qp-number-pass { background: #f0faf4; color: #166534; border-color: #cfe7d6; }
+    .qp-number-fail { background: #fff7f7; color: #b42318; border-color: #f2d6d6; }
+    .qp-progress-cell { display: flex; align-items: center; gap: 8px; }
+    .qp-progress { display: block; width: 90px; height: 6px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
+    .qp-progress-fill { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent, #2563eb); }
+    .qp-empty { display: flex; align-items: flex-start; gap: 16px; padding: 44px 32px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .qp-empty-icon { width: 52px; height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #eef4fb; color: #5b7aa6; font-size: 1.4rem; }
+    .qp-empty h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+    @media (max-width: 767.98px) { .qp-page { padding: 10px 0 40px; } .qp-panel-header { flex-direction: column; } .qp-count { align-self: flex-start; } }
+</style>
+{% endblock content %}

@@ -1,361 +1,410 @@
 {% load static %}
 {% load i18n %}
 
-<div id="side-nav" class="professional-sidebar">
-	<div class="main-menu">
-		<div class="top-side text-center py-3">
-			<div class="desktop-hide">
-				<div class="toggle-btn" onclick="toggleSidebar()">
-					<i class="fas fa-times"></i>
-				</div>
-			</div>
-			<a href="/" class="d-block mb-2">
-				{% if current_school and current_school.logo %}
-					<img src="{{ current_school.logo.url }}" class="sidebar-logo" alt="{{ current_school.name }}">
-				{% else %}
-					<img src="{% static 'img/logo.jpeg' %}" class="sidebar-logo" alt="SkyLearn">
-				{% endif %}
-			</a>
-			<div class="user-role-badge">
-				<span class="role-text">{{ request.user.get_user_role }}</span>
-			</div>
-		</div>
-		{% url 'home' as hom %} {% url 'dashboard' as dash %} {% url 'profile' as prof %}
-		{% url 'lecturer_list' as lec %}
-		{% url 'student_list' as stu %} {% url 'course_allocation_view' as cav %}
-		{% url 'programs' as pro %} {% url 'semester_list' as sem %} {% url 'timetable:timetable_dashboard' as ttable %}
-		{% url 'manage_scores' as ascore %} {% url 'grade_results' as vr %}{% url 'ass_results' as ar %}
-		{% url 'course_registration' as cr %} {% url 'edit_profile' as ep %} {% url 'change_password' as cp %}
-		{% url 'quiz_progress' as qpr %} {% url 'ca_scoresheet' as ca_sheet %} {% url 'teacher_quiz_report' as qreport %} {% url 'quiz_dashboard' as qdash %} {% url 'user_course_list' as ucl %}
-		{% url 'admin_panel' as admin_p %}
+<aside id="side-nav" class="professional-sidebar">
+    <div class="main-menu">
+        <div class="top-side text-center py-3">
+            <div class="desktop-hide">
+                <button type="button" class="toggle-btn" onclick="toggleSidebar()" aria-label="{% trans 'Close sidebar' %}">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <a href="/" class="d-block mb-2">
+                {% if current_school and current_school.logo %}
+                    <img src="{{ current_school.logo.url }}" class="sidebar-logo" alt="{{ current_school.name }}">
+                {% else %}
+                    <img src="{% static 'img/logo.jpeg' %}" class="sidebar-logo" alt="SkyLearn">
+                {% endif %}
+            </a>
+            <div class="user-role-badge app-role-badge">
+                <span class="role-text">{{ request.user.get_user_role }}</span>
+            </div>
+        </div>
+        {% url 'home' as hom %} {% url 'dashboard' as dash %} {% url 'profile' as prof %}
+        {% url 'lecturer_list' as lec %}
+        {% url 'student_list' as stu %} {% url 'course_allocation_view' as cav %}
+        {% url 'programs' as pro %} {% url 'semester_list' as sem %} {% url 'timetable:timetable_dashboard' as ttable %}
+        {% url 'manage_scores' as ascore %} {% url 'grade_results' as vr %}{% url 'ass_results' as ar %}
+        {% url 'course_registration' as cr %} {% url 'edit_profile' as ep %} {% url 'change_password' as cp %}
+        {% url 'quiz_progress' as qpr %} {% url 'ca_scoresheet' as ca_sheet %} {% url 'teacher_quiz_report' as qreport %} {% url 'quiz_dashboard' as qdash %} {% url 'user_course_list' as ucl %}
+        {% url 'admin_panel' as admin_p %}
 
-		<ul class="sidebar-top-items">
-			{% if request.user.is_superuser or request.user.is_school_admin %}
-			<li class="{% if request.path == dash %}active{% endif %}">
-				<a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt"></i>{% trans 'Dashboard' %}</a>
-			</li>
-			{% endif %}
-			<li class="{% if request.path == hom %}active{% endif %}">
-				<a href="{% url 'home' %}"><i class="fas fa-home"></i>{% trans 'Home' %}</a>
-			</li>
-		</ul>
+        <ul class="sidebar-top-items">
+            {% if request.user.is_superuser or request.user.is_school_admin %}
+            <li class="{% if request.path == dash %}active{% endif %}">
+                <a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt" aria-hidden="true"></i>{% trans 'Dashboard' %}</a>
+            </li>
+            {% endif %}
+            <li class="{% if request.path == hom %}active{% endif %}">
+                <a href="{% url 'home' %}"><i class="fas fa-home" aria-hidden="true"></i>{% trans 'Home' %}</a>
+            </li>
+        </ul>
 
-		<!-- Home & Profile -->
-		<div class="menu-group">
-			<div class="menu-group-header" data-group="home-profile" onclick="toggleMenuGroup(this)">
-				<span><i class="fas fa-user-circle group-icon"></i>{% trans 'Home & Profile' %}</span>
-				<i class="fas fa-chevron-right chevron-icon"></i>
-			</div>
-			<ul class="menu-group-items">
-				<li class="{% if request.path == prof %}active{% endif %}">
-					<a href="{% url 'profile' %}"><i class="fas fa-user"></i>{% trans 'Profile' %}</a>
-				</li>
-				<li class="{% if request.path == ep %}active{% endif %}">
-					<a href="{% url 'edit_profile' %}"><i class="fas fa-cogs"></i>{% trans 'Account Setting' %}</a>
-				</li>
-				<li class="{% if request.path == cp %}active{% endif %}">
-					<a href="{% url 'change_password' %}"><i class="fas fa-key"></i>{% trans 'Change Password' %}</a>
-				</li>
-			</ul>
-		</div>
+        <!-- Home & Profile -->
+        <div class="menu-group">
+            <button type="button" id="group-home-profile" class="menu-group-header" data-group="home-profile"
+                    aria-controls="items-home-profile" aria-expanded="false" onclick="toggleMenuGroup(this)">
+                <span><i class="fas fa-user-circle group-icon" aria-hidden="true"></i>{% trans 'Home & Profile' %}</span>
+                <i class="fas fa-chevron-right chevron-icon" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-group-items" id="items-home-profile">
+                <li class="{% if request.path == prof %}active{% endif %}">
+                    <a href="{% url 'profile' %}"><i class="fas fa-user" aria-hidden="true"></i>{% trans 'Profile' %}</a>
+                </li>
+                <li class="{% if request.path == ep %}active{% endif %}">
+                    <a href="{% url 'edit_profile' %}"><i class="fas fa-cogs" aria-hidden="true"></i>{% trans 'Account Setting' %}</a>
+                </li>
+                <li class="{% if request.path == cp %}active{% endif %}">
+                    <a href="{% url 'change_password' %}"><i class="fas fa-key" aria-hidden="true"></i>{% trans 'Change Password' %}</a>
+                </li>
+            </ul>
+        </div>
 
-		<!-- Academics -->
-		<div class="menu-group">
-			<div class="menu-group-header" data-group="academics" onclick="toggleMenuGroup(this)">
-				<span><i class="fas fa-graduation-cap group-icon"></i>{% trans 'Academics' %}</span>
-				<i class="fas fa-chevron-right chevron-icon"></i>
-			</div>
-			<ul class="menu-group-items">
-				{% if request.user.is_lecturer or request.user.is_teacher or request.user.is_student %}
-				<li class="{% if request.path == ucl %}active{% endif %}">
-					<a href="{% url 'user_course_list' %}"><i class="fas fa-book"></i>{% trans 'My Subjects' %}</a>
-				</li>
-				<li class="{% if '/resources/' in request.path %}active{% endif %}">
-					<a href="{% url 'resources:overview' %}"><i class="fas fa-folder-open"></i>{% trans 'Learning Resources' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher or request.user.is_student %}
-				<li class="{% if request.path == ttable %}active{% endif %}">
-					<a href="{% url 'timetable:timetable_dashboard' %}"><i class="fas fa-calendar-alt"></i>{% trans 'Timetable' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if request.path == pro %}active{% endif %}">
-					<a href="{% url 'programs' %}"><i class="fas fa-book-open"></i>{% trans 'Classes & Subjects' %}</a>
-				</li>
-				<li class="{% if '/accounts/classes/' in request.path %}active{% endif %}">
-					<a href="{% url 'class_list' %}"><i class="fas fa-layer-group"></i>{% trans 'Classes & Students' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if request.path == cav %}active{% endif %}">
-					<a href="{% url 'course_allocation_view' %}"><i class="fas fa-tasks"></i>{% trans 'Subject Allocation' %}</a>
-				</li>
-				<li class="{% if request.path == sem %}active{% endif %}">
-					<a href="{% url 'semester_list' %}"><i class="fas fa-calendar-alt"></i>{% trans 'Manage Terms' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if '/lesson-notes/' in request.path and '/admin/' not in request.path %}active{% endif %}">
-					<a href="{% url 'lesson_note_list' %}"><i class="fas fa-book-reader"></i>{% trans 'Lesson Notes' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/admin/lesson-notes/' in request.path %}active{% endif %}">
-					<a href="{% url 'lesson_note_admin_list' %}"><i class="fas fa-clipboard-list"></i>{% trans 'Review Lesson Notes' %}</a>
-				</li>
-				{% endif %}
-			</ul>
-		</div>
+        <!-- Academics -->
+        <div class="menu-group">
+            <button type="button" id="group-academics" class="menu-group-header" data-group="academics"
+                    aria-controls="items-academics" aria-expanded="false" onclick="toggleMenuGroup(this)">
+                <span><i class="fas fa-graduation-cap group-icon" aria-hidden="true"></i>{% trans 'Academics' %}</span>
+                <i class="fas fa-chevron-right chevron-icon" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-group-items" id="items-academics">
+                {% if request.user.is_lecturer or request.user.is_teacher or request.user.is_student %}
+                <li class="{% if request.path == ucl %}active{% endif %}">
+                    <a href="{% url 'user_course_list' %}"><i class="fas fa-book" aria-hidden="true"></i>{% trans 'My Subjects' %}</a>
+                </li>
+                <li class="{% if '/resources/' in request.path %}active{% endif %}">
+                    <a href="{% url 'resources:overview' %}"><i class="fas fa-folder-open" aria-hidden="true"></i>{% trans 'Learning Resources' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher or request.user.is_student %}
+                <li class="{% if request.path == ttable %}active{% endif %}">
+                    <a href="{% url 'timetable:timetable_dashboard' %}"><i class="fas fa-calendar-alt" aria-hidden="true"></i>{% trans 'Timetable' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if request.path == pro %}active{% endif %}">
+                    <a href="{% url 'programs' %}"><i class="fas fa-book-open" aria-hidden="true"></i>{% trans 'Classes & Subjects' %}</a>
+                </li>
+                <li class="{% if '/accounts/classes/' in request.path %}active{% endif %}">
+                    <a href="{% url 'class_list' %}"><i class="fas fa-layer-group" aria-hidden="true"></i>{% trans 'Classes & Students' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if request.path == cav %}active{% endif %}">
+                    <a href="{% url 'course_allocation_view' %}"><i class="fas fa-tasks" aria-hidden="true"></i>{% trans 'Subject Allocation' %}</a>
+                </li>
+                <li class="{% if request.path == sem %}active{% endif %}">
+                    <a href="{% url 'semester_list' %}"><i class="fas fa-calendar-alt" aria-hidden="true"></i>{% trans 'Manage Terms' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if '/lesson-notes/' in request.path and '/admin/' not in request.path %}active{% endif %}">
+                    <a href="{% url 'lesson_note_list' %}"><i class="fas fa-book-reader" aria-hidden="true"></i>{% trans 'Lesson Notes' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/admin/lesson-notes/' in request.path %}active{% endif %}">
+                    <a href="{% url 'lesson_note_admin_list' %}"><i class="fas fa-clipboard-list" aria-hidden="true"></i>{% trans 'Review Lesson Notes' %}</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
 
-		<!-- Exams & Results -->
-		<div class="menu-group">
-			<div class="menu-group-header" data-group="exams-results" onclick="toggleMenuGroup(this)">
-				<span><i class="fas fa-file-invoice-dollar group-icon"></i>{% trans 'Exams & Results' %}</span>
-				<i class="fas fa-chevron-right chevron-icon"></i>
-			</div>
-			<ul class="menu-group-items">
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if request.path == qdash %}active{% endif %}">
-					<a href="{% url 'quiz_dashboard' %}"><i class="fas fa-tasks"></i>{% trans 'Quizzes' %}</a>
-				</li>
-				<li class="{% if request.path == ca_sheet %}active{% endif %}">
-					<a href="{% url 'ca_scoresheet' %}"><i class="fas fa-clipboard-list"></i>{% trans 'CA Scoresheet' %}</a>
-				</li>
-				<li class="{% if request.path == qreport %}active{% endif %}">
-					<a href="{% url 'teacher_quiz_report' %}"><i class="fas fa-chart-bar"></i>{% trans 'Quiz Reports' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_student %}
-				<li class="{% if request.path == qpr %}active{% endif %}">
-					<a href="{% url 'quiz_progress' %}"><i class="fas fa-record-vinyl"></i>{% trans 'Quiz Progress' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if request.path == ascore or '/result/enter-scores/' in request.path %}active{% endif %}">
-					<a href="{% url 'manage_scores' %}"><i class="fas fa-table"></i>{% if request.user.is_superuser or request.user.is_school_admin %}{% trans 'View Scores' %}{% else %}{% trans 'Manage Scores' %}{% endif %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/result/report-cards/' in request.path %}active{% endif %}">
-					<a href="{% url 'report_cards' %}"><i class="fas fa-file-invoice"></i>{% trans 'Report Cards' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_student %}
-				<li class="{% if request.path == vr %}active{% endif %}">
-					<a href="{% url 'grade_results' %}"><i class="fa fa-spell-check"></i>{% trans 'Report Card' %}</a>
-				</li>
-				<li class="{% if request.path == ar %}active{% endif %}">
-					<a href="{% url 'ass_results' %}"><i class="fa fa-list-ol"></i>{% trans 'Assessment Results' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if '/result/manage-score/requests/' in request.path %}active{% endif %}">
-					<a href="{% url 'result_amendment_requests' %}"><i class="fas fa-clipboard-check"></i>{% trans 'Result Requests' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/result/promotion/' in request.path %}active{% endif %}">
-					<a href="{% url 'create_promotion' %}"><i class="fas fa-graduation-cap"></i>{% trans 'Promote Students' %}</a>
-				</li>
-				{% endif %}
-			</ul>
-		</div>
+        <!-- Exams & Results -->
+        <div class="menu-group">
+            <button type="button" id="group-exams-results" class="menu-group-header" data-group="exams-results"
+                    aria-controls="items-exams-results" aria-expanded="false" onclick="toggleMenuGroup(this)">
+                <span><i class="fas fa-file-invoice-dollar group-icon" aria-hidden="true"></i>{% trans 'Exams & Results' %}</span>
+                <i class="fas fa-chevron-right chevron-icon" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-group-items" id="items-exams-results">
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if request.path == qdash %}active{% endif %}">
+                    <a href="{% url 'quiz_dashboard' %}"><i class="fas fa-tasks" aria-hidden="true"></i>{% trans 'Quizzes' %}</a>
+                </li>
+                <li class="{% if request.path == ca_sheet %}active{% endif %}">
+                    <a href="{% url 'ca_scoresheet' %}"><i class="fas fa-clipboard-list" aria-hidden="true"></i>{% trans 'CA Scoresheet' %}</a>
+                </li>
+                <li class="{% if request.path == qreport %}active{% endif %}">
+                    <a href="{% url 'teacher_quiz_report' %}"><i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'Quiz Reports' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_student %}
+                <li class="{% if request.path == qpr %}active{% endif %}">
+                    <a href="{% url 'quiz_progress' %}"><i class="fas fa-record-vinyl" aria-hidden="true"></i>{% trans 'Quiz Progress' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if request.path == ascore or '/result/enter-scores/' in request.path %}active{% endif %}">
+                    <a href="{% url 'manage_scores' %}"><i class="fas fa-table" aria-hidden="true"></i>{% if request.user.is_superuser or request.user.is_school_admin %}{% trans 'View Scores' %}{% else %}{% trans 'Manage Scores' %}{% endif %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/result/report-cards/' in request.path %}active{% endif %}">
+                    <a href="{% url 'report_cards' %}"><i class="fas fa-file-invoice" aria-hidden="true"></i>{% trans 'Report Cards' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_student %}
+                <li class="{% if request.path == vr %}active{% endif %}">
+                    <a href="{% url 'grade_results' %}"><i class="fa fa-spell-check" aria-hidden="true"></i>{% trans 'Report Card' %}</a>
+                </li>
+                <li class="{% if request.path == ar %}active{% endif %}">
+                    <a href="{% url 'ass_results' %}"><i class="fa fa-list-ol" aria-hidden="true"></i>{% trans 'Assessment Results' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if '/result/manage-score/requests/' in request.path %}active{% endif %}">
+                    <a href="{% url 'result_amendment_requests' %}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>{% trans 'Result Requests' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/result/promotion/' in request.path %}active{% endif %}">
+                    <a href="{% url 'create_promotion' %}"><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% trans 'Promote Students' %}</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
 
-		<!-- Administration -->
-		<div class="menu-group">
-			<div class="menu-group-header" data-group="administration" onclick="toggleMenuGroup(this)">
-				<span><i class="fas fa-sliders-h group-icon"></i>{% trans 'Administration' %}</span>
-				<i class="fas fa-chevron-right chevron-icon"></i>
-			</div>
-			<ul class="menu-group-items">
-				{% if request.user.is_superuser and superadmin_urls_available %}
-				<li class="{% if '/superadmin/' == request.path %}active{% endif %}">
-					<a href="{% url 'superadmin:dashboard' %}"><i class="fas fa-user-shield"></i>{% trans 'Super Admin Dashboard' %}</a>
-				</li>
-				<li class="{% if '/superadmin/schools/' in request.path %}active{% endif %}">
-					<a href="{% url 'superadmin:school_list' %}"><i class="fas fa-university"></i>{% trans 'Manage Schools' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/accounts/school-admins/' in request.path %}active{% endif %}">
-					<a href="{% url 'school_admin_list' %}"><i class="fas fa-user-shield"></i>{% trans 'School Administrators' %}</a>
-				</li>
-				<li class="{% if request.path == lec %}active{% endif %}">
-					<a href="{% url 'lecturer_list' %}"><i class="fas fa-chalkboard-teacher"></i>{% trans 'Teachers' %}</a>
-				</li>
-				<li class="{% if request.path == stu %}active{% endif %}">
-					<a href="{% url 'student_list' %}"><i class="fas fa-user-graduate"></i>{% trans 'Students' %}</a>
-				</li>
-				<li class="{% if '/accounts/non-teaching-staff/' in request.path %}active{% endif %}">
-					<a href="{% url 'non_teaching_staff_list' %}"><i class="fas fa-user-gear"></i>{% trans 'Non-teaching Staff' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
-				<li class="{% if '/attendance/' in request.path %}active{% endif %}">
-					<a href="{% url 'attendance:dashboard' %}"><i class="fas fa-clipboard-check"></i>{% trans 'Attendance' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_student %}
-				<li class="{% if '/attendance/my-attendance/' in request.path %}active{% endif %}">
-					<a href="{% url 'attendance:student_view' %}"><i class="fas fa-user-check"></i>{% trans 'My Attendance' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_parent %}
-				<li class="{% if '/attendance/parent-attendance/' in request.path %}active{% endif %}">
-					<a href="{% url 'attendance:parent_view' %}"><i class="fas fa-child"></i>{% trans 'Ward Attendance' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_student or request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/fees/' in request.path %}active{% endif %}">
-					<a href="{% url 'fees:dashboard' %}"><i class="fas fa-money-bill-wave"></i>{% trans 'Payments' %}</a>
-				</li>
-				{% endif %}
-				{% if request.user.is_superuser or request.user.is_school_admin %}
-				<li class="{% if '/school/settings/' in request.path %}active{% endif %}">
-					<a href="{% url 'school_settings' %}"><i class="fas fa-school-flag"></i>{% trans 'School Settings' %}</a>
-				</li>
-				{% endif %}
-			</ul>
-		</div>
-	</div>
+        <!-- Administration -->
+        <div class="menu-group">
+            <button type="button" id="group-administration" class="menu-group-header" data-group="administration"
+                    aria-controls="items-administration" aria-expanded="false" onclick="toggleMenuGroup(this)">
+                <span><i class="fas fa-sliders-h group-icon" aria-hidden="true"></i>{% trans 'Administration' %}</span>
+                <i class="fas fa-chevron-right chevron-icon" aria-hidden="true"></i>
+            </button>
+            <ul class="menu-group-items" id="items-administration">
+                {% if request.user.is_superuser and superadmin_urls_available %}
+                <li class="{% if '/superadmin/' == request.path %}active{% endif %}">
+                    <a href="{% url 'superadmin:dashboard' %}"><i class="fas fa-user-shield" aria-hidden="true"></i>{% trans 'Super Admin Dashboard' %}</a>
+                </li>
+                <li class="{% if '/superadmin/schools/' in request.path %}active{% endif %}">
+                    <a href="{% url 'superadmin:school_list' %}"><i class="fas fa-university" aria-hidden="true"></i>{% trans 'Manage Schools' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/accounts/school-admins/' in request.path %}active{% endif %}">
+                    <a href="{% url 'school_admin_list' %}"><i class="fas fa-user-shield" aria-hidden="true"></i>{% trans 'School Administrators' %}</a>
+                </li>
+                <li class="{% if request.path == lec %}active{% endif %}">
+                    <a href="{% url 'lecturer_list' %}"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>{% trans 'Teachers' %}</a>
+                </li>
+                <li class="{% if request.path == stu %}active{% endif %}">
+                    <a href="{% url 'student_list' %}"><i class="fas fa-user-graduate" aria-hidden="true"></i>{% trans 'Students' %}</a>
+                </li>
+                <li class="{% if '/accounts/non-teaching-staff/' in request.path %}active{% endif %}">
+                    <a href="{% url 'non_teaching_staff_list' %}"><i class="fas fa-user-gear" aria-hidden="true"></i>{% trans 'Non-teaching Staff' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_lecturer or request.user.is_teacher %}
+                <li class="{% if '/attendance/' in request.path %}active{% endif %}">
+                    <a href="{% url 'attendance:dashboard' %}"><i class="fas fa-clipboard-check" aria-hidden="true"></i>{% trans 'Attendance' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_student %}
+                <li class="{% if '/attendance/my-attendance/' in request.path %}active{% endif %}">
+                    <a href="{% url 'attendance:student_view' %}"><i class="fas fa-user-check" aria-hidden="true"></i>{% trans 'My Attendance' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_parent %}
+                <li class="{% if '/attendance/parent-attendance/' in request.path %}active{% endif %}">
+                    <a href="{% url 'attendance:parent_view' %}"><i class="fas fa-child" aria-hidden="true"></i>{% trans 'Ward Attendance' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_student or request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/fees/' in request.path %}active{% endif %}">
+                    <a href="{% url 'fees:dashboard' %}"><i class="fas fa-money-bill-wave" aria-hidden="true"></i>{% trans 'Payments' %}</a>
+                </li>
+                {% endif %}
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <li class="{% if '/school/settings/' in request.path %}active{% endif %}">
+                    <a href="{% url 'school_settings' %}"><i class="fas fa-school-flag" aria-hidden="true"></i>{% trans 'School Settings' %}</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
 
-	<footer class="card-footer mt-5 pt-3 pb-5 px-2"></footer>
-	<p>
-		All right reserved &copy; {% now "Y" %} lig dev team
-		<br />
-		<a href="#">ligdevteam</a>
-	</p>
-</div>
+    <footer class="app-sidebar-footer">
+        All right reserved &copy; {% now "Y" %} lig dev team
+        <br>
+        <a href="#">ligdevteam</a>
+    </footer>
+</aside>
 
 {% block js %}
 <script>
-	const langSelect = document.getElementById("lang-select");
-	if (langSelect) {
-		langSelect.addEventListener("change", function() {
-			console.log("Changed!")
-			document.getElementById("lang-form").submit();
-		});
-	}
+    const langSelect = document.getElementById("lang-select");
+    if (langSelect) {
+        langSelect.addEventListener("change", function() {
+            document.getElementById("lang-form").submit();
+        });
+    }
 
-	// Toggle collapse groups (only one group can be open at a time)
-	let sidebarUserToggled = false;
-	function toggleMenuGroup(header) {
-	    sidebarUserToggled = true;
-	    const shouldExpand = !header.classList.contains("expanded");
+    const sidebar = document.getElementById('side-nav');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
 
-	    // Close every other group so the sidebar doesn't fill up with nested items
-	    document.querySelectorAll('#side-nav .menu-group-header').forEach(other => {
-	        if (other !== header) {
-	            other.classList.remove("expanded");
-	            sessionStorage.removeItem(`sidebar_group_${other.getAttribute("data-group")}`);
-	        }
-	    });
+    function syncSidebarToggleState() {
+        if (!sidebar || !sidebarToggle) return;
+        const rect = sidebar.getBoundingClientRect();
+        const isOpen = rect.width > 0 && rect.right > 0;
+        sidebarToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
 
-	    header.classList.toggle("expanded", shouldExpand);
+    function syncActiveAria() {
+        if (!sidebar) return;
+        sidebar.querySelectorAll('ul li').forEach(function (item) {
+            const link = item.querySelector('a');
+            if (!link) return;
+            if (item.classList.contains('active')) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    }
 
-	    const groupName = header.getAttribute("data-group");
-	    if (shouldExpand) {
-	        sessionStorage.setItem(`sidebar_group_${groupName}`, "open");
-	    } else {
-	        sessionStorage.removeItem(`sidebar_group_${groupName}`);
-	    }
-	}
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function () {
+            requestAnimationFrame(syncSidebarToggleState);
+            setTimeout(syncSidebarToggleState, 350);
+        });
+    }
 
-	// Sidebar Scroll and State Management
-	document.addEventListener("DOMContentLoaded", function() {
-		const sidebar = document.getElementById('side-nav');
-		const key = 'schmgmt_sidebar_pos';
-		const DEBUG = false;
+    // Toggle collapse groups (only one group can be open at a time)
+    let sidebarUserToggled = false;
+    function toggleMenuGroup(header) {
+        sidebarUserToggled = true;
+        const shouldExpand = !header.classList.contains("expanded");
 
-		if (!sidebar) return;
+        // Close every other group so the sidebar doesn't fill up with nested items
+        document.querySelectorAll('#side-nav .menu-group-header').forEach(other => {
+            if (other !== header) {
+                other.classList.remove("expanded");
+                other.setAttribute("aria-expanded", "false");
+                sessionStorage.removeItem(`sidebar_group_${other.getAttribute("data-group")}`);
+            }
+        });
 
-		function log(msg) {
-			if (DEBUG) console.log("[Sidebar]", msg);
-		}
+        header.classList.toggle("expanded", shouldExpand);
+        header.setAttribute("aria-expanded", shouldExpand ? "true" : "false");
 
-		// 1. Find or Set Active Item based on URL
-		function markActiveItem() {
-			let activeItem = sidebar.querySelector('.active');
-			if (!activeItem) {
-				const currentPath = window.location.pathname;
-				log("No server-side active item found. Checking Path: " + currentPath);
+        const groupName = header.getAttribute("data-group");
+        if (shouldExpand) {
+            sessionStorage.setItem(`sidebar_group_${groupName}`, "open");
+        } else {
+            sessionStorage.removeItem(`sidebar_group_${groupName}`);
+        }
+    }
 
-				const links = sidebar.querySelectorAll('a');
-				for (const link of links) {
-					const href = link.getAttribute('href');
-					if (href === currentPath || (href !== '/' && currentPath.startsWith(href))) {
-						activeItem = link.parentElement;
-						activeItem.classList.add('active');
-						log("Found matching link: " + href);
-						break;
-					}
-				}
-			} else {
-				log("Server-side active item found.");
-			}
-			return activeItem;
-		}
+    // Sidebar Scroll and State Management
+    document.addEventListener("DOMContentLoaded", function() {
+        const key = 'schmgmt_sidebar_pos';
+        const DEBUG = false;
 
-		// 2. Restore Sidebar State (scroll + expanded groups)
-		function restoreSidebarState() {
-			// Don't override a group the user has just opened/collapsed
-			if (sidebarUserToggled) return;
+        if (!sidebar) return;
 
-			const activeItem = markActiveItem();
-			const headers = sidebar.querySelectorAll(".menu-group-header");
+        function log(msg) {
+            if (DEBUG) console.log("[Sidebar]", msg);
+        }
 
-			// Pick a single group to open: the current page's group takes priority,
-			// otherwise use the last group saved in sessionStorage.
-			let groupToOpen = null;
-			if (activeItem) {
-				const parentGroup = activeItem.closest(".menu-group-items");
-				if (parentGroup) {
-					const header = parentGroup.previousElementSibling;
-					if (header && header.classList.contains("menu-group-header")) {
-						groupToOpen = header;
-					}
-				}
-			}
-			if (!groupToOpen) {
-				headers.forEach(header => {
-					if (!groupToOpen && sessionStorage.getItem(`sidebar_group_${header.getAttribute("data-group")}`) === "open") {
-						groupToOpen = header;
-					}
-				});
-			}
+        // 1. Find or Set Active Item based on URL
+        function markActiveItem() {
+            let activeItem = sidebar.querySelector('.active');
+            if (!activeItem) {
+                const currentPath = window.location.pathname;
+                log("No server-side active item found. Checking Path: " + currentPath);
 
-			// Collapse all other groups and clear their saved state
-			headers.forEach(header => {
-				const shouldOpen = header === groupToOpen;
-				header.classList.toggle("expanded", shouldOpen);
-				if (shouldOpen) {
-					sessionStorage.setItem(`sidebar_group_${header.getAttribute("data-group")}`, "open");
-				} else {
-					sessionStorage.removeItem(`sidebar_group_${header.getAttribute("data-group")}`);
-				}
-			});
+                const links = sidebar.querySelectorAll('a');
+                for (const link of links) {
+                    const href = link.getAttribute('href');
+                    if (href === currentPath || (href !== '/' && currentPath.startsWith(href))) {
+                        activeItem = link.parentElement;
+                        activeItem.classList.add('active');
+                        log("Found matching link: " + href);
+                        break;
+                    }
+                }
+            } else {
+                log("Server-side active item found.");
+            }
+            syncActiveAria();
+            return activeItem;
+        }
 
-			const savedPos = sessionStorage.getItem(key);
-			if (savedPos && parseInt(savedPos) > 0) {
-				sidebar.scrollTop = parseInt(savedPos);
-				log("Restored scroll position: " + savedPos);
-			}
+        // 2. Restore Sidebar State (scroll + expanded groups)
+        function restoreSidebarState() {
+            // Don't override a group the user has just opened/collapsed
+            if (sidebarUserToggled) return;
 
-			if (activeItem) {
-				log("Scrolling active item into view");
-				setTimeout(() => {
-					activeItem.scrollIntoView({ block: 'center', behavior: 'auto' });
-				}, 100);
-			}
-		}
+            const activeItem = markActiveItem();
+            const headers = sidebar.querySelectorAll(".menu-group-header");
 
-		restoreSidebarState();
-		setTimeout(restoreSidebarState, 500);
+            // Pick a single group to open: the current page's group takes priority,
+            // otherwise use the last group saved in sessionStorage.
+            let groupToOpen = null;
+            if (activeItem) {
+                const parentGroup = activeItem.closest(".menu-group-items");
+                if (parentGroup) {
+                    const header = parentGroup.previousElementSibling;
+                    if (header && header.classList.contains("menu-group-header")) {
+                        groupToOpen = header;
+                    }
+                }
+            }
+            if (!groupToOpen) {
+                headers.forEach(header => {
+                    if (!groupToOpen && sessionStorage.getItem(`sidebar_group_${header.getAttribute("data-group")}`) === "open") {
+                        groupToOpen = header;
+                    }
+                });
+            }
 
-		sidebar.addEventListener('scroll', function() {
-			sessionStorage.setItem(key, sidebar.scrollTop);
-		});
-	});
+            // Collapse all other groups and clear their saved state
+            headers.forEach(header => {
+                const shouldOpen = header === groupToOpen;
+                header.classList.toggle("expanded", shouldOpen);
+                header.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+                if (shouldOpen) {
+                    sessionStorage.setItem(`sidebar_group_${header.getAttribute("data-group")}`, "open");
+                } else {
+                    sessionStorage.removeItem(`sidebar_group_${header.getAttribute("data-group")}`);
+                }
+            });
+            syncActiveAria();
+
+            const savedPos = sessionStorage.getItem(key);
+            if (savedPos && parseInt(savedPos) > 0) {
+                sidebar.scrollTop = parseInt(savedPos);
+                log("Restored scroll position: " + savedPos);
+            }
+
+            if (activeItem) {
+                log("Scrolling active item into view");
+                setTimeout(() => {
+                    activeItem.scrollIntoView({ block: 'center', behavior: 'auto' });
+                }, 100);
+            }
+
+            syncSidebarToggleState();
+        }
+
+        sidebar.querySelectorAll('.top-side .desktop-hide .toggle-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                requestAnimationFrame(syncSidebarToggleState);
+                setTimeout(syncSidebarToggleState, 350);
+            });
+        });
+
+        document.body.addEventListener('htmx:afterOnLoad', syncActiveAria);
+
+        restoreSidebarState();
+        setTimeout(restoreSidebarState, 500);
+
+        sidebar.addEventListener('scroll', function() {
+            sessionStorage.setItem(key, sidebar.scrollTop);
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', syncSidebarToggleState);
 </script>
 {% endblock js %}

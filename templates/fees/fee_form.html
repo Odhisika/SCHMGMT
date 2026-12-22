@@ -1,134 +1,163 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} | {% trans 'Fees' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:fee_list' %}">{% trans 'Fee Structures' %}</a></li>
-        <li class="breadcrumb-item active">{{ title }}</li>
-    </ol>
-</nav>
+<main class="ff-page">
+    <nav class="ff-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:fee_list' %}">{% trans 'Fee structures' %}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-edit"></i> {{ title }}</div>
-<br>
+    <header class="ff-heading">
+        <div>
+            <p class="ff-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>{{ title }}</h1>
+            <p class="ff-intro">{% trans 'Define the fee details and itemized breakdown for a class or division.' %}</p>
+        </div>
+        <div class="ff-total-pill">
+            <span class="ff-total-label">{% trans 'Total' %}</span>
+            <span class="ff-total-value">{{ settings.CURRENCY_SYMBOL }}<span id="total-display">0.00</span></span>
+        </div>
+    </header>
 
-<div class="card-clean" style="max-width: 800px;">
-    <div class="card-header-clean">
-        <h3>{% trans 'Fee Details' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        <form method="post" class="form-clean" id="feeForm">
-            {% csrf_token %}
-            
-            <div class="row">
-                <div class="col-md-6">
-                    <h5 class="section-title">{% trans 'Basic Information' %}</h5>
-
-                    <div class="alert alert-info small">
-                        <i class="fas fa-lightbulb me-1"></i>
-                        {% trans 'Tip: choose a Division and leave Class blank to create one fee for every class in that division. Every student in those classes will be assigned the fee.' %}
+    <form method="post" class="ff-form" id="feeForm">
+        {% csrf_token %}
+        <div class="ff-layout">
+            <section class="ff-panel">
+                <div class="ff-panel-header">
+                    <div>
+                        <p class="ff-panel-eyebrow">{% trans 'Basic information' %}</p>
+                        <h2>{% trans 'Fee details' %}</h2>
                     </div>
-
+                </div>
+                <div class="ff-panel-body">
+                    <div class="ff-note">
+                        <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                        <span>{% trans 'Tip: choose a division and leave class blank to create one fee for every class in that division. Every student in those classes will be assigned the fee.' %}</span>
+                    </div>
                     {% for field in form %}
-                    <div class="form-group mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label">
-                            {{ field.label }}{% if field.field.required %} <span style="color: #d93025;">*</span>{% endif %}
+                    <div class="ff-field">
+                        <label for="{{ field.id_for_label }}" class="ff-label">
+                            {{ field.label }}{% if field.field.required %} <span class="ff-req">*</span>{% endif %}
                         </label>
                         {{ field }}
-                        {% if field.help_text %}
-                        <div class="form-text">{{ field.help_text }}</div>
-                        {% endif %}
-                        {% if field.errors %}
-                        <div class="text-danger small">{{ field.errors }}</div>
-                        {% endif %}
+                        {% if field.help_text %}<p class="ff-help">{{ field.help_text }}</p>{% endif %}
+                        {% if field.errors %}<div class="ff-error">{{ field.errors }}</div>{% endif %}
                     </div>
                     {% endfor %}
                 </div>
+            </section>
 
-                <div class="col-md-6">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="section-title mb-0">{% trans 'Fee Breakdown' %}</h5>
-                        <div class="badge bg-primary fs-6">
-                            {% trans 'Total: ' %}{{ settings.CURRENCY_SYMBOL }}<span id="total-display">0.00</span>
-                        </div>
+            <section class="ff-panel">
+                <div class="ff-panel-header ff-panel-header-row">
+                    <div>
+                        <p class="ff-panel-eyebrow">{% trans 'Breakdown' %}</p>
+                        <h2>{% trans 'Fee items' %}</h2>
                     </div>
-                    
+                    <button type="button" id="add-item" class="ff-btn ff-btn-secondary ff-btn-sm"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add item' %}</button>
+                </div>
+                <div class="ff-panel-body">
                     {{ formset.management_form }}
-                    <div id="fee-items-container">
+                    <div class="ff-items-head" aria-hidden="true">
+                        <span>{% trans 'Item name' %}</span>
+                        <span>{% trans 'Amount' %}</span>
+                        <span></span>
+                    </div>
+                    <div id="fee-items-container" class="ff-items">
                         {% for form in formset %}
-                        <div class="fee-item-row d-flex gap-2 mb-2 align-items-start">
+                        <div class="fee-item-row ff-item-row">
                             {{ form.id }}
-                            <div class="flex-grow-1">
+                            <div class="ff-item-name">
                                 {{ form.name }}
-                                {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+                                {% if form.name.errors %}<div class="ff-error">{{ form.name.errors }}</div>{% endif %}
                             </div>
-                            <div style="width: 120px;">
+                            <div class="ff-item-amount">
                                 {{ form.amount }}
-                                {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors }}</div>{% endif %}
+                                {% if form.amount.errors %}<div class="ff-error">{{ form.amount.errors }}</div>{% endif %}
                             </div>
-                            <div class="d-flex align-items-center pt-1">
+                            <div class="ff-item-remove">
                                 {% if formset.can_delete %}
-                                    <div class="form-check d-none">
-                                        {{ form.DELETE }}
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
+                                    <div class="d-none">{{ form.DELETE }}</div>
+                                    <button type="button" class="ff-icon-btn remove-item" title="{% trans 'Remove item' %}"><i class="fas fa-trash-alt" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Remove' %}</span></button>
                                 {% endif %}
                             </div>
                         </div>
                         {% endfor %}
                     </div>
-                    
-                    <button type="button" id="add-item" class="btn btn-sm btn-outline-primary mt-2">
-                        <i class="fas fa-plus"></i> {% trans 'Add Item' %}
-                    </button>
-                    
-                    <!-- Empty form template for JS -->
+
                     <div id="empty-form" class="d-none">
-                        <div class="fee-item-row d-flex gap-2 mb-2 align-items-start">
+                        <div class="fee-item-row ff-item-row">
                             {{ formset.empty_form.id }}
-                            <div class="flex-grow-1">
-                                {{ formset.empty_form.name }}
-                            </div>
-                            <div style="width: 120px;">
-                                {{ formset.empty_form.amount }}
-                            </div>
-                            <div class="d-flex align-items-center pt-1">
-                                <div class="form-check d-none">
-                                    {{ formset.empty_form.DELETE }}
-                                </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger remove-item">
-                                    <i class="fas fa-trash-alt"></i>
-                                </button>
+                            <div class="ff-item-name">{{ formset.empty_form.name }}</div>
+                            <div class="ff-item-amount">{{ formset.empty_form.amount }}</div>
+                            <div class="ff-item-remove">
+                                <div class="d-none">{{ formset.empty_form.DELETE }}</div>
+                                <button type="button" class="ff-icon-btn remove-item" title="{% trans 'Remove item' %}"><i class="fas fa-trash-alt" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Remove' %}</span></button>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <div style="margin-top: 32px; display: flex; gap: 12px; border-top: 1px solid #eee; padding-top: 20px;">
-                <button type="submit" class="btn-primary-clean" style="display: inline-flex; align-items: center; gap: 8px;">
-                    <i class="fas fa-save" style="background: rgba(0,0,0,0.1); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                    <span>{% trans 'Save Fee Structure' %}</span>
-                </button>
-                <a href="{% url 'fees:fee_list' %}" class="btn-outline-clean" style="text-decoration: none;">
-                    {% trans 'Cancel' %}
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
+            </section>
+        </div>
+
+        <div class="ff-actions">
+            <button type="submit" class="ff-btn ff-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save fee structure' %}</button>
+            <a href="{% url 'fees:fee_list' %}" class="ff-btn ff-btn-secondary">{% trans 'Cancel' %}</a>
+        </div>
+    </form>
+</main>
 
 {{ division_level_map|json_script:"division-level-map" }}
+
+<style>
+    .ff-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color:#0f172a; }
+    .ff-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .ff-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .ff-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .ff-eyebrow,.ff-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .ff-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.7rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; }
+    .ff-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .ff-intro { margin:9px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; }
+    .ff-total-pill { padding:14px 18px; border:1px solid #dbe5f1; border-radius:10px; background:#fbfdff; min-width:160px; }
+    .ff-total-label { display:block; margin-bottom:5px; color:#64748b; font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .ff-total-value { display:block; color:#166534; font-size:1.7rem; font-weight:700; line-height:1; letter-spacing:-.03em; }
+    .ff-layout { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:20px; align-items:start; }
+    .ff-panel { border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .ff-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .ff-panel-header-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .ff-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .ff-panel-body { padding:22px; }
+    .ff-note { display:flex; gap:10px; align-items:flex-start; margin-bottom:18px; padding:12px 14px; border:1px solid #dbe8fb; border-radius:8px; background:#f7faff; color:#475569; font-size:.82rem; line-height:1.65; }
+    .ff-note i { color:#4b7dc2; margin-top:2px; }
+    .ff-field { margin-bottom:16px; }
+    .ff-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+    .ff-req { color:#dc2626; }
+    .ff-form input[type="text"], .ff-form input[type="number"], .ff-form select, .ff-form textarea { width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem; }
+    .ff-form textarea { min-height:100px; resize:vertical; }
+    .ff-form input:focus, .ff-form select:focus, .ff-form textarea:focus { border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0; }
+    .ff-help { margin:6px 0 0; color:#64748b; font-size:.78rem; line-height:1.6; }
+    .ff-error { margin-top:6px; color:#b42318; font-size:.8rem; }
+    .ff-items-head, .ff-item-row { display:grid; grid-template-columns:minmax(0,1fr) 140px 44px; gap:10px; align-items:start; }
+    .ff-items-head { margin-bottom:8px; padding:0 2px; color:#64748b; font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+    .ff-items { display:flex; flex-direction:column; gap:10px; }
+    .ff-item-row { padding:10px 0; border-bottom:1px solid #edf2f7; }
+    .ff-item-row:last-child { border-bottom:0; padding-bottom:0; }
+    .ff-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:8px; border:1px solid #f2caca; color:#b42318; background:#fff; cursor:pointer; }
+    .ff-icon-btn:hover { background:#fff7f7; }
+    .ff-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; padding-top:22px; border-top:1px solid #e2e8f0; }
+    .ff-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; white-space:nowrap; }
+    .ff-btn-sm { min-height:36px; padding:7px 12px; font-size:.78rem; }
+    .ff-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .ff-btn-primary:hover { background:#1d4ed8; color:#fff; }
+    .ff-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+    .ff-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    @media (max-width: 1100px) { .ff-layout { grid-template-columns:1fr; } }
+    @media (max-width: 767.98px) { .ff-page { padding:10px 0 40px; } .ff-items-head { display:none; } .ff-item-row { grid-template-columns:1fr; padding:14px; border:1px solid #edf2f7; border-radius:8px; } .ff-actions { flex-direction:column; } .ff-btn { width:100%; } .ff-total-pill { width:100%; } }
+</style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -179,12 +208,6 @@
         const container = document.getElementById('fee-items-container');
         const addButton = document.getElementById('add-item');
         const totalDisplay = document.getElementById('total-display');
-        const totalFormsInput = document.getElementById('id_fee_structures-TOTAL_FORMS'); // Note: 'fee_structures' prefix comes from formset default if not specified, usually 'form' or model name 'items'
-        // Actually inlineformset_factory uses 'items' relative_name by default or 'items' we defined? No, default is 'items'.
-        // Let's check the management form ID in browser or assume 'items'.
-        // Wait, I defined generic FeeItemFormSet without prefix. Default prefix is 'items'.
-        
-        // Correct prefix handling
         const prefix = 'items'; 
         const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
 
@@ -192,7 +215,6 @@
             let total = 0;
             const amounts = document.querySelectorAll('.item-amount');
             amounts.forEach(input => {
-                // Check if row is deleted
                 const row = input.closest('.fee-item-row');
                 const deleteInput = row.querySelector('input[name$="-DELETE"]');
                 if (!deleteInput || !deleteInput.checked) {
@@ -203,44 +225,34 @@
             totalDisplay.textContent = total.toFixed(2);
         }
 
-        // Initial calculation
         calculateTotal();
 
-        // Event delegation for inputs
         container.addEventListener('input', function(e) {
             if (e.target.classList.contains('item-amount')) {
                 calculateTotal();
             }
         });
 
-        // Add new row
         addButton.addEventListener('click', function() {
             const formIdx = totalForms.value;
             const emptyHtml = document.getElementById('empty-form').innerHTML;
             const newHtml = emptyHtml.replace(/__prefix__/g, formIdx);
-            
             const div = document.createElement('div');
             div.innerHTML = newHtml;
             const newRow = div.firstElementChild;
-            
             container.appendChild(newRow);
             totalForms.value = parseInt(formIdx) + 1;
         });
 
-        // Remove row
         container.addEventListener('click', function(e) {
             if (e.target.closest('.remove-item')) {
                 const row = e.target.closest('.fee-item-row');
                 const deleteInput = row.querySelector('input[name$="-DELETE"]');
-                
                 if (deleteInput) {
-                    // Existing item: mark for deletion and hide
                     deleteInput.checked = true;
                     row.style.display = 'none';
                 } else {
-                    // New item: remove from DOM
                     row.remove();
-                    // Optional: re-index forms (not strictly necessary for django formsets if strictly appending)
                 }
                 calculateTotal();
             }

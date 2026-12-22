@@ -1,171 +1,238 @@
 {% extends "base.html" %}
-{% load i18n%}
-
-{% block title %} {{ quiz.title }} | {% trans 'Learning management system' %} {% endblock %}
-{% block description %} {{ quiz.title }} - {{ quiz.description }} {% endblock %}
+{% load i18n %}
+{% block title %} {{ quiz.title }} | {% trans 'Learning management system' %}{% endblock title %}
+{% block description %} {{ quiz.title }} - {{ quiz.description }} {% endblock description %}
 
 {% block content %}
+<main class="qz-page">
+    <nav class="qz-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Programs' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ course.get_absolute_url }}">{{ course }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ quiz.title|title }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-		<li class="breadcrumb-item"><a href="{% url 'programs' %}">Programs</a></li>
-		<li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-		<li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
-		<li class="breadcrumb-item"><a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a></li>
-		<li class="breadcrumb-item active" aria-current="page">{{ quiz.title|title }}</li>
-	</ol>
-</nav>
+    <div class="qz-layout">
+        <div class="qz-main">
+            <section class="qz-panel">
+                <div class="qz-panel-header">
+                    <div>
+                        <p class="qz-panel-eyebrow">{% trans 'Quiz in progress' %}</p>
+                        <h1>{{ quiz.title|title }}</h1>
+                    </div>
+                    {% if show_timer %}
+                    <div id="timer-display" class="qz-timer bg-danger px-3 py-2">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                        <span id="timer-minutes">--</span>:<span id="timer-seconds">--</span>
+                    </div>
+                    {% endif %}
+                </div>
 
-<div class="container-fluid">
-	<div class="row">
-		<!-- Main Quiz Area -->
-		<div class="col-lg-9">
-			<div class="card mb-3">
-				<div class="card-header d-flex justify-content-between align-items-center">
-					<h5 class="mb-0">{{ quiz.title|title }}</h5>
-					{% if show_timer %}
-					<div id="timer-display" class="badge bg-danger fs-6 px-3 py-2">
-						<i class="fas fa-clock me-1"></i>
-						<span id="timer-minutes">--</span>:<span id="timer-seconds">--</span>
-					</div>
-					{% endif %}
-				</div>
-				<div class="card-body">
-					{% if progress %}
-					<div class="mb-3">
-						<small class="text-muted">{% trans "Question" %} {{ progress.0|add:1 }} {% trans "of" %} {{ progress.1 }}</small>
-						<div class="progress" style="height: 5px;">
-							<div class="progress-bar" role="progressbar" style="width: {% widthratio progress.0 progress.1 100 %}%"></div>
-						</div>
-					</div>
-					{% endif %}
+                <div class="qz-panel-body">
+                    {% if progress %}
+                    <div class="qz-progress-block">
+                        <div class="qz-progress-meta">
+                            <span>{% trans "Question" %} {{ progress.0|add:1 }} {% trans "of" %} {{ progress.1 }}</span>
+                        </div>
+                        <div class="qz-progress" role="progressbar" aria-valuenow="{{ progress.0|add:1 }}" aria-valuemin="1" aria-valuemax="{{ progress.1 }}">
+                            <span class="qz-progress-fill" style="width: {% widthratio progress.0 progress.1 100 %}%"></span>
+                        </div>
+                    </div>
+                    {% endif %}
 
-					{% if question %}
-					<div class="question-content">
-						<h4 class="mb-4">{{ question.content }}</h4>
+                    {% if question %}
+                    <div class="qz-question">
+                        <h2 class="qz-question-text">{{ question.content }}</h2>
 
-						{% if question.figure %}
-						<div class="text-center mb-4">
-							<img src="{{ question.figure.url }}" alt="{{ question.content }}" class="img-fluid rounded" style="max-width: 600px;"/>
-						</div>
-						{% endif %}
+                        {% if question.figure %}
+                        <div class="qz-question-figure">
+                            <img src="{{ question.figure.url }}" alt="{{ question.content }}" loading="lazy">
+                        </div>
+                        {% endif %}
 
-						<form id="quiz-form" method="POST">{% csrf_token %}
-							<input type="hidden" name="question_id" value="{{ question.id }}">
+                        <form id="quiz-form" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="question_id" value="{{ question.id }}">
+                            <input type="hidden" name="sitting_id" value="{{ sitting.id }}">
 
-							<div class="answer-choices">
-								{% for answer in form.answers %}
-								<div class="form-check answer-option mb-3">
-									{{ answer }}
-								</div>
-								{% endfor %}
-							</div>
+                            <div class="qz-answers">
+                                {% for answer in form.answers %}
+                                <div class="form-check qz-answer">{{ answer }}</div>
+                                {% endfor %}
+                            </div>
 
-							<div class="d-flex justify-content-between mt-4">
-								<button type="button" class="btn btn-outline-secondary" disabled>
-									<i class="fas fa-arrow-left me-1"></i> {% trans "Previous" %}
-								</button>
-								<button type="submit" class="btn btn-primary btn-lg">
-									{% trans "Submit Answer" %} <i class="fas fa-arrow-right ms-1"></i>
-								</button>
-							</div>
-						</form>
-					</div>
-					{% endif %}
-				</div>
-			</div>
+                            <div class="qz-question-actions">
+                                <button type="button" class="qz-btn qz-btn-secondary" disabled>
+                                    <i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans "Previous" %}
+                                </button>
+                                <button type="submit" class="qz-btn qz-btn-primary">
+                                    {% trans "Submit Answer" %}<i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
 
-			<!-- Previous Answer Feedback -->
-			{% if previous.answers %}
-			<div class="card mb-3">
-				<div class="card-header {% if previous.previous_outcome %}bg-success text-white{% else %}bg-warning{% endif %}">
-					<i class="fas {% if previous.previous_outcome %}fa-check-circle{% else %}fa-times-circle{% endif %} me-2"></i>
-					{% trans "Previous Question" %}: {{ previous.previous_outcome|yesno:"Correct,Incorrect" }}
-				</div>
-				<div class="card-body">
-					<p class="fw-bold">{{ previous.previous_question }}</p>
-					
-					{% if previous.answers %}
-					<table class="table table-sm">
-						<tbody>
-							{% for answer in previous.answers %}
-							{% if answer.correct %}
-							<tr class="table-success">
-								<td>{{ answer }}</td>
-								<td class="text-end"><i class="fas fa-check text-success"></i> {% trans "Correct Answer" %}</td>
-							</tr>
-							{% else %}
-							<tr>
-								<td>{{ answer }}</td>
-								<td class="text-end">
-									{% if previous.question_type.MCQuestion %}
-										{% if answer.id|add:"0" == previous.previous_answer|add:"0" %}
-											<i class="fas fa-times text-danger"></i> {% trans "Your Answer" %}
-										{% endif %}
-									{% endif %}
-								</td>
-							</tr>
-							{% endif %}
-							{% endfor %}
-						</tbody>
-					</table>
-					{% endif %}
+            {% if previous.previous_question %}
+            <section class="qz-panel qz-feedback
+                {% if previous.previous_outcome %}is-correct{% else %}is-incorrect{% endif %}">
+                <div class="qz-panel-header qz-feedback-header">
+                    <h2>
+                        <i class="fas {% if previous.previous_outcome %}fa-check-circle{% else %}fa-times-circle{% endif %}" aria-hidden="true"></i>
+                        {% trans "Previous Question" %}: {{ previous.previous_outcome|yesno:"Correct,Incorrect" }}
+                    </h2>
+                </div>
+                <div class="qz-panel-body">
+                    <p class="qz-feedback-question">{{ previous.previous_question }}</p>
 
-					{% if previous.previous_question.explanation %}
-					<div class="alert alert-info mt-3">
-						<strong>{% trans "Explanation" %}:</strong> {{ previous.previous_question.explanation }}
-					</div>
-					{% endif %}
-				</div>
-			</div>
-			{% endif %}
-		</div>
+                    {% if previous.answers %}
+                    <div class="qz-table-wrap">
+                        <table class="qz-table qz-feedback-table">
+                            <tbody>
+                                {% for answer in previous.answers %}
+                                {% if answer.correct %}
+                                <tr class="is-correct">
+                                    <td>{{ answer }}</td>
+                                    <td class="qz-feedback-flag"><i class="fas fa-check" aria-hidden="true"></i>{% trans "Correct Answer" %}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td>{{ answer }}</td>
+                                    <td class="qz-feedback-flag">
+                                        {% if previous.question_type.MCQuestion %}
+                                            {% if answer.id|add:"0" == previous.previous_answer|add:"0" %}
+                                            <i class="fas fa-times" aria-hidden="true"></i>{% trans "Your Answer" %}
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
 
-		<!-- Sidebar: Question Palette & Info -->
-		<div class="col-lg-3">
-			<div class="card sticky-top" style="top: 20px;">
-				<div class="card-header">
-					<h6 class="mb-0">{% trans "Quiz Info" %}</h6>
-				</div>
-				<div class="card-body">
-					<p class="mb-2"><small class="text-muted">{% trans "Category" %}:</small></p>
-					<p class="mb-3"><span class="badge bg-primary">{{ quiz.category|title }}</span></p>
+                    {% if previous.question_type.FillInTheBlankQuestion %}
+                    <div class="qz-table-wrap">
+                        <table class="qz-table qz-feedback-table">
+                            <tbody>
+                                <tr><th scope="row">{% trans "Your answer" %}</th><td>{{ previous.previous_answer }}</td></tr>
+                                <tr class="is-correct"><th scope="row">{% trans "Correct answer" %}</th><td>{{ previous.correct_answer }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% elif previous.question_type.EssayQuestion %}
+                    <p class="qz-feedback-question">{% trans "Your response has been recorded for manual review." %}</p>
+                    {% endif %}
 
-					{% if quiz.time_limit_minutes %}
-					<p class="mb-2"><small class="text-muted">{% trans "Time Limit" %}:</small></p>
-					<p class="mb-3">{{ quiz.time_limit_minutes }} {% trans "minutes" %}</p>
-					{% endif %}
+                    {% if previous.previous_question.explanation %}
+                    <div class="qz-explanation"><strong>{% trans "Explanation" %}:</strong> {{ previous.previous_question.explanation }}</div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
 
-					{% if quiz.single_attempt %}
-					<div class="alert alert-warning small">
-						<i class="fas fa-exclamation-triangle me-1"></i> {% trans "Single attempt only" %}
-					</div>
-					{% endif %}
+        <aside class="qz-side">
+            <section class="qz-panel qz-info">
+                <div class="qz-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Quiz Info' %}</p>
+                    <h2>{% trans 'Quiz Info' %}</h2>
+                </div>
+                <div class="qz-panel-body">
+                    <div class="qz-info-row">
+                        <span class="qz-info-label">{% trans "Category" %}</span>
+                        <span class="qz-badge qz-badge-info">{{ quiz.category|title }}</span>
+                    </div>
 
-					<!-- Question Palette (Future Enhancement)
-					<hr>
-					<p class="mb-2"><small class="text-muted">{% trans "Questions" %}:</small></p>
-					<div class="question-palette">
-						<div class="d-grid gap-2" style="grid-template-columns: repeat(5, 1fr);">
-							{% for i in "12345678901234567890"|make_list %}
-							<button class="btn btn-sm btn-outline-secondary">{{ forloop.counter }}</button>
-							{% endfor %}
-						</div>
-					</div>
-					-->
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
+                    {% if quiz.time_limit_minutes %}
+                    <div class="qz-info-row">
+                        <span class="qz-info-label">{% trans "Time Limit" %}</span>
+                        <span class="qz-info-value">{{ quiz.time_limit_minutes }} {% trans "minutes" %}</span>
+                    </div>
+                    {% endif %}
 
-{% endblock %}
+                    {% if quiz.single_attempt %}
+                    <div class="qz-warning"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>{% trans "Single attempt only" %}</div>
+                    {% endif %}
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<style>
+    .qz-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qz-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qz-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qz-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+    .qz-main, .qz-side { min-width: 0; }
+    .qz-main { display: flex; flex-direction: column; gap: 20px; }
+    .qz-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .qz-panel-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .qz-panel-header h1, .qz-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .qz-panel-eyebrow { margin: 0 0 6px; color: #5a6d87; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qz-panel-body { padding: 22px; }
+    .qz-timer { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; font-size: .9rem; font-weight: 700; letter-spacing: .03em; }
+    .qz-progress-block { margin-bottom: 24px; }
+    .qz-progress-meta { margin-bottom: 8px; color: #64748b; font-size: .8rem; font-weight: 600; }
+    .qz-progress { display: block; width: 100%; height: 6px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
+    .qz-progress-fill { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent, #2563eb); }
+    .qz-question-text { margin: 0 0 18px; color: #1e293b; font-size: 1.12rem; font-weight: 600; line-height: 1.6; }
+    .qz-question-figure { margin: 0 0 20px; text-align: center; }
+    .qz-question-figure img { max-width: 100%; max-height: 420px; border: 1px solid #e6edf6; border-radius: 8px; object-fit: contain; }
+    .qz-answers { display: flex; flex-direction: column; gap: 10px; }
+    .qz-answer { margin: 0; padding: 13px 15px; border: 1px solid #dde6f1; border-radius: 9px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+    .qz-answer:hover { border-color: #bfd0ea; background: #f8fbff; }
+    .qz-answer label { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: #334155; font-size: .92rem; line-height: 1.55; cursor: pointer; }
+    .qz-answer input { margin-top: 2px; }
+    .qz-answer:has(input:checked) { border-color: #6ea0df; background: #f0f6ff; }
+    .qz-question-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 18px; border-radius: 8px; font-size: .86rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .qz-btn:disabled { cursor: not-allowed; opacity: .6; }
+    .qz-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .qz-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .qz-btn-secondary { background: #fff; border-color: #d5e1ef; color: #475569; }
+    .qz-feedback.is-correct { border-left: 4px solid #22a06b; }
+    .qz-feedback.is-incorrect { border-left: 4px solid #d92d20; }
+    .qz-feedback-header h2 { display: flex; align-items: center; gap: 9px; }
+    .qz-feedback.is-correct .qz-feedback-header h2 { color: #166534; }
+    .qz-feedback.is-incorrect .qz-feedback-header h2 { color: #b42318; }
+    .qz-feedback-question { margin: 0 0 14px; color: #334155; font-size: .93rem; font-weight: 600; line-height: 1.6; }
+    .qz-feedback-table { min-width: 0; }
+    .qz-feedback-table td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .qz-feedback-table tr:last-child td { border-bottom: 0; }
+    .qz-feedback-table tr.is-correct { background: #f6fbf8; color: #166534; }
+    .qz-feedback-flag { text-align: right; color: #64748b; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .qz-feedback-table tr.is-correct .qz-feedback-flag { color: #166534; }
+    .qz-explanation { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #f8fafc; color: #475569; font-size: .84rem; line-height: 1.6; }
+    .qz-info { position: sticky; top: 20px; }
+    .qz-info-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .qz-info-row:last-child { margin-bottom: 0; }
+    .qz-info-label { color: #64748b; font-size: .76rem; font-weight: 600; }
+    .qz-info-value { color: var(--ds-brand, #172554); font-size: .9rem; font-weight: 700; }
+    .qz-badge { display: inline-flex; align-items: center; width: fit-content; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+    .qz-badge-info { background: #edf4ff; color: #1d4ed8; }
+    .qz-warning { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #fffaf0; color: #9a6700; font-size: .8rem; font-weight: 600; line-height: 1.5; }
+    @media (max-width: 991.98px) { .qz-layout { grid-template-columns: 1fr; } .qz-info { position: static; } }
+    @media (max-width: 767.98px) { .qz-page { padding: 10px 0 40px; } .qz-panel-header { flex-direction: column; align-items: flex-start; } .qz-question-actions { flex-direction: column; } .qz-btn { justify-content: center; } }
+</style>
+{% endblock content %}
 
 {% block js %}
 {% if show_timer %}
 <script>
-	// Timer initialized from server - always a positive number for new sittings
 	let timeRemaining = {{ time_remaining_seconds|default:0 }};
 	const timerDisplay = document.getElementById('timer-display');
 	const timerMinutes = document.getElementById('timer-minutes');
@@ -176,40 +243,35 @@
 
 		const minutes = Math.floor(timeRemaining / 60);
 		const seconds = timeRemaining % 60;
-		
+
 		timerMinutes.textContent = minutes.toString().padStart(2, '0');
 		timerSeconds.textContent = seconds.toString().padStart(2, '0');
 
-		// At 5 minutes → turn orange
 		if (timeRemaining <= 300 && timeRemaining > 60) {
 			timerDisplay.classList.remove('bg-danger');
 			timerDisplay.classList.add('bg-warning', 'text-dark');
 		}
-		
-		// At 1 minute → back to red + pulse
+
 		if (timeRemaining <= 60) {
 			timerDisplay.classList.remove('bg-warning', 'text-dark');
 			timerDisplay.classList.add('bg-danger', 'pulse');
 		}
-		
-		// Time up — auto-submit
+
 		if (timeRemaining <= 0) {
 			clearInterval(timerInterval);
-			timerDisplay.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> TIME UP';
+			timerDisplay.innerHTML = '<i class="fas fa-triangle-exclamation me-1"></i> TIME UP';
 			setTimeout(function() {
 				document.getElementById('quiz-form').submit();
 			}, 1500);
 			return;
 		}
-		
+
 		timeRemaining--;
 	}
-	
-	// Run immediately so display shows right away
+
 	updateTimer();
 	const timerInterval = setInterval(updateTimer, 1000);
-	
-	// Warn on page close
+
 	window.addEventListener('beforeunload', function (e) {
 		e.preventDefault();
 		e.returnValue = '';
@@ -221,35 +283,30 @@
 		0%, 100% { opacity: 1; transform: scale(1); }
 		50% { opacity: 0.85; transform: scale(1.03); }
 	}
-	.pulse {
-		animation: pulse 0.8s infinite;
-	}
+	.pulse { animation: pulse 0.8s infinite; }
 </style>
 {% endif %}
 
 {% if progress.0|add:1 == 1 %}
 <script>
-	// Show instruction modal on first question
 	const instructionModal = new bootstrap.Modal(document.getElementById('instructionModal'), {
 		keyboard: false
 	});
-	
-	// Auto-show modal
+
 	window.addEventListener('load', function() {
 		instructionModal.show();
 	});
 </script>
 
-<!-- Instructions Modal -->
 <div class="modal fade" id="instructionModal" tabindex="-1" aria-labelledby="instructionModalLabel" aria-hidden="true">
-	<div class="modal-dialog">
-		<div class="modal-content">
-			<div class="modal-header">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content qz-modal">
+			<div class="modal-header qz-modal-header">
 				<h5 class="modal-title" id="instructionModalLabel">{% trans 'Quiz Instructions' %}</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
 			</div>
-			<div class="modal-body">
-				<ul>
+			<div class="modal-body qz-modal-body">
+				<ul class="qz-instructions">
 					{% if quiz.time_limit_minutes %}
 					<li>{% blocktrans with time=quiz.time_limit_minutes %}This quiz has a time limit of {{ time }} minutes.{% endblocktrans %}</li>
 					<li>{% trans "The timer will countdown automatically." %}</li>
@@ -264,38 +321,20 @@
 					{% endif %}
 				</ul>
 			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% trans 'I Understand - Start Quiz' %}</button>
+			<div class="modal-footer qz-modal-footer">
+				<button type="button" class="qz-btn qz-btn-primary" data-bs-dismiss="modal">{% trans 'I Understand - Start Quiz' %}</button>
 			</div>
 		</div>
 	</div>
 </div>
-{% endif %}
 
 <style>
-	.answer-option label {
-		display: block;
-		padding: 15px;
-		border: 2px solid #e0e0e0;
-		border-radius: 8px;
-		cursor: pointer;
-		transition: all 0.2s;
-	}
-	
-	.answer-option:hover label {
-		border-color: #007bff;
-		background-color: #f8f9fa;
-	}
-	
-	.answer-option input[type="radio"]:checked + label,
-	.answer-option input[type="radio"]:checked ~ label {
-		border-color: #007bff;
-		background-color: #e7f3ff;
-		font-weight: 500;
-	}
-	
-	.sticky-top {
-		position: sticky;
-	}
+	.qz-modal { border: 0; border-radius: 10px; box-shadow: 0 20px 50px rgba(15,23,42,.2); overflow: hidden; }
+	.qz-modal-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; }
+	.qz-modal-header .modal-title { margin: 0; color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+	.qz-modal-body { padding: 22px; }
+	.qz-instructions { margin: 0; padding-left: 20px; color: #475569; font-size: .88rem; line-height: 1.75; }
+	.qz-modal-footer { padding: 0 22px 22px; border: 0; }
 </style>
+{% endif %}
 {% endblock js %}

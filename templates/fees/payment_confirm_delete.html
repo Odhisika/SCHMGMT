@@ -1,52 +1,62 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Delete Payment' %}</li>
-    </ol>
-</nav>
+<main class="fd-page">
+    <nav class="fd-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Delete payment' %}</span>
+    </nav>
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card-clean border-danger mt-4">
-            <div class="card-header-clean bg-danger bg-opacity-10">
-                <h3 class="text-danger"><i class="fas fa-exclamation-triangle me-2"></i> {% trans 'Confirm Deletion' %}</h3>
-            </div>
-            <div class="card-body-clean text-center">
-                <p class="mb-4">
-                    {% blocktrans with amount=payment.amount currency=settings.CURRENCY_SYMBOL date=payment.payment_date|date:"M d, Y" student=payment.student.student.get_full_name %}
-                    Are you sure you want to delete the payment of <strong>{{ currency }}{{ amount }}</strong> recorded on <strong>{{ date }}</strong> for <strong>{{ student }}</strong>?
-                    {% endblocktrans %}
-                </p>
-                
-                <div class="alert alert-warning-clean text-start mb-4">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    {% trans "This action cannot be undone. The payment record will be permanently removed from the system and financial reports." %}
-                </div>
-
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="d-flex justify-content-center gap-3">
-                        <a href="{% url 'fees:dashboard' %}" class="btn-secondary-clean">
-                            {% trans 'No, Cancel' %}
-                        </a>
-                        <button type="submit" class="btn btn-danger px-4" style="border-radius: 8px; font-weight: 600;">
-                            {% trans 'Yes, Delete Record' %}
-                        </button>
-                    </div>
-                </form>
-            </div>
+    <section class="fd-panel fd-panel-danger">
+        <div class="fd-panel-header">
+            <p class="fd-eyebrow fd-eyebrow-danger">{% trans 'Confirm action' %}</p>
+            <h1><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>{% trans 'Delete payment record' %}</h1>
         </div>
-    </div>
-</div>
+        <div class="fd-panel-body">
+            <p class="fd-lead">
+                {% blocktrans with amount=payment.amount currency=settings.CURRENCY_SYMBOL date=payment.payment_date|date:"M d, Y" student=payment.student.student.get_full_name %}
+                Are you sure you want to delete the payment of <strong>{{ currency }}{{ amount }}</strong> made on <strong>{{ date }}</strong> by <strong>{{ student }}</strong>?
+                {% endblocktrans %}
+            </p>
+            <div class="fd-notice">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                <span>{% trans 'This action cannot be undone. The payment record will be permanently removed and balance calculations will be updated.' %}</span>
+            </div>
+            <form method="post" class="fd-actions">
+                {% csrf_token %}
+                <button type="submit" class="fd-btn fd-btn-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i>{% trans 'Delete payment permanently' %}</button>
+                <a href="{% url 'fees:dashboard' %}" class="fd-btn fd-btn-secondary">{% trans 'Cancel' %}</a>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .fd-page { max-width: 760px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .fd-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .fd-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .fd-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .fd-panel-danger { border-color: #f2d6d6; }
+    .fd-panel-header { padding: 22px 24px; border-bottom: 1px solid #f4e5e5; background: #fffafa; }
+    .fd-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .fd-eyebrow-danger { color: #b42318; }
+    .fd-panel-header h1 { display: flex; align-items: center; gap: 10px; margin: 0; color: #991b1b; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; }
+    .fd-panel-body { padding: 24px; }
+    .fd-lead { margin: 0; color: #334155; font-size: .96rem; line-height: 1.75; }
+    .fd-notice { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 13px 15px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #475569; font-size: .84rem; line-height: 1.65; }
+    .fd-notice i { color: #64748b; margin-top: 2px; }
+    .fd-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .fd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .fd-btn-danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .fd-btn-danger:hover { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .fd-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .fd-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .fd-page { padding: 10px 0 40px; } .fd-actions { flex-direction: column; } .fd-btn { width: 100%; } }
+</style>
 {% endblock %}

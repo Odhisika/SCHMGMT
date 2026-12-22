@@ -1,166 +1,137 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %} {{ level_name }} | {{ block.super }}{% endblock title %}
+{% load i18n static %}
+{% block title %}{{ level_name }} | {{ block.super }}{% endblock title %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'class_list' %}">{% trans 'Classes' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ level_name }}</li>
-    </ol>
-</nav>
+<main class="cl-page">
+    <nav class="cl-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'class_list' %}">{% trans 'Classes' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ level_name }}</span>
+    </nav>
 
-<div class="row mb-4">
-    <div class="col-md-8">
-        <h2 class="text-primary"><i class="fas fa-chalkboard"></i> {{ level_name }} {% trans 'Workspace' %}</h2>
-        <p class="text-muted">
-            {% if selected_sub_class %}
-                {{ selected_sub_class.roster_count }} {% trans 'students in' %} {{ level_name }} {{ selected_sub_class.name }}
-            {% elif roster_filter == 'unassigned' %}
-                {{ unassigned_count }} {% trans 'unassigned students in' %} {{ level_name }}
-            {% else %}
-                {% trans 'Managing' %} {{ total_students }} {% trans 'students' %}
-            {% endif %}
-        </p>
-    </div>
-    <div class="col-md-4 text-end">
+    <header class="cl-heading">
+        <div>
+            <p class="cl-eyebrow">{% trans 'Class workspace' %}</p>
+            <h1>{{ level_name }}</h1>
+            <p class="cl-intro">
+                {% if selected_sub_class %}
+                    {{ selected_sub_class.roster_count }} {% trans 'students in' %} {{ level_name }} {{ selected_sub_class.name }}
+                {% elif roster_filter == 'unassigned' %}
+                    {{ unassigned_count }} {% trans 'unassigned students in' %} {{ level_name }}
+                {% else %}
+                    {% trans 'Managing' %} {{ total_students }} {% trans 'students' %}
+                {% endif %}
+            </p>
+        </div>
         {% if request.user.is_superuser or request.user.is_school_admin %}
-        <a href="{% url 'add_student' %}?level={{ level_code|urlencode }}{% if selected_sub_class %}&sub_class={{ selected_sub_class.pk }}{% endif %}" class="btn btn-success shadow-sm">
-            <i class="fas fa-user-plus"></i> {% trans 'Add New Student' %}
-        </a>
-        {% endif %}
-    </div>
-</div>
-
-{% if is_teacher %}
-<div class="alert alert-info small mb-3">
-    <i class="fas fa-info-circle"></i> {% trans 'You are viewing results for your assigned subjects only.' %}
-</div>
-{% endif %}
-
-<!-- Tabs -->
-<ul class="nav nav-tabs mb-4" id="classTabs" role="tablist">
-    <li class="nav-item" role="presentation">
-        <button class="nav-link {% if active_tab != 'subclasses' %}active{% endif %}" id="roster-tab" data-bs-toggle="tab" data-bs-target="#roster" type="button" role="tab" aria-controls="roster" aria-selected="{% if active_tab != 'subclasses' %}true{% else %}false{% endif %}">
-            <i class="fas fa-list"></i> {% trans 'Student Roster' %}
-        </button>
-    </li>
-    <li class="nav-item" role="presentation">
-        <button class="nav-link {% if active_tab == 'subclasses' %}active{% endif %}" id="subclasses-tab" data-bs-toggle="tab" data-bs-target="#subclasses" type="button" role="tab" aria-controls="subclasses" aria-selected="{% if active_tab == 'subclasses' %}true{% else %}false{% endif %}">
-            <i class="fas fa-layer-group"></i> {% trans 'Sub-classes' %}
-            {% if sub_classes %}<span class="badge bg-secondary ms-1">{{ sub_classes|length }}</span>{% endif %}
-        </button>
-    </li>
-    <li class="nav-item" role="presentation">
-        <button class="nav-link" id="results-tab" data-bs-toggle="tab" data-bs-target="#results" type="button" role="tab" aria-controls="results" aria-selected="false">
-            <i class="fas fa-chart-bar"></i> {% trans 'Results & Broadsheet' %}
-        </button>
-    </li>
-    {% if is_third_term %}
-    <li class="nav-item" role="presentation">
-        <button class="nav-link text-warning" id="promotion-tab" data-bs-toggle="tab" data-bs-target="#promotion" type="button" role="tab" aria-controls="promotion" aria-selected="false">
-            <i class="fas fa-graduation-cap"></i> {% trans 'Promotion Console' %}
-        </button>
-    </li>
-    {% endif %}
-</ul>
-
-<div class="tab-content" id="classTabsContent">
-    
-    <!-- Roster Tab -->
-    <div class="tab-pane fade {% if active_tab != 'subclasses' %}show active{% endif %}" id="roster" role="tabpanel" aria-labelledby="roster-tab">
-        {% if sub_classes %}
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <span class="text-muted small me-1">{% trans 'Filter:' %}</span>
-            <a href="{% url 'class_detail' level_code %}"
-               class="btn btn-sm {% if not roster_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-                {% trans 'All' %} ({{ total_students }})
-            </a>
-            {% for sub in sub_classes %}
-            <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}"
-               class="btn btn-sm {% if selected_sub_class.pk == sub.pk %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-                {{ sub.name }} ({{ sub.roster_count }})
-            </a>
-            {% endfor %}
-            <a href="{% url 'class_detail' level_code %}?sub_class=unassigned"
-               class="btn btn-sm {% if roster_filter == 'unassigned' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-                {% trans 'Unassigned' %} ({{ unassigned_count }})
+        <div class="cl-heading-actions">
+            <a href="{% url 'add_student' %}?level={{ level_code|urlencode }}{% if selected_sub_class %}&sub_class={{ selected_sub_class.pk }}{% endif %}" class="cl-btn cl-btn-primary">
+                <i class="fas fa-user-plus" aria-hidden="true"></i>{% trans 'Add New Student' %}
             </a>
         </div>
         {% endif %}
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="bg-light">
+    </header>
+
+    {% include 'snippets/messages.html' %}
+
+    {% if is_teacher %}
+    <div class="cl-notice" role="status">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span>{% trans 'You are viewing results for your assigned subjects only.' %}</span>
+    </div>
+    {% endif %}
+
+    <nav class="cl-tabs" id="classTabs" role="tablist" aria-label="{% trans 'Class sections' %}">
+        <button class="cl-tab {% if active_tab != 'subclasses' %}is-active{% endif %}" id="roster-tab" data-bs-toggle="tab" data-bs-target="#roster" type="button" role="tab" aria-controls="roster" aria-selected="{% if active_tab != 'subclasses' %}true{% else %}false{% endif %}">
+            <i class="fas fa-list" aria-hidden="true"></i>{% trans 'Student Roster' %}
+        </button>
+        <button class="cl-tab {% if active_tab == 'subclasses' %}is-active{% endif %}" id="subclasses-tab" data-bs-toggle="tab" data-bs-target="#subclasses" type="button" role="tab" aria-controls="subclasses" aria-selected="{% if active_tab == 'subclasses' %}true{% else %}false{% endif %}">
+            <i class="fas fa-layer-group" aria-hidden="true"></i>{% trans 'Sub-classes' %}
+            {% if sub_classes %}<span class="cl-tab-count">{{ sub_classes|length }}</span>{% endif %}
+        </button>
+        <button class="cl-tab" id="results-tab" data-bs-toggle="tab" data-bs-target="#results" type="button" role="tab" aria-controls="results" aria-selected="false">
+            <i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'Results & Broadsheet' %}
+        </button>
+        {% if is_third_term %}
+        <button class="cl-tab cl-tab-warn" id="promotion-tab" data-bs-toggle="tab" data-bs-target="#promotion" type="button" role="tab" aria-controls="promotion" aria-selected="false">
+            <i class="fas fa-graduation-cap" aria-hidden="true"></i>{% trans 'Promotion Console' %}
+        </button>
+        {% endif %}
+    </nav>
+
+    <div class="tab-content" id="classTabsContent">
+        <!-- Roster Tab -->
+        <div class="tab-pane fade {% if active_tab != 'subclasses' %}show active{% endif %}" id="roster" role="tabpanel" aria-labelledby="roster-tab">
+            <section class="cl-panel">
+                {% if sub_classes %}
+                <div class="cl-filterbar">
+                    <span class="cl-filter-label">{% trans 'Filter:' %}</span>
+                    <div class="cl-filter-pills">
+                        <a href="{% url 'class_detail' level_code %}" class="cl-filter-pill {% if not roster_filter %}is-active{% endif %}">{% trans 'All' %} ({{ total_students }})</a>
+                        {% for sub in sub_classes %}
+                        <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}" class="cl-filter-pill {% if selected_sub_class.pk == sub.pk %}is-active{% endif %}">{{ sub.name }} ({{ sub.roster_count }})</a>
+                        {% endfor %}
+                        <a href="{% url 'class_detail' level_code %}?sub_class=unassigned" class="cl-filter-pill {% if roster_filter == 'unassigned' %}is-active{% endif %}">{% trans 'Unassigned' %} ({{ unassigned_count }})</a>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="cl-table-wrap">
+                    <table class="cl-table">
+                        <thead>
                             <tr>
-                                <th class="ps-4">#</th>
-                                <th>{% trans 'Photo' %}</th>
-                                <th>{% trans 'Full Name' %}</th>
-                                <th>{% trans 'ID Number' %}</th>
-                                <th>{% trans 'Sub-class' %}</th>
-                                <th>{% trans 'Program' %}</th>
-                                <th>{% trans 'Gender' %}</th>
-                                <th class="text-center">{% trans 'Actions' %}</th>
+                                <th scope="col" class="cl-col-num">#</th>
+                                <th scope="col">{% trans 'Photo' %}</th>
+                                <th scope="col">{% trans 'Full Name' %}</th>
+                                <th scope="col">{% trans 'ID Number' %}</th>
+                                <th scope="col">{% trans 'Sub-class' %}</th>
+                                <th scope="col">{% trans 'Program' %}</th>
+                                <th scope="col">{% trans 'Gender' %}</th>
+                                <th scope="col" class="cl-col-action">{% trans 'Actions' %}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for student in students %}
                             <tr>
-                                <td class="ps-4 text-muted">{{ forloop.counter }}</td>
+                                <td class="cl-col-num">{{ forloop.counter }}</td>
                                 <td>
                                     {% if student.student.picture %}
-                                    <img src="{{ student.student.picture.url }}" class="rounded-circle" width="40" height="40" alt="" style="object-fit: cover; border: 1px solid #eee;">
+                                    <img src="{{ student.student.picture.url }}" class="cl-avatar" width="40" height="40" alt="" loading="lazy">
                                     {% else %}
-                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted" style="width: 40px; height: 40px; border: 1px solid #eee;">
-                                        <i class="fas fa-user"></i>
-                                    </div>
+                                    <span class="cl-avatar cl-avatar-empty" aria-hidden="true"><i class="fas fa-user"></i></span>
                                     {% endif %}
                                 </td>
-                                <td>
-                                    <div class="fw-bold text-dark">{{ student.student.get_full_name }}</div>
-                                </td>
-                                <td><span class="badge bg-light text-muted fw-normal">{{ student.student.username }}</span></td>
+                                <td><span class="cl-strong">{{ student.student.get_full_name }}</span></td>
+                                <td><span class="cl-code">{{ student.student.username }}</span></td>
                                 <td>
                                     {% if student.sub_class %}
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ student.sub_class.name }}</span>
+                                    <span class="cl-badge cl-badge-info">{{ student.sub_class.name }}</span>
                                     {% else %}
-                                    <span class="text-muted small">{% trans 'Unassigned' %}</span>
+                                    <span class="cl-muted cl-small">{% trans 'Unassigned' %}</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ student.program }}</td>
                                 <td>{{ student.student.get_gender_display }}</td>
-                                <td class="text-center">
-                                    <div class="dropdown d-inline-block">
-                                        <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown" data-bs-boundary="window" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="{% trans 'Actions' %}">
-                                            <i class="fas fa-ellipsis-vertical"></i>
+                                <td class="cl-col-action">
+                                    <div class="dropdown cl-dropdown">
+                                        <button class="cl-icon-btn" type="button" data-bs-toggle="dropdown" data-bs-boundary="window" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="{% trans 'Actions' %}" aria-label="{% trans 'Actions for' %} {{ student.student.get_full_name }}">
+                                            <i class="fas fa-ellipsis-vertical" aria-hidden="true"></i>
                                         </button>
-                                        <ul class="dropdown-menu shadow-sm">
-                                            <li>
-                                                <a class="dropdown-item" href="{% url 'profile_single' student.student.id %}">
-                                                    <i class="fas fa-eye me-2 text-primary"></i>{% trans 'View profile' %}
-                                                </a>
-                                            </li>
+                                        <ul class="dropdown-menu cl-menu">
+                                            <li><a class="cl-menu-item" href="{% url 'profile_single' student.student.id %}"><i class="fas fa-eye" aria-hidden="true"></i>{% trans 'View profile' %}</a></li>
                                             {% if request.user.is_superuser or request.user.is_school_admin %}
+                                            <li><a class="cl-menu-item" href="{% url 'student_edit' student.student.id %}"><i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit student' %}</a></li>
+                                            <li><a class="cl-menu-item" href="{% url 'student_transfer' student.pk %}"><i class="fas fa-right-left" aria-hidden="true"></i>{% trans 'Transfer sub-class' %}</a></li>
+                                            <li class="cl-menu-divider" role="separator"></li>
                                             <li>
-                                                <a class="dropdown-item" href="{% url 'student_edit' student.student.id %}">
-                                                    <i class="fas fa-pen me-2 text-warning"></i>{% trans 'Edit student' %}
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item" href="{% url 'student_transfer' student.pk %}">
-                                                    <i class="fas fa-right-left me-2 text-info"></i>{% trans 'Transfer sub-class' %}
-                                                </a>
-                                            </li>
-                                            <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <a class="dropdown-item text-danger" href="{% url 'student_delete' student.pk %}"
+                                                <a class="cl-menu-item is-danger" href="{% url 'student_delete' student.pk %}"
                                                    data-confirm="{% blocktrans with name=student.student.get_full_name|default:student.student.username %}Delete {{ name }}? This student account and all related records will be permanently deleted. This cannot be undone.{% endblocktrans %}"
                                                    data-confirm-title="{% trans 'Delete student?' %}"
                                                    data-confirm-ok="{% trans 'Delete student' %}"
                                                    data-confirm-variant="danger" data-confirm-icon="trash">
-                                                    <i class="fas fa-trash me-2"></i>{% trans 'Delete student' %}
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>{% trans 'Delete student' %}
                                                 </a>
                                             </li>
                                             {% endif %}
@@ -170,13 +141,15 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="8" class="text-center py-5">
-                                    <div class="empty-state">
-                                        <div class="empty-state-icon"><i class="fas fa-users-slash"></i></div>
-                                        <h5 class="text-muted">{% trans 'No students found in' %} {{ level_name }}</h5>
-                                        {% if request.user.is_superuser or request.user.is_school_admin %}
-                                        <a href="{% url 'add_student' %}?level={{ level_code|urlencode }}{% if selected_sub_class %}&sub_class={{ selected_sub_class.pk }}{% endif %}" class="btn-outline-clean mt-2 d-inline-block">{% trans 'Register First Student' %}</a>
-                                        {% endif %}
+                                <td colspan="8">
+                                    <div class="cl-empty">
+                                        <div class="cl-empty-icon" aria-hidden="true"><i class="fas fa-users-slash"></i></div>
+                                        <div>
+                                            <h3>{% trans 'No students found in' %} {{ level_name }}</h3>
+                                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                                            <a href="{% url 'add_student' %}?level={{ level_code|urlencode }}{% if selected_sub_class %}&sub_class={{ selected_sub_class.pk }}{% endif %}" class="cl-inline-link">{% trans 'Register First Student' %}</a>
+                                            {% endif %}
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
@@ -184,262 +157,335 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
 
-    <!-- Sub-classes Tab -->
-    <div class="tab-pane fade {% if active_tab == 'subclasses' %}show active{% endif %}" id="subclasses" role="tabpanel" aria-labelledby="subclasses-tab">
-        <div class="row g-4">
-            <div class="col-xl-7">
-                <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="fas fa-layer-group me-2 text-primary"></i>{% trans 'Sub-classes in' %} {{ level_name }}</h5>
-                        <span class="badge bg-light text-dark">{{ sub_classes|length }} {% trans 'total' %}</span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="bg-light">
-                                    <tr>
-                                        <th class="ps-4">{% trans 'Sub-class' %}</th>
-                                        <th>{% trans 'Students' %}</th>
-                                        <th>{% trans 'Capacity' %}</th>
-                                        <th>{% trans 'Class teacher' %}</th>
-                                        <th class="text-end pe-4">{% trans 'Actions' %}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for sub in sub_classes %}
-                                    <tr>
-                                        <td class="ps-4">
-                                            <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}" class="text-decoration-none">
-                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6">{{ sub.name }}</span>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}" class="text-decoration-none text-dark">
-                                                {{ sub.roster_count }}
-                                            </a>
-                                        </td>
-                                        <td>
-                                            {% if sub.capacity %}
-                                                <span class="{% if sub.roster_count >= sub.capacity %}text-danger fw-semibold{% endif %}">
-                                                    {{ sub.roster_count }} / {{ sub.capacity }}
-                                                </span>
-                                                {% if sub.roster_count >= sub.capacity %}<i class="fas fa-triangle-exclamation text-danger ms-1" title="{% trans 'At capacity' %}"></i>{% endif %}
-                                            {% else %}
-                                                <span class="text-muted">{% trans 'No limit' %}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            {% if sub.class_teacher %}
-                                                {{ sub.class_teacher.get_full_name|default:sub.class_teacher.username }}
-                                            {% else %}
-                                                <span class="text-muted small">{% trans 'Not assigned' %}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-end pe-4">
-                                            {% if request.user.is_superuser or request.user.is_school_admin %}
-                                            <div class="d-flex justify-content-end gap-2">
-                                                <details class="text-start">
-                                                    <summary class="btn btn-sm btn-outline-secondary" style="list-style: none;">
-                                                        <i class="fas fa-pen"></i>
-                                                    </summary>
-                                                    <form action="{% url 'sub_class_edit' sub.pk %}" method="post" class="mt-2 p-2 border rounded bg-light" style="min-width: 220px;">
-                                                        {% csrf_token %}
-                                                        <label class="form-label small mb-1">{% trans 'Name' %}</label>
-                                                        <input type="text" name="name" value="{{ sub.name }}" maxlength="20" required class="form-control form-control-sm mb-2">
-                                                        <label class="form-label small mb-1">{% trans 'Capacity' %}</label>
-                                                        <input type="number" name="capacity" value="{{ sub.capacity|default_if_none:'' }}" min="1" class="form-control form-control-sm mb-2" placeholder="{% trans 'No limit' %}">
-                                                        <label class="form-label small mb-1">{% trans 'Class teacher' %}</label>
-                                                        <select name="class_teacher" class="form-select form-select-sm mb-2">
-                                                            <option value="">{% trans 'Not assigned' %}</option>
-                                                            {% for teacher in level_teachers %}
-                                                            <option value="{{ teacher.pk }}" {% if sub.class_teacher_id == teacher.pk %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
-                                                            {% endfor %}
-                                                        </select>
-                                                        <button type="submit" class="btn btn-sm btn-primary w-100">{% trans 'Save' %}</button>
-                                                    </form>
-                                                </details>
-                                                <form action="{% url 'sub_class_delete' sub.pk %}" method="post" class="d-inline">
-                                                    {% csrf_token %}
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                            data-confirm="{% blocktrans with name=sub.name count=sub.roster_count %}Delete sub-class {{ name }}? Its {{ count }} student(s) will become unassigned.{% endblocktrans %}"
-                                                            data-confirm-title="{% trans 'Delete sub-class?' %}"
-                                                            data-confirm-ok="{% trans 'Delete' %}"
-                                                            data-confirm-variant="danger"
-                                                            data-confirm-icon="trash">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                            {% else %}
-                                            <span class="text-muted small">—</span>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr>
-                                        <td colspan="5" class="text-center py-5">
-                                            <div class="empty-state">
-                                                <div class="empty-state-icon"><i class="fas fa-layer-group"></i></div>
-                                                <h5 class="text-muted">{% trans 'No sub-classes yet for' %} {{ level_name }}</h5>
-                                                <p class="text-muted mb-0">{% trans 'Use the forms on the right to add one or create several at once.' %}</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+        <!-- Sub-classes Tab -->
+        <div class="tab-pane fade {% if active_tab == 'subclasses' %}show active{% endif %}" id="subclasses" role="tabpanel" aria-labelledby="subclasses-tab">
+            <div class="cl-split">
+                <section class="cl-panel">
+                    <div class="cl-panel-header">
+                        <div>
+                            <p class="cl-panel-eyebrow">{% trans 'Sub-classes in' %} {{ level_name }}</p>
+                            <h2>{% trans 'Sub-classes' %}</h2>
                         </div>
+                        <span class="cl-count">{{ sub_classes|length }} {% trans 'total' %}</span>
                     </div>
-                </div>
-            </div>
+                    <div class="cl-table-wrap">
+                        <table class="cl-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans 'Sub-class' %}</th>
+                                    <th scope="col">{% trans 'Students' %}</th>
+                                    <th scope="col">{% trans 'Capacity' %}</th>
+                                    <th scope="col">{% trans 'Class teacher' %}</th>
+                                    <th scope="col" class="cl-col-action">{% trans 'Actions' %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sub in sub_classes %}
+                                <tr>
+                                    <td><a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}" class="cl-strong cl-link"><span class="cl-badge cl-badge-info cl-badge-lg">{{ sub.name }}</span></a></td>
+                                    <td><a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}" class="cl-link cl-strong">{{ sub.roster_count }}</a></td>
+                                    <td>
+                                        {% if sub.capacity %}
+                                        <span class="{% if sub.roster_count >= sub.capacity %}cl-warn{% endif %}">{{ sub.roster_count }} / {{ sub.capacity }}</span>
+                                        {% if sub.roster_count >= sub.capacity %}<i class="fas fa-triangle-exclamation cl-warn" aria-hidden="true" title="{% trans 'At capacity' %}"></i>{% endif %}
+                                        {% else %}
+                                        <span class="cl-muted">{% trans 'No limit' %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sub.class_teacher %}{{ sub.class_teacher.get_full_name|default:sub.class_teacher.username }}{% else %}<span class="cl-muted cl-small">{% trans 'Not assigned' %}</span>{% endif %}
+                                    </td>
+                                    <td class="cl-col-action">
+                                        {% if request.user.is_superuser or request.user.is_school_admin %}
+                                        <div class="cl-row-actions">
+                                            <details class="cl-edit-details">
+                                                <summary class="cl-icon-btn" title="{% trans 'Edit sub-class' %}" aria-label="{% trans 'Edit sub-class' %}"><i class="fas fa-pen" aria-hidden="true"></i></summary>
+                                                <form action="{% url 'sub_class_edit' sub.pk %}" method="post" class="cl-edit-form">
+                                                    {% csrf_token %}
+                                                    <label class="cl-label" for="sub-name-{{ sub.pk }}">{% trans 'Name' %}</label>
+                                                    <input type="text" id="sub-name-{{ sub.pk }}" name="name" value="{{ sub.name }}" maxlength="20" required class="cl-input">
+                                                    <label class="cl-label" for="sub-cap-{{ sub.pk }}">{% trans 'Capacity' %}</label>
+                                                    <input type="number" id="sub-cap-{{ sub.pk }}" name="capacity" value="{{ sub.capacity|default_if_none:'' }}" min="1" class="cl-input" placeholder="{% trans 'No limit' %}">
+                                                    <label class="cl-label" for="sub-teacher-{{ sub.pk }}">{% trans 'Class teacher' %}</label>
+                                                    <select id="sub-teacher-{{ sub.pk }}" name="class_teacher" class="cl-input">
+                                                        <option value="">{% trans 'Not assigned' %}</option>
+                                                        {% for teacher in level_teachers %}
+                                                        <option value="{{ teacher.pk }}" {% if sub.class_teacher_id == teacher.pk %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <button type="submit" class="cl-btn cl-btn-primary cl-btn-full">{% trans 'Save' %}</button>
+                                                </form>
+                                            </details>
+                                            <form action="{% url 'sub_class_delete' sub.pk %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="cl-icon-btn is-danger" title="{% trans 'Delete sub-class' %}" aria-label="{% trans 'Delete sub-class' %}"
+                                                        data-confirm="{% blocktrans with name=sub.name count=sub.roster_count %}Delete sub-class {{ name }}? Its {{ count }} student(s) will become unassigned.{% endblocktrans %}"
+                                                        data-confirm-title="{% trans 'Delete sub-class?' %}"
+                                                        data-confirm-ok="{% trans 'Delete' %}"
+                                                        data-confirm-variant="danger"
+                                                        data-confirm-icon="trash">
+                                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                        {% else %}
+                                        <span class="cl-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="cl-empty">
+                                            <div class="cl-empty-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></div>
+                                            <div>
+                                                <h3>{% trans 'No sub-classes yet for' %} {{ level_name }}</h3>
+                                                <p>{% trans 'Use the forms alongside to add one or create several at once.' %}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-            {% if request.user.is_superuser or request.user.is_school_admin %}
-            <div class="col-xl-5">
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="mb-0"><i class="fas fa-plus me-2 text-success"></i>{% trans 'Add a single sub-class' %}</h6>
-                    </div>
-                    <div class="card-body">
-                        <form action="{% url 'sub_class_create' level_code %}" method="post">
-                            {% csrf_token %}
-                            <div class="row g-2">
-                                <div class="col-sm-5">
-                                    <label class="form-label small">{% trans 'Name' %}</label>
-                                    <input type="text" name="name" required maxlength="20" class="form-control" placeholder="{% trans 'e.g. A' %}">
+                {% if request.user.is_superuser or request.user.is_school_admin %}
+                <aside class="cl-side">
+                    <section class="cl-form-card">
+                        <div class="cl-form-card-header">
+                            <p class="cl-panel-eyebrow">{% trans 'Single' %}</p>
+                            <h2>{% trans 'Add a sub-class' %}</h2>
+                        </div>
+                        <div class="cl-form-card-body">
+                            <form action="{% url 'sub_class_create' level_code %}" method="post">
+                                {% csrf_token %}
+                                <div class="cl-field-grid">
+                                    <div class="cl-field">
+                                        <label class="cl-label" for="new-sub-name">{% trans 'Name' %}</label>
+                                        <input type="text" id="new-sub-name" name="name" required maxlength="20" class="cl-input" placeholder="{% trans 'e.g. A' %}">
+                                    </div>
+                                    <div class="cl-field">
+                                        <label class="cl-label" for="new-sub-cap">{% trans 'Capacity (optional)' %}</label>
+                                        <input type="number" id="new-sub-cap" name="capacity" min="1" class="cl-input" placeholder="{% trans 'No limit' %}">
+                                    </div>
                                 </div>
-                                <div class="col-sm-7">
-                                    <label class="form-label small">{% trans 'Capacity (optional)' %}</label>
-                                    <input type="number" name="capacity" min="1" class="form-control" placeholder="{% trans 'No limit' %}">
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label small">{% trans 'Class teacher (optional)' %}</label>
-                                    <select name="class_teacher" class="form-select">
+                                <div class="cl-field">
+                                    <label class="cl-label" for="new-sub-teacher">{% trans 'Class teacher (optional)' %}</label>
+                                    <select id="new-sub-teacher" name="class_teacher" class="cl-input">
                                         <option value="">{% trans 'Not assigned' %}</option>
                                         {% for teacher in level_teachers %}
                                         <option value="{{ teacher.pk }}">{{ teacher.get_full_name|default:teacher.username }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-success w-100">
-                                        <i class="fas fa-plus me-1"></i>{% trans 'Add sub-class' %}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                                <button type="submit" class="cl-btn cl-btn-primary cl-btn-full"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add sub-class' %}</button>
+                            </form>
+                        </div>
+                    </section>
 
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="mb-0"><i class="fas fa-wand-magic-sparkles me-2 text-primary"></i>{% trans 'Create several sub-classes' %}</h6>
-                    </div>
-                    <div class="card-body">
-                        <p class="text-muted small">
-                            {% trans 'The next available names are generated automatically, so existing sub-classes are never overwritten.' %}
-                        </p>
-                        <form action="{% url 'sub_class_bulk_create' level_code %}" method="post">
-                            {% csrf_token %}
-                            <div class="row g-2">
-                                <div class="col-sm-4">
-                                    <label class="form-label small">{% trans 'How many?' %}</label>
-                                    <input type="number" name="count" value="3" min="1" max="100" required class="form-control">
+                    <section class="cl-form-card">
+                        <div class="cl-form-card-header">
+                            <p class="cl-panel-eyebrow">{% trans 'Bulk' %}</p>
+                            <h2>{% trans 'Create several sub-classes' %}</h2>
+                        </div>
+                        <div class="cl-form-card-body">
+                            <p class="cl-help">{% trans 'The next available names are generated automatically, so existing sub-classes are never overwritten.' %}</p>
+                            <form action="{% url 'sub_class_bulk_create' level_code %}" method="post">
+                                {% csrf_token %}
+                                <div class="cl-field-grid">
+                                    <div class="cl-field">
+                                        <label class="cl-label" for="bulk-count">{% trans 'How many?' %}</label>
+                                        <input type="number" id="bulk-count" name="count" value="3" min="1" max="100" required class="cl-input">
+                                    </div>
+                                    <div class="cl-field">
+                                        <label class="cl-label" for="bulk-scheme">{% trans 'Naming style' %}</label>
+                                        <select id="bulk-scheme" name="scheme" class="cl-input">
+                                            <option value="letters">{% trans 'Letters (A, B, C...)' %}</option>
+                                            <option value="numbers">{% trans 'Numbers (1, 2, 3...)' %}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="col-sm-8">
-                                    <label class="form-label small">{% trans 'Naming style' %}</label>
-                                    <select name="scheme" class="form-select">
-                                        <option value="letters">{% trans 'Letters (A, B, C...)' %}</option>
-                                        <option value="numbers">{% trans 'Numbers (1, 2, 3...)' %}</option>
-                                    </select>
+                                <div class="cl-field">
+                                    <label class="cl-label" for="bulk-cap">{% trans 'Capacity per sub-class (optional)' %}</label>
+                                    <input type="number" id="bulk-cap" name="capacity" min="1" class="cl-input" placeholder="{% trans 'No limit' %}">
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label small">{% trans 'Capacity per sub-class (optional)' %}</label>
-                                    <input type="number" name="capacity" min="1" class="form-control" placeholder="{% trans 'No limit' %}">
-                                </div>
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        <i class="fas fa-layer-group me-1"></i>{% trans 'Create sub-classes' %}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                                <button type="submit" class="cl-btn cl-btn-secondary cl-btn-full"><i class="fas fa-layer-group" aria-hidden="true"></i>{% trans 'Create sub-classes' %}</button>
+                            </form>
+                        </div>
+                    </section>
+                </aside>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
-    </div>
 
-    <!-- Results Tab -->
-    <div class="tab-pane fade" id="results" role="tabpanel" aria-labelledby="results-tab">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> {% trans 'Quick access to result management for' %} {{ level_name }}.
+        <!-- Results Tab -->
+        <div class="tab-pane fade" id="results" role="tabpanel" aria-labelledby="results-tab">
+            <section class="cl-panel">
+                <div class="cl-panel-header">
+                    <div>
+                        <p class="cl-panel-eyebrow">{% trans 'Class broadsheet' %}</p>
+                        <h2>{% trans 'Results & Broadsheet' %}</h2>
+                    </div>
                 </div>
-                <hr>
-                <h5 class="mt-4">{% trans 'Class Broadsheet' %}</h5>
-                <p class="text-muted small">{% trans 'Overview of current term performance.' %}</p>
-                <!-- Broadsheet table placeholder -->
-                <div class="table-responsive">
-                    <table class="table table-bordered table-sm table-hover table-striped mb-0">
-                        <thead class="table-dark">
-                            <tr class="small text-center">
-                                <th class="text-start">{% trans 'Student Name' %}</th>
-                                {% for subject in subjects %}
-                                <th title="{{ subject.title }}">{{ subject.title|truncatechars:5 }}</th>
+                <div class="cl-panel-body">
+                    <div class="cl-notice" role="status">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        <span>{% trans 'Quick access to result management for' %} {{ level_name }}. {% trans 'Overview of current term performance.' %}</span>
+                    </div>
+                    <div class="cl-table-wrap">
+                        <table class="cl-table cl-table-broadsheet">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="cl-col-student">{% trans 'Student Name' %}</th>
+                                    {% for subject in subjects %}
+                                    <th scope="col" title="{{ subject.title }}">{{ subject.title|truncatechars:5 }}</th>
+                                    {% endfor %}
+                                    <th scope="col" class="cl-col-stat">{% trans 'Avg' %}</th>
+                                    <th scope="col" class="cl-col-stat">{% trans 'Pos' %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in broadsheet_data %}
+                                <tr>
+                                    <td class="cl-col-student cl-strong">{{ row.student.student.get_full_name }}</td>
+                                    {% for score in row.scores %}<td>{{ score }}</td>{% endfor %}
+                                    <td class="cl-col-stat cl-strong">{{ row.average }}</td>
+                                    <td class="cl-col-stat cl-strong">{{ row.position }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="100%" class="cl-empty-cell"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans 'No result data available for this term.' %}</td></tr>
                                 {% endfor %}
-                                <th class="table-primary text-dark">{% trans 'Avg' %}</th>
-                                <th class="table-warning text-dark">{% trans 'Pos' %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in broadsheet_data %}
-                            <tr class="small text-center align-middle">
-                                <td class="text-start fw-bold">{{ row.student.student.get_full_name }}</td>
-                                {% for score in row.scores %}
-                                <td>{{ score }}</td>
-                                {% endfor %}
-                                <td class="table-primary fw-bold text-dark">{{ row.average }}</td>
-                                <td class="table-warning fw-bold text-dark">{{ row.position }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="100%" class="text-center py-4 text-muted">
-                                    <i class="fas fa-info-circle"></i> {% trans 'No result data available for this term.' %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
 
-    <!-- Promotion Tab (Conditional) -->
-    {% if is_third_term %}
-    <div class="tab-pane fade" id="promotion" role="tabpanel" aria-labelledby="promotion-tab">
-        <div class="card shadow-sm border-warning">
-            <div class="card-body text-center py-5">
-                <h3 class="text-warning"><i class="fas fa-level-up-alt"></i> {% trans 'End of Year Promotion' %}</h3>
-                <p class="lead">{% trans 'You are about to manage promotions for' %} <strong>{{ level_name }}</strong>.</p>
-                <p>{% trans 'This wizard will calculate annual averages and suggest students for promotion to the next class.' %}</p>
-                <form action="{% url 'create_promotion' %}" method="get">
-                    <input type="hidden" name="level" value="{{ level_code }}">
-                    <button type="submit" class="btn btn-warning btn-lg text-dark fw-bold">
-                        {% trans 'Launch Promotion Wizard for' %} {{ level_name }}
-                    </button>
-                </form>
-            </div>
+        <!-- Promotion Tab (Conditional) -->
+        {% if is_third_term %}
+        <div class="tab-pane fade" id="promotion" role="tabpanel" aria-labelledby="promotion-tab">
+            <section class="cl-panel cl-panel-promo">
+                <div class="cl-form-card-body cl-promo-body">
+                    <div class="cl-promo-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+                    <p class="cl-panel-eyebrow">{% trans 'End of year' %}</p>
+                    <h2>{% trans 'Promotion console' %}</h2>
+                    <p class="cl-intro">{% trans 'You are about to manage promotions for' %} <strong>{{ level_name }}</strong>. {% trans 'This wizard will calculate annual averages and suggest students for promotion to the next class.' %}</p>
+                    <form action="{% url 'create_promotion' %}" method="get">
+                        <input type="hidden" name="level" value="{{ level_code }}">
+                        <button type="submit" class="cl-btn cl-btn-warn"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>{% trans 'Launch Promotion Wizard for' %} {{ level_name }}</button>
+                    </form>
+                </div>
+            </section>
         </div>
+        {% endif %}
     </div>
-    {% endif %}
+</main>
 
-</div>
-
+<style>
+    .cl-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .cl-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .cl-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .cl-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .cl-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .cl-eyebrow, .cl-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .cl-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .cl-intro { max-width: 760px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .cl-heading-actions { flex-shrink: 0; }
+    .cl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .cl-btn-full { width: 100%; }
+    .cl-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .cl-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .cl-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .cl-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .cl-btn-warn { background: #b45309; border-color: #b45309; color: #fff; }
+    .cl-btn-warn:hover { background: #92400e; border-color: #92400e; color: #fff; }
+    .cl-notice { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; padding: 12px 14px; border-radius: 8px; border: 1px solid #d7e7fb; background: #f4f8ff; color: #334155; font-size: .86rem; line-height: 1.6; }
+    .cl-notice i { color: #2563eb; margin-top: 2px; }
+    .cl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #edf2f7; }
+    .cl-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 15px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #475569; font-size: .86rem; font-weight: 600; cursor: pointer; }
+    .cl-tab:hover { background: #f6f9fc; color: var(--ds-brand, #172554); }
+    .cl-tab.is-active { background: #edf4ff; border-color: #d7e7fb; color: #1d4ed8; }
+    .cl-tab-warn.is-active { background: #fffaf0; border-color: #f2e3b8; color: #9a6700; }
+    .cl-tab-count { padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: .68rem; font-weight: 700; }
+    .cl-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .cl-panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 0; }
+    .cl-panel-header h2, .cl-form-card-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .cl-panel-body { padding: 20px 24px 24px; }
+    .cl-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .cl-filterbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .cl-filter-label { color: #64748b; font-size: .8rem; font-weight: 600; }
+    .cl-filter-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cl-filter-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; border: 1px solid #dbe5f1; background: #fff; color: #475569; font-size: .78rem; font-weight: 600; text-decoration: none; }
+    .cl-filter-pill:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .cl-filter-pill.is-active { background: #edf4ff; border-color: #d7e7fb; color: #1d4ed8; }
+    .cl-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cl-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 860px; }
+    .cl-table th, .cl-table td { padding: 13px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .cl-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .cl-table tbody tr:hover { background: #fafcff; }
+    .cl-table tbody tr:last-child td { border-bottom: 0; }
+    .cl-col-num { width: 48px; color: #64748b; }
+    .cl-col-action { white-space: nowrap; text-align: right; }
+    .cl-col-student { min-width: 190px; }
+    .cl-col-stat { text-align: center; min-width: 60px; }
+    .cl-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .cl-link { color: var(--ds-accent, #2563eb); text-decoration: none; }
+    .cl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .cl-small { font-size: .8rem; }
+    .cl-muted { color: #94a3b8; }
+    .cl-warn { color: #b42318; }
+    .cl-code { display: inline-flex; padding: 3px 8px; border-radius: 6px; background: #f3f7fb; color: #475569; font-size: .78rem; font-weight: 500; }
+    .cl-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #e6edf6; }
+    .cl-avatar-empty { display: inline-flex; align-items: center; justify-content: center; background: #f3f7fb; color: #94a3b8; }
+    .cl-badge { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+    .cl-badge-lg { font-size: .84rem; padding: 6px 12px; }
+    .cl-badge-info { background: #edf4ff; color: #1d4ed8; }
+    .cl-row-actions { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .cl-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #dbe5f1; background: #fff; color: #475569; text-decoration: none; font-size: .78rem; cursor: pointer; list-style: none; }
+    .cl-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .cl-icon-btn.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .cl-dropdown { position: relative; }
+    .cl-menu { position: absolute; z-index: 1050; min-width: 190px; margin: 4px 0 0; padding: 6px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 10px 28px rgba(15,23,42,.1); }
+    .cl-menu-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: #334155; font-size: .84rem; text-decoration: none; }
+    .cl-menu-item:hover { background: #f4f8ff; color: var(--ds-accent, #2563eb); }
+    .cl-menu-item.is-danger { color: #b42318; }
+    .cl-menu-item.is-danger:hover { background: #fff7f7; }
+    .cl-menu-divider { height: 1px; margin: 6px 4px; background: #edf2f7; }
+    .cl-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; }
+    .cl-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .cl-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .cl-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    .cl-empty-cell { padding: 32px 14px !important; text-align: center !important; color: #64748b; }
+    .cl-inline-link { display: inline-block; margin-top: 10px; color: var(--ds-accent, #2563eb); font-weight: 600; font-size: .84rem; text-decoration: none; }
+    .cl-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .cl-split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .cl-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .cl-form-card { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: visible; }
+    .cl-form-card-header { padding: 20px 20px 0; }
+    .cl-form-card-body { padding: 20px; }
+    .cl-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .cl-field { margin-bottom: 14px; }
+    .cl-label { display: block; margin-bottom: 6px; color: #334155; font-size: .8rem; font-weight: 600; }
+    .cl-input { display: block; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: var(--ds-ink, #0f172a); font-size: .86rem; line-height: 1.5; }
+    .cl-input:focus { outline: none; border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .cl-help { margin: 0 0 16px; color: var(--ds-muted, #64748b); font-size: .82rem; line-height: 1.6; }
+    .cl-edit-details { position: relative; }
+    .cl-edit-form { position: absolute; z-index: 20; top: 38px; right: 0; width: 240px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 12px 30px rgba(15,23,42,.12); }
+    .cl-edit-form .cl-field { margin-bottom: 10px; }
+    .cl-panel-promo { border-color: #f2e3b8; }
+    .cl-promo-body { text-align: center; padding: 48px 24px; }
+    .cl-promo-icon { width: 56px; height: 56px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #fffaf0; color: #b45309; font-size: 1.4rem; }
+    .cl-promo-body h2 { margin: 0 0 10px; color: var(--ds-brand, #172554); font-size: 1.4rem; font-weight: 700; }
+    .cl-promo-body .cl-intro { margin: 0 auto 24px; }
+    .cl-table-broadsheet { min-width: 720px; }
+    .cl-table-broadsheet td:not(.cl-col-student) { text-align: center; }
+    @media (max-width: 991.98px) { .cl-split { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .cl-page { padding: 10px 0 40px; } .cl-heading { flex-direction: column; align-items: stretch; } .cl-btn { justify-content: center; } .cl-panel-header { flex-direction: column; } .cl-field-grid { grid-template-columns: 1fr; } }
+</style>
 {% endblock content %}

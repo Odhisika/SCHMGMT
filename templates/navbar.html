@@ -1,56 +1,60 @@
-{% load i18n%}
-<div id="top-navbar" class="py-1">
-	<div class="container">
-		<div class="nav-wrapper">
+{% load i18n %}
+<header id="top-navbar" class="app-topbar">
+    <div class="nav-wrapper">
 
+        <form class="form-header app-search" action="{% url 'query' %}" method="GET" role="search">
+            <div class="app-search-field">
+                <i class="fas fa-search app-search-icon" aria-hidden="true"></i>
+                <input id="primary-search" class="form-control app-search-input" type="search" name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="{% trans 'Search students, staff, classes, subjects, quizzes and news' %}"
+                    aria-label="{% trans 'Search students, staff, classes, subjects, quizzes and news' %}"
+                    autocomplete="off" required />
+            </div>
+            <button class="btn app-search-button" type="submit" aria-label="{% trans 'Search' %}">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
 
-			<form class="form-header" action="{% url 'query' %}" method="GET" role="search">
-				<input id="primary-search" class="form-control rounded-end-0" type="search" name="q"
-					value="{{ request.GET.q }}"
-					placeholder="{% trans 'Search students, staff, classes, subjects, quizzes and news' %}"
-					aria-label="{% trans 'Search students, staff, classes, subjects, quizzes and news' %}"
-					autocomplete="off" required />
-				<button class="btn btn-dark rounded-start-0" type="submit" aria-label="{% trans 'Search' %}">
-					<i class="fas fa-search" aria-hidden="true"></i>
-				</button>
-			</form>
+        <div class="app-topbar-actions">
+            {% include 'notifications/widget.html' %}
 
-			{% include 'notifications/widget.html' %}
+            <div class="dropdown app-user-menu">
+                <button type="button" class="app-avatar-button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="{% trans 'Open user menu' %}">
+                    <span class="avatar app-avatar">
+                        <img src="{{ request.user.get_picture }}" alt="">
+                    </span>
+                    <i class="fas fa-chevron-down app-avatar-caret" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end app-user-dropdown">
+                    <div class="app-user-summary">
+                        <span class="avatar avatar-md app-avatar app-avatar-md">
+                            <img src="{{ request.user.get_picture }}" alt="">
+                        </span>
+                        <p class="app-user-login mb-0">
+                            {% trans 'Last login:' %} {{ request.user.last_login|date }}
+                        </p>
+                    </div>
+                    <hr class="app-dropdown-divider">
 
-			<div class="dropdown">
-				<div class="avatar border border-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-					<img src="{{ request.user.get_picture }}">
-				</div>
-				<div class="dropdown-menu" style="min-width: 14rem !important;">
-					<div class="d-flex flex-column align-items-center">
-						<div class="avatar avatar-md border">
-							<img src="{{ request.user.get_picture }}">
-						</div>
-	
-						<p class="small text-muted text-center mb-0">
-							{% trans 'Last login:' %} {{ request.user.last_login|date }}</p>
-					</div>
-					<hr>
+                    {% if request.user.is_teacher or request.user.is_student %}
+                    <a class="dropdown-item app-dropdown-item" href="{% url 'user_course_list' %}"><i class="fas fa-book me-2" aria-hidden="true"></i>{% trans 'My Subjects' %}</a>
+                    {% endif %}
 
-					{% if request.user.is_teacher or request.user.is_student %}
-					<a class="dropdown-item" href="{% url 'user_course_list' %}"><i class="fas fa-book me-2"></i>{% trans 'My Subjects' %}</a>
-					{% endif %}
+                    {% if request.user.is_superuser %}
+                    <a class="dropdown-item app-dropdown-item" href="/superadmin/"><i class="fas fa-crown me-2" aria-hidden="true"></i>{% trans 'Super Admin Portal' %}</a>
+                    <a class="dropdown-item app-dropdown-item" href="{% url 'admin_panel' %}"><i class="fas fa-user-tie me-2" aria-hidden="true"></i>{% trans 'Admin Panel' %}</a>
+                    {% endif %}
 
-					{% if request.user.is_superuser %}
-					<a class="dropdown-item" href="/superadmin/"><i class="fas fa-crown me-2"></i>{% trans 'Super Admin Portal' %}</a>
-					<a class="dropdown-item" href="{% url 'admin_panel' %}"><i class="fas fa-user-tie me-2"></i>{% trans 'Admin Panel' %}</a>
-					{% endif %}
-
-					<a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2"></i>{% trans 'Profile' %}</a>
-					<a class="dropdown-item" href="{% url 'edit_profile' %}"><i class="fas fa-cog me-2"></i>{% trans 'Setting' %}</a>
-					<hr>
-					<div style="display: flex; justify-content: center; align-items: center;">
-						<a class="btn btn-secondary" href="{% url 'logout' %}" hx-boost="false">
-							<i class="fas fa-sign-out-alt"></i> {% trans 'Signout' %}
-						</a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
+                    <a class="dropdown-item app-dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2" aria-hidden="true"></i>{% trans 'Profile' %}</a>
+                    <a class="dropdown-item app-dropdown-item" href="{% url 'edit_profile' %}"><i class="fas fa-cog me-2" aria-hidden="true"></i>{% trans 'Setting' %}</a>
+                    <hr class="app-dropdown-divider">
+                    <a class="btn btn-outline-secondary app-signout" href="{% url 'logout' %}" hx-boost="false">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i> {% trans 'Signout' %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

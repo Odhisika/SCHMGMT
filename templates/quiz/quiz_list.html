@@ -1,118 +1,101 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load static %}
-
-{% block title %}{% trans 'Quizzes' %} | {{ course }}{% endblock %}
+{% load i18n static %}
+{% block title %}{% trans 'Quizzes' %} | {{ course }}{% endblock title %}
 
 {% block content %}
-
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+<main class="qz-page">
+    <nav class="qz-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
         {% if request.user.is_student %}
-        <li class="breadcrumb-item"><a href="{% url 'user_course_list' %}">{% trans 'My courses' %}</a></li>
+        <a href="{% url 'user_course_list' %}">{% trans 'My courses' %}</a>
         {% else %}
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
+        <a href="{% url 'programs' %}">{% trans 'Programs' %}</a>
         {% endif %}
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' pk=course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Quizzes' %}</li>
-    </ol>
-</nav>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' pk=course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ course.get_absolute_url }}">{{ course }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Quizzes' %}</span>
+    </nav>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">{% trans 'Quizzes' %} <span class="text-muted fs-5">[{{ course|truncatechars:25 }}]</span></h2>
-    <div class="d-flex gap-2">
-        {% if request.user.is_student %}
-        <a href="{% url 'quiz_history' slug=course.slug %}" class="btn btn-outline-secondary btn-sm">
-            <i class="fas fa-history me-1"></i>{% trans 'My Attempts' %}
-        </a>
-        {% endif %}
-        {% if request.user.can_manage_quizzes %}
-        <a href="{% url 'teacher_quiz_report' %}" class="btn btn-outline-info btn-sm">
-            <i class="fas fa-chart-bar me-1"></i>{% trans 'Full Report' %}
-        </a>
-        <a class="btn btn-primary btn-sm" href="{% url 'quiz_create' course.slug %}">
-            <i class="fas fa-plus me-1"></i>{% trans 'Add Quiz' %}
-        </a>
-        {% endif %}
-    </div>
-</div>
+    <header class="qz-heading">
+        <div>
+            <p class="qz-eyebrow">{% trans 'Subject' %}</p>
+            <h1>{% trans 'Quizzes' %} <span class="qz-course-name">[{{ course|truncatechars:25 }}]</span></h1>
+            {% if request.user.is_student %}
+            <p class="qz-intro">{% trans 'Attempt available quizzes and review your results.' %}</p>
+            {% else %}
+            <p class="qz-intro">{% trans 'Manage quiz questions and review student results.' %}</p>
+            {% endif %}
+        </div>
+        <div class="qz-heading-actions">
+            {% if request.user.is_student %}
+            <a href="{% url 'quiz_history' slug=course.slug %}" class="qz-btn qz-btn-secondary"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i>{% trans 'My Attempts' %}</a>
+            {% endif %}
+            {% if request.user.can_manage_quizzes %}
+            <a href="{% url 'teacher_quiz_report' %}" class="qz-btn qz-btn-secondary"><i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'Full Report' %}</a>
+            <a href="{% url 'quiz_create' course.slug %}" class="qz-btn qz-btn-primary"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add Quiz' %}</a>
+            {% endif %}
+        </div>
+    </header>
 
+    {% include 'snippets/messages.html' %}
 
-<div class="row g-4">
-    {% for item in quiz_list %}
-    <div class="col-md-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100 quiz-card">
+    <div class="qz-grid">
+        {% for item in quiz_list %}
+        <article class="qz-card">
+            <div class="qz-card-strip
+                {% if item.status == 'draft' %}is-draft
+                {% elif item.status == 'upcoming' %}is-upcoming
+                {% elif item.status == 'unconfigured' %}is-upcoming
+                {% elif item.status == 'active' %}is-live
+                {% else %}is-closed{% endif %}"></div>
 
-            <!-- Status Strip -->
-            <div class="quiz-status-strip
-                {% if item.status == 'draft' %}bg-secondary
-                {% elif item.status == 'upcoming' %}bg-info
-                {% elif item.status == 'active' %}bg-success
-                {% else %}bg-danger{% endif %}">
-            </div>
-
-            <div class="card-body d-flex flex-column pt-3">
-                <!-- Header -->
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="badge
-                        {% if item.quiz.category == 'exam' %}bg-danger
-                        {% elif item.quiz.category == 'assignment' %}bg-warning text-dark
-                        {% else %}bg-info text-dark{% endif %} rounded-pill">
+            <div class="qz-card-body">
+                <div class="qz-card-top">
+                    <span class="qz-badge
+                        {% if item.quiz.category == 'exam' %}qz-badge-exam
+                        {% elif item.quiz.category == 'assignment' %}qz-badge-assignment
+                        {% else %}qz-badge-quiz{% endif %}">
                         {{ item.quiz.category|title|default:'Quiz' }}
                     </span>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-light text-dark border">
-                            {{ item.quiz.get_questions.count }} {% trans 'Qs' %}
-                        </span>
-                        <!-- Status badge -->
-                        <span class="badge
-                            {% if item.status == 'draft' %}bg-secondary
-                            {% elif item.status == 'upcoming' %}bg-info text-dark
-                            {% elif item.status == 'active' %}bg-success
-                            {% else %}bg-danger{% endif %}">
+                    <div class="qz-card-top-right">
+                        <span class="qz-badge qz-badge-neutral">{{ item.question_count }} {% trans 'Qs' %}</span>
+                        <span class="qz-badge
+                            {% if item.status == 'draft' %}qz-badge-draft
+                            {% elif item.status == 'upcoming' %}qz-badge-upcoming
+                            {% elif item.status == 'unconfigured' %}qz-badge-upcoming
+                            {% elif item.status == 'active' %}qz-badge-live
+                            {% else %}qz-badge-closed{% endif %}">
                             {% if item.status == 'draft' %}{% trans 'Draft' %}
                             {% elif item.status == 'upcoming' %}{% trans 'Upcoming' %}
+                            {% elif item.status == 'unconfigured' %}{% trans 'Needs questions' %}
                             {% elif item.status == 'active' %}{% trans 'Live' %}
                             {% else %}{% trans 'Closed' %}{% endif %}
                         </span>
                         {% if request.user.can_manage_quizzes %}
-                        <!-- Quick actions -->
-                        <div class="dropstart">
-                            <button class="btn btn-sm btn-light p-1 px-2" type="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-ellipsis-v"></i>
-                            </button>
-                            <ul class="dropdown-menu shadow border-0">
+                        <div class="dropdown qz-dropdown">
+                            <button class="qz-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Actions' %}"><i class="fas fa-ellipsis-vertical" aria-hidden="true"></i></button>
+                            <ul class="dropdown-menu qz-menu">
+                                <li><a class="qz-menu-item" href="{% url 'quiz_questions' slug=course.slug quiz_id=item.quiz.id %}"><i class="fas fa-list-ol" aria-hidden="true"></i>{% trans 'Add / Manage Questions' %}</a></li>
+                                <li><a class="qz-menu-item" href="{% url 'quiz_update' slug=course.slug pk=item.quiz.id %}"><i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit Quiz' %}</a></li>
+                                <li><a class="qz-menu-item" href="{% url 'quiz_results' slug=course.slug pk=item.quiz.id %}"><i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'View Results' %}</a></li>
                                 <li>
-                                    <a class="dropdown-item" href="{% url 'quiz_questions' slug=course.slug quiz_id=item.quiz.id %}">
-                                        <i class="fas fa-list-ol me-2 text-primary"></i>{% trans 'Add / Manage Questions' %}
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'quiz_update' slug=course.slug pk=item.quiz.id %}">
-                                        <i class="fas fa-pencil-alt me-2 text-warning"></i>{% trans 'Edit Quiz' %}
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'quiz_results' slug=course.slug pk=item.quiz.id %}">
-                                        <i class="fas fa-chart-bar me-2 text-success"></i>{% trans 'View Results' %}
-                                    </a>
-                                </li>
-                                <li>
-                                    <button type="button" class="dropdown-item toggle-draft-btn"
+                                    <button type="button" class="qz-menu-item toggle-draft-btn"
                                             data-quiz-id="{{ item.quiz.id }}"
                                             data-loading
                                             data-draft="{{ item.quiz.draft|yesno:'true,false' }}">
-                                        <i class="fas fa-{% if item.quiz.draft %}eye{% else %}eye-slash{% endif %} me-2 text-info"></i>
+                                        <i class="fas fa-{% if item.quiz.draft %}eye{% else %}eye-slash{% endif %}" aria-hidden="true"></i>
                                         {% if item.quiz.draft %}{% trans 'Publish' %}{% else %}{% trans 'Set to Draft' %}{% endif %}
                                     </button>
                                 </li>
-                                <li><hr class="dropdown-divider"></li>
+                                <li class="qz-menu-divider" role="separator"></li>
                                 <li>
-                                    <button type="button" class="dropdown-item text-danger"
+                                    <button type="button" class="qz-menu-item is-danger"
                                             data-bs-toggle="modal" data-bs-target="#deleteModal{{ item.quiz.id }}">
-                                        <i class="fas fa-trash me-2"></i>{% trans 'Delete' %}
+                                        <i class="fas fa-trash" aria-hidden="true"></i>{% trans 'Delete' %}
                                     </button>
                                 </li>
                             </ul>
@@ -121,161 +104,177 @@
                     </div>
                 </div>
 
-                <h5 class="card-title fw-semibold mb-1">{{ item.quiz.title|title }}</h5>
-
+                <h2 class="qz-card-title">{{ item.quiz.title|title }}</h2>
                 {% if item.quiz.description %}
-                <p class="text-muted small mb-3">{{ item.quiz.description|truncatechars:80 }}</p>
+                <p class="qz-card-desc">{{ item.quiz.description|truncatechars:80 }}</p>
                 {% endif %}
 
-                <!-- Info Pills -->
-                <div class="d-flex flex-wrap gap-2 mb-3">
+                <div class="qz-pills">
                     {% if item.quiz.time_limit_minutes %}
-                    <span class="badge bg-light text-dark border small">
-                        <i class="fas fa-stopwatch me-1 text-danger"></i>
+                    <span class="qz-pill"><i class="fas fa-stopwatch" aria-hidden="true"></i>
                         {% if item.quiz.time_limit_minutes >= 60 %}
-                            {{ item.quiz.time_limit_minutes|divisibleby:"60"|yesno:"" }}
                             {% widthratio item.quiz.time_limit_minutes 60 1 %}h
-                            {% with remainder=item.quiz.time_limit_minutes|add:"-60" %}
-                            {% if remainder > 0 %}{{ remainder }}m{% endif %}
-                            {% endwith %}
-                        {% else %}
-                            {{ item.quiz.time_limit_minutes }}{% trans 'min' %}
-                        {% endif %}
+                            {% with remainder=item.quiz.time_limit_minutes|add:"-60" %}{% if remainder > 0 %}{{ remainder }}m{% endif %}{% endwith %}
+                        {% else %}{{ item.quiz.time_limit_minutes }}{% trans 'min' %}{% endif %}
                     </span>
                     {% endif %}
-                    {% if item.quiz.single_attempt %}
-                    <span class="badge bg-light text-dark border small">
-                        <i class="fas fa-ban me-1 text-warning"></i>{% trans '1 Attempt' %}
-                    </span>
-                    {% endif %}
-                    {% if item.quiz.pass_mark %}
-                    <span class="badge bg-light text-dark border small">
-                        <i class="fas fa-check-circle me-1 text-success"></i>{{ item.quiz.pass_mark }}%{% trans ' to pass' %}
-                    </span>
-                    {% endif %}
-                    {% if item.best_sitting %}
-                    <span class="badge bg-primary-subtle text-primary border small">
-                        <i class="fas fa-trophy me-1"></i>{% trans 'Best' %}: {{ item.best_sitting.get_current_score }}/{{ item.best_sitting.get_max_score }}
-                    </span>
-                    {% endif %}
-                    {% if request.user.is_student and item.attempts_left > 0 and item.quiz.max_attempts > 1 %}
-                    <span class="badge bg-info-subtle text-info border small">
-                        <i class="fas fa-redo me-1"></i>{{ item.attempts_left }} {% trans 'more left' %}
-                    </span>
-                    {% endif %}
+                    {% if item.quiz.single_attempt %}<span class="qz-pill"><i class="fas fa-ban" aria-hidden="true"></i>{% trans '1 Attempt' %}</span>{% endif %}
+                    {% if item.quiz.pass_mark %}<span class="qz-pill"><i class="fas fa-check-circle" aria-hidden="true"></i>{{ item.quiz.pass_mark }}%{% trans ' to pass' %}</span>{% endif %}
+                    {% if item.best_sitting %}<span class="qz-pill qz-pill-accent"><i class="fas fa-trophy" aria-hidden="true"></i>{% trans 'Best' %}: {{ item.best_sitting.get_current_score }}/{{ item.best_sitting.get_max_score }}</span>{% endif %}
+                    {% if request.user.is_student and item.attempts_left > 0 and item.quiz.max_attempts > 1 %}<span class="qz-pill qz-pill-info"><i class="fas fa-rotate-right" aria-hidden="true"></i>{{ item.attempts_left }} {% trans 'more left' %}</span>{% endif %}
                 </div>
 
-                <!-- Availability Alerts -->
                 {% if item.status == 'upcoming' and item.time_until_available %}
-                <div class="alert alert-info py-2 small mb-3">
-                    <i class="fas fa-clock me-1"></i>
-                    {% trans 'Opens in' %}: <strong id="countdown-{{ item.quiz.id }}"
-                        data-seconds="{{ item.time_until_available.total_seconds|floatformat:0 }}">
-                        {{ item.time_until_available }}
-                    </strong>
-                </div>
+                <div class="qz-alert qz-alert-info"><i class="fas fa-clock" aria-hidden="true"></i>{% trans 'Opens in' %}: <strong id="countdown-{{ item.quiz.id }}" data-seconds="{{ item.time_until_available.total_seconds|floatformat:0 }}">{{ item.time_until_available }}</strong></div>
                 {% elif item.status == 'active' and item.time_until_expires %}
-                <div class="alert alert-warning py-2 small mb-3">
-                    <i class="fas fa-hourglass-half me-1"></i>
-                    {% trans 'Closes in' %}: <strong>{{ item.time_until_expires }}</strong>
-                </div>
+                <div class="qz-alert qz-alert-warn"><i class="fas fa-hourglass-half" aria-hidden="true"></i>{% trans 'Closes in' %}: <strong>{{ item.time_until_expires }}</strong></div>
                 {% elif item.status == 'closed' %}
-                <div class="alert alert-danger py-2 small mb-3">
-                    <i class="fas fa-lock me-1"></i>{% trans 'This quiz has closed.' %}
-                </div>
+                <div class="qz-alert qz-alert-danger"><i class="fas fa-lock" aria-hidden="true"></i>{% trans 'This quiz has closed.' %}</div>
                 {% endif %}
-
-                <!-- Student: completed indicator -->
                 {% if item.has_completed %}
-                <div class="alert alert-success py-2 small mb-3">
-                    <i class="fas fa-check-double me-1"></i>{% trans 'You have completed this quiz.' %}
-                </div>
+                <div class="qz-alert qz-alert-success"><i class="fas fa-check-double" aria-hidden="true"></i>{% trans 'You have completed this quiz.' %}</div>
                 {% endif %}
 
                 {% if request.user.can_manage_quizzes %}
-                <a href="{% url 'quiz_questions' slug=course.slug quiz_id=item.quiz.id %}"
-                   class="btn btn-sm btn-outline-primary w-100 mb-2">
-                    <i class="fas fa-list-ol me-1"></i>
-                    {% trans 'Add / Manage Questions' %} ({{ item.quiz.get_questions.count }})
+                <a href="{% url 'quiz_questions' slug=course.slug quiz_id=item.quiz.id %}" class="qz-btn qz-btn-soft qz-btn-full">
+                    <i class="fas fa-list-ol" aria-hidden="true"></i>{% trans 'Add / Manage Questions' %} ({{ item.quiz.get_questions.count }})
                 </a>
                 {% endif %}
 
-                <!-- CTA Buttons -->
-                <div class="mt-auto">
-                    {% if item.status == 'active' and not item.has_completed %}
-                        <a class="btn btn-success w-100" href="{% url 'quiz_take' pk=course.pk slug=item.quiz.slug %}">
-                            <i class="fas fa-play me-1"></i>{% trans 'Start Quiz' %}
-                        </a>
+                {% if request.user.is_student %}
+                <div class="qz-card-cta">
+                    {% if item.status == 'unconfigured' %}
+                    <button class="qz-btn qz-btn-muted qz-btn-full" disabled><i class="fas fa-circle-info" aria-hidden="true"></i>{% trans 'This quiz is being prepared.' %}</button>
+                    {% elif item.status == 'active' and not item.has_completed %}
+                    <a class="qz-btn qz-btn-success qz-btn-full" href="{% url 'quiz_take' pk=course.pk slug=item.quiz.slug %}"><i class="fas fa-play" aria-hidden="true"></i>{% trans 'Start Quiz' %}</a>
                     {% elif item.status == 'active' and item.has_completed %}
-                        <a class="btn btn-outline-primary w-100" href="{% url 'quiz_review' pk=course.pk slug=item.quiz.slug %}">
-                            <i class="fas fa-eye me-1"></i>{% trans 'View Result' %}
-                        </a>
+                    <a class="qz-btn qz-btn-secondary qz-btn-full" href="{% url 'quiz_review' pk=course.pk slug=item.quiz.slug %}"><i class="fas fa-eye" aria-hidden="true"></i>{% trans 'View Result' %}</a>
                     {% elif item.status == 'closed' %}
-                        <a class="btn btn-outline-secondary w-100" href="{% url 'quiz_review' pk=course.pk slug=item.quiz.slug %}">
-                            <i class="fas fa-book-open me-1"></i>{% trans 'Review Questions' %}
-                        </a>
+                    <a class="qz-btn qz-btn-secondary qz-btn-full" href="{% url 'quiz_review' pk=course.pk slug=item.quiz.slug %}"><i class="fas fa-book-open" aria-hidden="true"></i>{% trans 'Review Questions' %}</a>
                     {% elif item.status == 'upcoming' %}
-                        <button class="btn btn-light w-100" disabled>
-                            <i class="fas fa-lock me-1"></i>{% trans 'Not Yet Available' %}
-                        </button>
-                    {% elif item.status == 'draft' %}
-                        {% if request.user.can_manage_quizzes %}
-                        <a class="btn btn-outline-secondary w-100" href="{% url 'quiz_take' pk=course.pk slug=item.quiz.slug %}">
-                            <i class="fas fa-vial me-1"></i>{% trans 'Preview (Draft)' %}
-                        </a>
-                        {% endif %}
+                    <button class="qz-btn qz-btn-muted qz-btn-full" disabled><i class="fas fa-lock" aria-hidden="true"></i>{% trans 'Not Yet Available' %}</button>
                     {% endif %}
                 </div>
+                {% endif %}
+            </div>
+        </article>
+
+        {% if request.user.is_superuser or request.user.is_lecturer %}
+        <div class="modal fade" id="deleteModal{{ item.quiz.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content qz-modal">
+                    <div class="modal-header qz-modal-header">
+                        <h5 class="modal-title"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>{% trans 'Delete Quiz?' %}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+                    </div>
+                    <div class="modal-body qz-modal-body">
+                        <p class="qz-modal-lead">{% trans 'You are about to delete' %} <strong>{{ item.quiz.title }}</strong>.</p>
+                        <p class="qz-modal-warn">{% trans 'All student results for this quiz will be permanently removed.' %}</p>
+                    </div>
+                    <div class="modal-footer qz-modal-footer">
+                        <button type="button" class="qz-btn qz-btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+                        <form method="post" action="{% url 'quiz_delete' slug=course.slug pk=item.quiz.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="qz-btn qz-btn-danger">{% trans 'Yes, Delete' %}</button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+        {% endif %}
 
-    <!-- Delete Modal -->
-    {% if request.user.is_superuser or request.user.is_lecturer %}
-    <div class="modal fade" id="deleteModal{{ item.quiz.id }}" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-danger text-white border-0">
-                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>{% trans 'Delete Quiz?' %}</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body text-center py-4">
-                    <p class="mb-1">{% trans 'You are about to delete' %} <strong>{{ item.quiz.title }}</strong>.</p>
-                    <p class="text-danger small mb-0">{% trans 'All student results for this quiz will be permanently removed.' %}</p>
-                </div>
-                <div class="modal-footer border-0 justify-content-center pb-4">
-                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
-                    <a href="{% url 'quiz_delete' slug=course.slug pk=item.quiz.id %}" class="btn btn-danger px-4">
-                        {% trans 'Yes, Delete' %}
-                    </a>
-                </div>
+        {% empty %}
+        <div class="qz-empty">
+            <div class="qz-empty-icon" aria-hidden="true"><i class="far fa-folder-open"></i></div>
+            <div>
+                <h3>{% trans 'No quizzes yet.' %}</h3>
+                {% if request.user.can_manage_quizzes %}
+                <a href="{% url 'quiz_create' course.slug %}" class="qz-btn qz-btn-primary">{% trans 'Create First Quiz' %}</a>
+                {% endif %}
             </div>
         </div>
+        {% endfor %}
     </div>
-    {% endif %}
+</main>
 
-    {% empty %}
-    <div class="col-12">
-        <div class="text-center py-5 text-muted">
-            <i class="fa-regular fa-folder-open fa-3x mb-3 d-block"></i>
-            <h5>{% trans 'No quizzes yet.' %}</h5>
-            {% if request.user.can_manage_quizzes %}
-            <a href="{% url 'quiz_create' course.slug %}" class="btn btn-primary mt-2">{% trans 'Create First Quiz' %}</a>
-            {% endif %}
-        </div>
-    </div>
-    {% endfor %}
-</div>
-
-{% endblock %}
-
-{% block css %}
 <style>
-.quiz-card { overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
-.quiz-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important; }
-.quiz-status-strip { height: 5px; }
+    .qz-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qz-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qz-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qz-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qz-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .qz-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qz-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .qz-course-name { color: #64748b; font-size: .6em; font-weight: 600; letter-spacing: 0; }
+    .qz-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .qz-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .qz-btn-full { width: 100%; margin-top: 14px; }
+    .qz-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .qz-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .qz-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .qz-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-btn-soft { background: #f8fbff; border-color: #d5e1ef; color: #334155; }
+    .qz-btn-soft:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .qz-btn-success { background: #157347; border-color: #157347; color: #fff; }
+    .qz-btn-success:hover { background: #146c43; border-color: #146c43; color: #fff; }
+    .qz-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+    .qz-btn-danger:hover { background: #91201a; border-color: #91201a; color: #fff; }
+    .qz-btn-muted { background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .qz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start; }
+    .qz-card { position: relative; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+    .qz-card:hover { box-shadow: 0 8px 22px rgba(15,23,42,.07); }
+    .qz-card-strip { height: 5px; }
+    .qz-card-strip.is-draft { background: #94a3b8; }
+    .qz-card-strip.is-upcoming { background: #0ea5e9; }
+    .qz-card-strip.is-live { background: #22a06b; }
+    .qz-card-strip.is-closed { background: #b42318; }
+    .qz-card-body { display: flex; flex-direction: column; flex: 1; padding: 20px; }
+    .qz-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+    .qz-card-top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .qz-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+    .qz-badge-neutral { background: #f8fafc; color: #64748b; border: 1px solid #e6edf5; }
+    .qz-badge-exam { background: #fff7f7; color: #b42318; }
+    .qz-badge-assignment { background: #fffaf0; color: #9a6700; }
+    .qz-badge-quiz { background: #edf4ff; color: #1d4ed8; }
+    .qz-badge-draft { background: #f1f5f9; color: #475569; }
+    .qz-badge-upcoming { background: #e8f7fd; color: #0369a1; }
+    .qz-badge-live { background: #f0faf4; color: #166534; }
+    .qz-badge-closed { background: #fff7f7; color: #b42318; }
+    .qz-dropdown { position: relative; }
+    .qz-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 6px; border: 1px solid #dbe5f1; background: #fff; color: #475569; font-size: .78rem; cursor: pointer; }
+    .qz-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .qz-menu { position: absolute; z-index: 1050; min-width: 220px; padding: 6px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 12px 30px rgba(15,23,42,.12); }
+    .qz-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #334155; font-size: .82rem; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+    .qz-menu-item:hover { background: #f4f8ff; color: var(--ds-accent, #2563eb); }
+    .qz-menu-item.is-danger { color: #b42318; }
+    .qz-menu-item.is-danger:hover { background: #fff7f7; }
+    .qz-menu-divider { height: 1px; margin: 6px 4px; background: #edf2f7; }
+    .qz-card-title { margin: 0 0 8px; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+    .qz-card-desc { margin: 0 0 14px; color: var(--ds-muted, #64748b); font-size: .84rem; line-height: 1.6; }
+    .qz-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .qz-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 6px; background: #f8fafc; color: #475569; font-size: .72rem; font-weight: 600; border: 1px solid #e6edf5; }
+    .qz-pill-accent { background: #edf4ff; color: #1d4ed8; border-color: #d7e7fb; }
+    .qz-pill-info { background: #e8f7fd; color: #0369a1; border-color: #cdeefb; }
+    .qz-alert { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 9px 11px; border-radius: 7px; font-size: .78rem; line-height: 1.5; }
+    .qz-alert-info { background: #f4f9ff; color: #0369a1; }
+    .qz-alert-warn { background: #fffaf0; color: #9a6700; }
+    .qz-alert-danger { background: #fff7f7; color: #b42318; }
+    .qz-alert-success { background: #f3faf6; color: #166534; }
+    .qz-card-cta { margin-top: auto; }
+    .qz-empty { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 16px; padding: 32px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; text-align: left; }
+    .qz-empty-icon { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; font-size: 1.3rem; }
+    .qz-empty h3 { margin: 0 0 12px; color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+    .qz-modal { border: 0; border-radius: 10px; box-shadow: 0 20px 50px rgba(15,23,42,.2); overflow: hidden; }
+    .qz-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; background: #fff7f7; border-bottom: 1px solid #f2d6d6; }
+    .qz-modal-header .modal-title { margin: 0; color: #b42318; font-size: 1rem; font-weight: 700; }
+    .qz-modal-body { padding: 24px 22px; text-align: center; }
+    .qz-modal-lead { margin: 0 0 8px; color: #334155; font-size: .92rem; }
+    .qz-modal-warn { margin: 0; color: #b42318; font-size: .84rem; }
+    .qz-modal-footer { justify-content: center; gap: 10px; padding: 0 22px 22px; border: 0; }
+    @media (max-width: 767.98px) { .qz-page { padding: 10px 0 40px; } .qz-heading { flex-direction: column; align-items: stretch; } .qz-btn { justify-content: center; } .qz-grid { grid-template-columns: 1fr; } }
 </style>
-{% endblock %}
+{% endblock content %}
 
 {% block js %}
 <script>

@@ -2,238 +2,739 @@
 {% load i18n static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
+<style>
+    .sp-dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-space-5);
+        padding-top: var(--ds-space-1);
+    }
+
+    .sp-page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-space-3);
+    }
+
+    .sp-page-heading {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-space-3);
+        min-width: 0;
+    }
+
+    .sp-page-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--ds-radius-md);
+        background: var(--ds-accent-soft);
+        color: var(--ds-accent);
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .sp-page-title {
+        margin: 0;
+        color: var(--ds-ink);
+        font-size: 23px;
+        font-weight: 650;
+        letter-spacing: -.02em;
+        line-height: 1.25;
+    }
+
+    .sp-page-subtitle {
+        margin: 4px 0 0;
+        color: var(--ds-muted);
+        font-size: 13px;
+    }
+
+    .sp-term-banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px var(--ds-space-4);
+        border: 1px solid #BAE6FD;
+        border-radius: var(--ds-radius-sm);
+        background: #F0F9FF;
+        color: #075985;
+        font-size: 13px;
+    }
+
+    .sp-term-banner i {
+        color: var(--ds-info);
+    }
+
+    .sp-reference-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-space-4);
+        padding: var(--ds-space-5);
+        border-radius: var(--ds-radius-md);
+        background: var(--ds-brand);
+        color: #FFFFFF;
+        box-shadow: var(--ds-shadow-md);
+    }
+
+    .sp-reference-label {
+        margin: 0;
+        color: rgba(255, 255, 255, .7);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .sp-reference-value {
+        margin: 8px 0 0;
+        color: #FFFFFF;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        line-height: 1.2;
+    }
+
+    .sp-reference-help {
+        margin: 10px 0 0;
+        color: rgba(255, 255, 255, .7);
+        font-size: 12px;
+    }
+
+    .sp-reference-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .12);
+        color: #FFFFFF;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+
+    .sp-balance-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 132px;
+        padding: var(--ds-space-5);
+        border: 1px solid var(--ds-border);
+        border-left: 3px solid var(--ds-accent);
+        border-radius: var(--ds-radius-md);
+        background: var(--ds-surface);
+        box-shadow: var(--ds-shadow-sm);
+    }
+
+    .sp-balance-label {
+        margin: 0;
+        color: var(--ds-muted);
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .sp-balance-value {
+        margin: 10px 0 0;
+        color: var(--ds-ink);
+        font-size: 32px;
+        font-weight: 650;
+        letter-spacing: -.02em;
+        line-height: 1.2;
+    }
+
+    .sp-panel {
+        overflow: hidden;
+        border: 1px solid var(--ds-border);
+        border-radius: var(--ds-radius-md);
+        background: var(--ds-surface);
+        box-shadow: var(--ds-shadow-sm);
+    }
+
+    .sp-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-space-3);
+        padding: var(--ds-space-4) var(--ds-space-5);
+        border-bottom: 1px solid var(--ds-border);
+    }
+
+    .sp-panel-header h2 {
+        margin: 0;
+        color: var(--ds-ink);
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .sp-table {
+        margin: 0;
+        border: 0;
+    }
+
+    .sp-table thead th {
+        padding: 12px var(--ds-space-4);
+        border-bottom: 1px solid var(--ds-border);
+        background: var(--ds-bg);
+        color: var(--ds-muted);
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .sp-table tbody td {
+        padding: 12px var(--ds-space-4);
+        border-bottom: 1px solid var(--ds-border);
+        color: var(--ds-ink);
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .sp-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .sp-table tbody tr:hover {
+        background: var(--ds-bg);
+    }
+
+    .sp-table .sp-cell-name {
+        font-weight: 600;
+    }
+
+    .sp-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: var(--ds-radius-pill);
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .sp-badge--success {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .sp-badge--warning {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+    .sp-badge--danger {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .sp-badge--info {
+        background: var(--ds-accent-soft);
+        color: var(--ds-accent);
+    }
+
+    .sp-dashboard .app-btn-primary--sm,
+    .sp-dashboard .app-btn-secondary--sm {
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .sp-view-details {
+        white-space: nowrap;
+    }
+
+    .sp-empty {
+        padding: 56px var(--ds-space-5);
+        text-align: center;
+    }
+
+    .sp-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        margin-bottom: var(--ds-space-3);
+        border-radius: 50%;
+        background: var(--ds-accent-soft);
+        color: var(--ds-accent);
+        font-size: 24px;
+    }
+
+    .sp-empty-text {
+        margin: 0;
+        color: var(--ds-muted);
+        font-size: 14px;
+    }
+
+    .sp-receipt-placeholder {
+        color: var(--ds-muted);
+        font-size: 12px;
+    }
+
+    .sp-modal .modal-content {
+        overflow: hidden;
+        border: 0;
+        border-radius: var(--ds-radius-md);
+        box-shadow: var(--ds-shadow-md);
+    }
+
+    .sp-modal .modal-header {
+        padding: var(--ds-space-4) var(--ds-space-5);
+        border-bottom: 1px solid var(--ds-border);
+        background: var(--ds-surface);
+    }
+
+    .sp-modal .modal-title {
+        margin: 0;
+        color: var(--ds-ink);
+        font-size: 16px;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    .sp-modal .modal-body {
+        padding: var(--ds-space-5);
+    }
+
+    .sp-modal .modal-footer {
+        padding: var(--ds-space-3) var(--ds-space-5);
+        border-top: 1px solid var(--ds-border);
+        background: var(--ds-bg);
+    }
+
+    .sp-modal-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding: 12px var(--ds-space-4);
+        border: 1px solid #BAE6FD;
+        border-radius: var(--ds-radius-sm);
+        background: #F0F9FF;
+        color: #075985;
+        font-size: 13px;
+    }
+
+    .sp-modal-note i {
+        margin-top: 2px;
+        color: var(--ds-info);
+    }
+
+    .sp-account-grid {
+        margin-top: var(--ds-space-5);
+    }
+
+    .sp-account-card {
+        height: 100%;
+        margin-bottom: var(--ds-space-4);
+        border: 1px solid var(--ds-border);
+        border-radius: var(--ds-radius-md);
+        background: var(--ds-surface);
+        box-shadow: var(--ds-shadow-sm);
+    }
+
+    .sp-account-card .card-body {
+        padding: var(--ds-space-4);
+    }
+
+    .sp-account-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-space-2);
+        margin-bottom: var(--ds-space-3);
+    }
+
+    .sp-account-preferred {
+        color: var(--ds-accent);
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .sp-account-title {
+        margin: 0 0 var(--ds-space-3);
+        color: var(--ds-ink);
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .sp-account-field {
+        margin-bottom: var(--ds-space-2);
+    }
+
+    .sp-account-field small {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--ds-muted);
+        font-size: 11px;
+    }
+
+    .sp-account-field span {
+        color: var(--ds-ink);
+        font-size: 13px;
+    }
+
+    .sp-account-field .sp-account-emphasis {
+        font-size: 14px;
+        font-weight: 650;
+        letter-spacing: .04em;
+    }
+
+    .sp-account-notes {
+        margin-top: var(--ds-space-3);
+        padding-top: var(--ds-space-3);
+        border-top: 1px dashed var(--ds-border);
+    }
+
+    .sp-account-notes small {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ds-muted);
+        font-size: 11px;
+    }
+
+    .sp-account-notes p {
+        margin: 0;
+        color: var(--ds-ink);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .sp-accounts-empty {
+        padding: var(--ds-space-5);
+        color: var(--ds-muted);
+        text-align: center;
+    }
+
+    .sp-accounts-empty i {
+        display: block;
+        margin-bottom: var(--ds-space-3);
+        color: var(--ds-border);
+        font-size: 42px;
+    }
+
+    .sp-accounts-empty p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    @media (max-width: 767.98px) {
+        .sp-reference-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .sp-page-title {
+            font-size: 21px;
+        }
+
+        .sp-balance-value {
+            font-size: 27px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .sp-table thead {
+            display: none;
+        }
+
+        .sp-table,
+        .sp-table tbody,
+        .sp-table tr,
+        .sp-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .sp-table tr {
+            padding: 12px var(--ds-space-4);
+            border-bottom: 1px solid var(--ds-border);
+        }
+
+        .sp-table tr:last-child {
+            border-bottom: 0;
+        }
+
+        .sp-table td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--ds-space-3);
+            padding: 6px 0;
+            border: 0;
+            text-align: right;
+        }
+
+        .sp-table td::before {
+            content: attr(data-label);
+            color: var(--ds-muted);
+            font-size: 10px;
+            font-weight: 650;
+            letter-spacing: .04em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .sp-reference-value {
+            font-size: 21px;
+        }
+
+        .sp-reference-icon {
+            width: 52px;
+            height: 52px;
+            font-size: 22px;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block title %}{{ title }} | {% trans 'My Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'My Payments' %}</li>
-    </ol>
-</nav>
+{% trans 'My Payments' as my_payments_label %}
+{% include 'snippets/breadcrumb.html' with current=my_payments_label %}
 
-<div class="title-1 mb-30"><i class="fas fa-wallet"></i> {% trans 'My Payments' %}</div>
-
-
-{% if current_term %}
-<div class="alert-info-clean mb-30">
-    <i class="fas fa-info-circle"></i> {% trans 'Current Term' %}: <strong>{{ current_term }}</strong>
-</div>
-{% endif %}
-
-{% if payment_reference %}
-<div class="payment-ref-card">
-    <div>
-        <p style="margin: 0; opacity: 0.8; font-size: 13px;">{% trans 'Your Payment Reference' %}</p>
-        <h2 style="margin: 8px 0 0; font-size: 28px; font-weight: 700; letter-spacing: 2px;">{{ payment_reference }}</h2>
-        <p style="margin: 12px 0 0; font-size: 12px; opacity: 0.7;">
-            <i class="fas fa-info-circle"></i> {% trans 'Use this reference when making payments' %}
-        </p>
-    </div>
-    <div style="background: rgba(255,255,255,0.2); padding: 16px; border-radius: 50%; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-barcode" style="font-size: 32px;"></i>
-    </div>
-</div>
-{% endif %}
-
-<div class="stats-grid mb-30">
-    <div class="card-clean" style="padding: 24px;">
-        <p class="stat-label" style="text-align: left; margin: 0 0 10px 0;">{% trans 'Outstanding Balance' %}</p>
-        <p class="stat-value" style="text-align: left; font-weight: 700; font-size: 36px;">{{ settings.CURRENCY_SYMBOL }}{{ total_balance|floatformat:2 }}</p>
-    </div>
-</div>
-
-{% if assignments %}
-<div class="table-responsive p-3 mt-3">
-    <h6 class="fw-bold text-primary"><u>{% trans 'Fee Summary:' %}</u></h6>
-    <div class="table-shadow">
-        <table class="table table-light table-clean">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>{% trans 'Fee Type' %}</th>
-                    <th>{% trans 'Amount' %}</th>
-                    <th>{% trans 'Paid' %}</th>
-                    <th>{% trans 'Balance' %}</th>
-                    <th>{% trans 'Bank Details' %}</th>
-                    <th>{% trans 'Actions' %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for assignment in assignments %}
-                <tr>
-                    <td>{{ forloop.counter }}.</td>
-                    <td><strong>{{ assignment.fee_structure.name }}</strong></td>
-                    <td>{{ settings.CURRENCY_SYMBOL }}{{ assignment.amount }}</td>
-                    <td><span class="badge-success">{{ settings.CURRENCY_SYMBOL }}{{ assignment.amount_paid }}</span></td>
-                    <td>
-                        {% if assignment.balance > 0 %}
-                        <span class="badge-warning">{{ settings.CURRENCY_SYMBOL }}{{ assignment.balance }}</span>
-                        {% else %}
-                        <span class="badge-success">{% trans 'Paid' %}</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <button type="button" class="btn-info-clean btn-sm" data-bs-toggle="modal" data-bs-target="#bankDetailsModal" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 15px; background-color: #00bcd4; color: white; border: none; border-radius: 6px;">
-                            <i class="fas fa-university"></i> 
-                            <span>{% trans 'View Details' %}</span>
-                        </button>
-                    </td>
-                    <td>
-                        {% if assignment.balance > 0 %}
-                        <a href="{% url 'fees:initiate_payment' assignment.id %}" class="btn-primary-clean" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 20px;">
-                            <i class="fas fa-credit-card"></i> 
-                            <span>{% trans 'Pay Now' %}</span>
-                        </a>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endif %}
-
-<div class="table-responsive p-3">
-    <h6 class="fw-bold text-primary"><u>{% trans 'Payment History:' %}</u></h6>
-    <div class="table-shadow">
-        {% if payments %}
-        <table class="table table-light table-clean">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>{% trans 'Date' %}</th>
-                    <th>{% trans 'Amount' %}</th>
-                    <th>{% trans 'Method' %}</th>
-                    <th>{% trans 'Status' %}</th>
-                    <th>{% trans 'Reference' %}</th>
-                    <th>{% trans 'Receipt' %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for payment in payments %}
-                <tr>
-                    <td>{{ forloop.counter }}.</td>
-                    <td>{{ payment.payment_date|date:"M. d, Y" }}</td>
-                    <td>{{ settings.CURRENCY_SYMBOL }}{{ payment.amount }}</td>
-                    <td>{{ payment.get_payment_method_display }}</td>
-                    <td>
-                        {% if payment.status == 'VERIFIED' %}
-                        <span class="badge-success">{{ payment.get_status_display }}</span>
-                        {% elif payment.status == 'PENDING' %}
-                        <span class="badge-warning">{{ payment.get_status_display }}</span>
-                        {% else %}
-                        <span class="badge-danger">{{ payment.get_status_display }}</span>
-                        {% endif %}
-                    </td>
-                    <td><small class="text-muted">{{ payment.receipt_number|default:payment.paystack_reference|default:'-' }}</small></td>
-                    <td>
-                        {% if payment.status == 'VERIFIED' %}
-                        <a href="{% url 'fees:download_receipt' payment.id %}" hx-boost="false" download="receipt_{{ payment.id }}.pdf" class="btn-secondary-clean btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                            <i class="fas fa-download"></i> {% trans 'Download' %}
-                        </a>
-                        {% else %}
-                        <span class="text-muted" style="font-size: 12px;">-</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon"><i class="fas fa-receipt"></i></div>
-            <p class="empty-state-text">{% trans 'No payment history yet' %}</p>
+<div class="sp-dashboard">
+    <header class="sp-page-header">
+        <div class="sp-page-heading">
+            <span class="sp-page-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span>
+            <div>
+                <h1 class="sp-page-title">{% trans 'My Payments' %}</h1>
+                <p class="sp-page-subtitle">{% trans 'Fees, balances and payment history' %}</p>
+            </div>
         </div>
-        {% endif %}
+    </header>
+
+    {% if current_term %}
+    <div class="sp-term-banner">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        <span>{% trans 'Current Term' %}: <strong>{{ current_term }}</strong></span>
     </div>
+    {% endif %}
+
+    {% if payment_reference %}
+    <section class="sp-reference-card" aria-labelledby="sp-reference-label">
+        <div>
+            <p class="sp-reference-label" id="sp-reference-label">{% trans 'Your Payment Reference' %}</p>
+            <p class="sp-reference-value">{{ payment_reference }}</p>
+            <p class="sp-reference-help">
+                <i class="fas fa-info-circle" aria-hidden="true"></i> {% trans 'Use this reference when making payments' %}
+            </p>
+        </div>
+        <span class="sp-reference-icon"><i class="fas fa-barcode" aria-hidden="true"></i></span>
+    </section>
+    {% endif %}
+
+    <section class="sp-balance-card" aria-labelledby="sp-balance-label">
+        <p class="sp-balance-label" id="sp-balance-label">{% trans 'Outstanding Balance' %}</p>
+        <p class="sp-balance-value">{{ settings.CURRENCY_SYMBOL }}{{ total_balance|floatformat:2 }}</p>
+    </section>
+
+    {% if assignments %}
+    <section class="sp-panel" aria-labelledby="sp-fees-title">
+        <header class="sp-panel-header">
+            <h2 id="sp-fees-title">{% trans 'Fee Summary:' %}</h2>
+        </header>
+        <div class="table-responsive">
+            <table class="table sp-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">{% trans 'Fee Type' %}</th>
+                        <th scope="col">{% trans 'Amount' %}</th>
+                        <th scope="col">{% trans 'Paid' %}</th>
+                        <th scope="col">{% trans 'Balance' %}</th>
+                        <th scope="col">{% trans 'Bank Details' %}</th>
+                        <th scope="col">{% trans 'Actions' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr>
+                        <td data-label="#">{{ forloop.counter }}.</td>
+                        <td data-label="{% trans 'Fee Type' %}" class="sp-cell-name"><strong>{{ assignment.fee_structure.name }}</strong></td>
+                        <td data-label="{% trans 'Amount' %}">{{ settings.CURRENCY_SYMBOL }}{{ assignment.amount }}</td>
+                        <td data-label="{% trans 'Paid' %}"><span class="sp-badge sp-badge--success">{{ settings.CURRENCY_SYMBOL }}{{ assignment.amount_paid }}</span></td>
+                        <td data-label="{% trans 'Balance' %}">
+                            {% if assignment.balance > 0 %}
+                            <span class="sp-badge sp-badge--warning">{{ settings.CURRENCY_SYMBOL }}{{ assignment.balance }}</span>
+                            {% else %}
+                            <span class="sp-badge sp-badge--success">{% trans 'Paid' %}</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="{% trans 'Bank Details' %}">
+                            <button type="button" class="app-btn-secondary app-btn-secondary--sm sp-view-details" data-bs-toggle="modal" data-bs-target="#bankDetailsModal">
+                                <i class="fas fa-university" aria-hidden="true"></i>
+                                <span>{% trans 'View Details' %}</span>
+                            </button>
+                        </td>
+                        <td data-label="{% trans 'Actions' %}">
+                            {% if assignment.balance > 0 %}
+                            <a href="{% url 'fees:initiate_payment' assignment.id %}" class="app-btn-primary app-btn-primary--sm">
+                                <i class="fas fa-credit-card" aria-hidden="true"></i>
+                                <span>{% trans 'Pay Now' %}</span>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="sp-panel" aria-labelledby="sp-history-title">
+        <header class="sp-panel-header">
+            <h2 id="sp-history-title">{% trans 'Payment History:' %}</h2>
+        </header>
+        <div class="table-responsive">
+            {% if payments %}
+            <table class="table sp-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">{% trans 'Date' %}</th>
+                        <th scope="col">{% trans 'Amount' %}</th>
+                        <th scope="col">{% trans 'Method' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col">{% trans 'Reference' %}</th>
+                        <th scope="col">{% trans 'Receipt' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td data-label="#">{{ forloop.counter }}.</td>
+                        <td data-label="{% trans 'Date' %}">{{ payment.payment_date|date:"M. d, Y" }}</td>
+                        <td data-label="{% trans 'Amount' %}">{{ settings.CURRENCY_SYMBOL }}{{ payment.amount }}</td>
+                        <td data-label="{% trans 'Method' %}">{{ payment.get_payment_method_display }}</td>
+                        <td data-label="{% trans 'Status' %}">
+                            {% if payment.status == 'VERIFIED' %}
+                            <span class="sp-badge sp-badge--success">{{ payment.get_status_display }}</span>
+                            {% elif payment.status == 'PENDING' %}
+                            <span class="sp-badge sp-badge--warning">{{ payment.get_status_display }}</span>
+                            {% else %}
+                            <span class="sp-badge sp-badge--danger">{{ payment.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="{% trans 'Reference' %}"><small class="text-muted">{{ payment.receipt_number|default:payment.paystack_reference|default:'-' }}</small></td>
+                        <td data-label="{% trans 'Receipt' %}">
+                            {% if payment.status == 'VERIFIED' %}
+                            <a href="{% url 'fees:download_receipt' payment.id %}" hx-boost="false" download="receipt_{{ payment.id }}.pdf" class="app-btn-secondary app-btn-secondary--sm">
+                                <i class="fas fa-download" aria-hidden="true"></i> {% trans 'Download' %}
+                            </a>
+                            {% else %}
+                            <span class="sp-receipt-placeholder">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="sp-empty">
+                <div class="sp-empty-icon"><i class="fas fa-receipt" aria-hidden="true"></i></div>
+                <p class="sp-empty-text">{% trans 'No payment history yet' %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
 </div>
 
 <!-- Bank Account Details Modal -->
-<div class="modal fade" id="bankDetailsModal" tabindex="-1" aria-labelledby="bankDetailsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-            <div class="modal-header" style="border-bottom: 1px solid #f1f3f4; padding: 20px 24px;">
-                <h5 class="modal-title" id="bankDetailsModalLabel" style="font-weight: 600; color: #202124;">
-                    <i class="fas fa-university text-primary me-2"></i> {% trans 'School Bank Account Details' %}
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade sp-modal" id="bankDetailsModal" tabindex="-1" aria-labelledby="bankDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="bankDetailsModalLabel">
+                    <i class="fas fa-university me-2" aria-hidden="true"></i> {% trans 'School Bank Account Details' %}
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
             </div>
-            <div class="modal-body" style="padding: 24px;">
-                <div class="alert alert-info" style="background-color: #e8f0fe; border: none; border-radius: 8px; color: #1967d2; font-size: 14px;">
-                    <i class="fas fa-info-circle me-2"></i> {% trans 'Please use your payment reference' %} <strong>{{ payment_reference }}</strong> {% trans 'for all transfers to ensure your payment is accurately tracked.' %}
-                </div>
+            <div class="modal-body">
+                <p class="sp-modal-note">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <span>{% trans 'Please use your payment reference' %} <strong>{{ payment_reference }}</strong> {% trans 'for all transfers to ensure your payment is accurately tracked.' %}</span>
+                </p>
 
-                <div class="row mt-4">
+                <div class="row sp-account-grid">
                     {% if bank_accounts %}
                         {% for account in bank_accounts %}
-                        <div class="col-md-6 mb-4">
-                            <div class="card h-100" style="border: 1px solid #e0e0e0; border-radius: 10px; transition: transform 0.2s;">
+                        <div class="col-md-6">
+                            <article class="sp-account-card card h-100">
                                 <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="badge {% if account.account_type == 'BANK' %}bg-primary{% else %}bg-success{% endif %}" style="padding: 6px 12px; border-radius: 20px;">
+                                    <div class="sp-account-top">
+                                        <span class="sp-badge {% if account.account_type == 'BANK' %}sp-badge--info{% else %}sp-badge--success{% endif %}">
                                             {{ account.get_account_type_display }}
                                         </span>
                                         {% if account.is_default %}
-                                        <span class="text-primary" style="font-size: 12px; font-weight: 600;">
-                                            <i class="fas fa-check-circle"></i> {% trans 'Preferred' %}
+                                        <span class="sp-account-preferred">
+                                            <i class="fas fa-check-circle" aria-hidden="true"></i> {% trans 'Preferred' %}
                                         </span>
                                         {% endif %}
                                     </div>
-                                    
+
                                     {% if account.account_type == 'BANK' %}
-                                    <h6 class="card-title fw-bold">{{ account.bank_name }}</h6>
-                                    <div class="mb-2">
-                                        <small class="text-muted d-block">{% trans 'Account Name' %}</small>
-                                        <span class="fw-medium">{{ account.account_name }}</span>
+                                    <h3 class="sp-account-title">{{ account.bank_name }}</h3>
+                                    <div class="sp-account-field">
+                                        <small>{% trans 'Account Name' %}</small>
+                                        <span>{{ account.account_name }}</span>
                                     </div>
-                                    <div class="mb-2">
-                                        <small class="text-muted d-block">{% trans 'Account Number' %}</small>
-                                        <span class="fw-bold" style="font-size: 1.1rem; letter-spacing: 0.5px;">{{ account.account_number }}</span>
+                                    <div class="sp-account-field">
+                                        <small>{% trans 'Account Number' %}</small>
+                                        <span class="sp-account-emphasis">{{ account.account_number }}</span>
                                     </div>
                                     {% if account.branch %}
-                                    <div class="mb-2">
-                                        <small class="text-muted d-block">{% trans 'Branch' %}</small>
+                                    <div class="sp-account-field">
+                                        <small>{% trans 'Branch' %}</small>
                                         <span>{{ account.branch }}</span>
                                     </div>
                                     {% endif %}
                                     {% else %}
-                                    <h6 class="card-title fw-bold">{{ account.get_mobile_money_network_display }}</h6>
-                                    <div class="mb-2">
-                                        <small class="text-muted d-block">{% trans 'Recipient Name' %}</small>
-                                        <span class="fw-medium">{{ account.account_name }}</span>
+                                    <h3 class="sp-account-title">{{ account.get_mobile_money_network_display }}</h3>
+                                    <div class="sp-account-field">
+                                        <small>{% trans 'Recipient Name' %}</small>
+                                        <span>{{ account.account_name }}</span>
                                     </div>
-                                    <div class="mb-2">
-                                        <small class="text-muted d-block">{% trans 'Mobile Number' %}</small>
-                                        <span class="fw-bold" style="font-size: 1.1rem; letter-spacing: 0.5px;">{{ account.mobile_money_number }}</span>
+                                    <div class="sp-account-field">
+                                        <small>{% trans 'Mobile Number' %}</small>
+                                        <span class="sp-account-emphasis">{{ account.mobile_money_number }}</span>
                                     </div>
                                     {% endif %}
 
                                     {% if account.notes %}
-                                    <hr style="border-top: 1px dashed #e0e0e0;">
-                                    <div class="mt-2">
-                                        <small class="text-muted d-block mb-1">{% trans 'Instructions' %}</small>
-                                        <p class="mb-0" style="font-size: 13px; line-height: 1.4;">{{ account.notes }}</p>
+                                    <div class="sp-account-notes">
+                                        <small>{% trans 'Instructions' %}</small>
+                                        <p>{{ account.notes }}</p>
                                     </div>
                                     {% endif %}
                                 </div>
-                            </div>
+                            </article>
                         </div>
                         {% endfor %}
                     {% else %}
-                        <div class="col-12 text-center py-4">
-                            <i class="fas fa-university text-muted mb-3" style="font-size: 48px; opacity: 0.3;"></i>
-                            <p class="text-muted">{% trans 'No bank account details available at the moment. Please contact the school administration.' %}</p>
+                    <div class="col-12">
+                        <div class="sp-accounts-empty">
+                            <i class="fas fa-university" aria-hidden="true"></i>
+                            <p>{% trans 'No bank account details available at the moment. Please contact the school administration.' %}</p>
                         </div>
+                    </div>
                     {% endif %}
                 </div>
             </div>
-            <div class="modal-footer" style="border-top: 1px solid #f1f3f4; padding: 16px 24px;">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 6px;">{% trans 'Close' %}</button>
+            <div class="modal-footer">
+                <button type="button" class="app-btn-secondary" data-bs-dismiss="modal">{% trans 'Close' %}</button>
             </div>
         </div>
     </div>

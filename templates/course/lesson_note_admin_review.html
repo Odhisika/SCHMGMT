@@ -1,119 +1,177 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load crispy_forms_tags %}
-
-{% block title %}{% trans 'Review Lesson Note' %} | {{ block.super }}{% endblock title %}
+{% load i18n crispy_forms_tags static %}
+{% block title %}{% trans 'Review Lesson Note' %} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
-<div class="container">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'lesson_note_admin_list' %}">{% trans 'Lesson Notes Review' %}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ lesson_note.title }}</li>
-        </ol>
+<main class="ln-page">
+    <nav class="ln-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'lesson_note_admin_list' %}">{% trans 'Review Lesson Notes' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ lesson_note.title }}</span>
     </nav>
 
-    <div class="row">
-        <!-- Content Column -->
-        <div class="col-lg-8">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">{% trans 'Lesson Note Details' %}</h6>
-                    <span class="badge bg-{{ lesson_note.get_status_display_class }}">
-                        {{ lesson_note.get_status_display }}
-                    </span>
+    <header class="ln-heading">
+        <div>
+            <p class="ln-eyebrow">{% trans 'Lesson note review' %}</p>
+            <h1>{{ lesson_note.title }}</h1>
+            <p class="ln-intro">{{ lesson_note.teacher.get_full_name }} · {{ lesson_note.course }} · {% trans 'Week' %} {{ lesson_note.week_number }}</p>
+        </div>
+        <div class="ln-heading-actions">
+            <span class="ln-badge ln-badge-{{ lesson_note.status|lower }} ln-badge-lg">{{ lesson_note.get_status_display }}</span>
+        </div>
+    </header>
+
+    {% include 'snippets/messages.html' %}
+
+    <div class="ln-detail-layout">
+        <div class="ln-detail-main">
+            <section class="ln-form-panel">
+                <div class="ln-form-panel-header">
+                    <p class="ln-panel-eyebrow">{% trans 'Submission' %}</p>
+                    <h2>{% trans 'Lesson note details' %}</h2>
                 </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="text-muted small text-uppercase">{% trans 'Teacher' %}</label>
-                        <p class="font-weight-bold">{{ lesson_note.teacher.get_full_name }}</p>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label class="text-muted small text-uppercase">{% trans 'Course' %}</label>
-                            <p>{{ lesson_note.course }}</p>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="text-muted small text-uppercase">{% trans 'Week' %}</label>
-                            <p>Week {{ lesson_note.week_number }}</p>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="text-muted small text-uppercase">{% trans 'Term' %}</label>
-                            <p>{{ lesson_note.term }}</p>
-                        </div>
-                    </div>
+                <div class="ln-form-panel-body">
+                    <dl class="ln-meta-grid">
+                        <div><dt>{% trans 'Teacher' %}</dt><dd>{{ lesson_note.teacher.get_full_name }}</dd></div>
+                        <div><dt>{% trans 'Subject' %}</dt><dd>{{ lesson_note.course }}</dd></div>
+                        <div><dt>{% trans 'Week' %}</dt><dd>{% trans 'Week' %} {{ lesson_note.week_number }}</dd></div>
+                        <div><dt>{% trans 'Term' %}</dt><dd>{{ lesson_note.term }}</dd></div>
+                    </dl>
 
-                    <hr>
-
-                    <div class="mb-4">
-                        <h5 class="text-dark">{% trans 'Objectives' %}</h5>
-                        <div class="p-3 bg-light rounded">{{ lesson_note.objectives|linebreaks }}</div>
+                    <div class="ln-field">
+                        <p class="ln-field-label">{% trans 'Topic' %}</p>
+                        <div class="ln-field-value">{{ lesson_note.topic|linebreaksbr }}</div>
                     </div>
-
-                    <div class="mb-4">
-                        <h5 class="text-dark">{% trans 'Content' %}</h5>
-                        <div class="p-3 bg-light rounded">{{ lesson_note.content|linebreaks }}</div>
+                    <div class="ln-field">
+                        <p class="ln-field-label">{% trans 'Learning objectives' %}</p>
+                        <div class="ln-field-value ln-prose">{{ lesson_note.objectives|linebreaks }}</div>
                     </div>
-                    
-                    <div class="mb-4">
-                        <h5 class="text-dark">{% trans 'Methodology' %}</h5>
-                        <p>{{ lesson_note.methodology|linebreaks }}</p>
+                    <div class="ln-field">
+                        <p class="ln-field-label">{% trans 'Content' %}</p>
+                        <div class="ln-field-value ln-prose">{{ lesson_note.content|linebreaks }}</div>
                     </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6 class="font-weight-bold">{% trans 'Resources' %}</h6>
-                            <p class="small">{{ lesson_note.resources_needed|default:"None" }}</p>
+                    <div class="ln-field">
+                        <p class="ln-field-label">{% trans 'Methodology' %}</p>
+                        <div class="ln-field-value ln-prose">{{ lesson_note.methodology|linebreaks }}</div>
+                    </div>
+                    <div class="ln-grid-2">
+                        <div class="ln-field">
+                            <p class="ln-field-label">{% trans 'Resources needed' %}</p>
+                            <div class="ln-field-value ln-prose">{{ lesson_note.resources_needed|default:_("None specified")|linebreaks }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <h6 class="font-weight-bold">{% trans 'Assessment' %}</h6>
-                            <p class="small">{{ lesson_note.assessment|default:"None" }}</p>
+                        <div class="ln-field">
+                            <p class="ln-field-label">{% trans 'Assessment' %}</p>
+                            <div class="ln-field-value ln-prose">{{ lesson_note.assessment|default:_("None specified")|linebreaks }}</div>
                         </div>
                     </div>
-
+                    <div class="ln-field">
+                        <p class="ln-field-label">{% trans 'Homework' %}</p>
+                        <div class="ln-field-value ln-prose">{{ lesson_note.homework|default:_("None assigned")|linebreaks }}</div>
+                    </div>
                     {% if lesson_note.attachment %}
-                    <div class="mt-3">
-                        <a href="{{ lesson_note.attachment.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
-                            <i class="fas fa-paperclip"></i> {% trans 'View Attachment' %}
-                        </a>
+                    <div class="ln-attachment">
+                        <div>
+                            <p class="ln-field-label">{% trans 'Attachment' %}</p>
+                            <p class="ln-attachment-name"><i class="fas fa-paperclip" aria-hidden="true"></i>{% trans 'Supporting document' %}</p>
+                        </div>
+                        <a class="ln-btn ln-btn-secondary ln-btn-sm" href="{{ lesson_note.attachment.url }}" target="_blank" rel="noopener">{% trans 'View attachment' %}</a>
                     </div>
                     {% endif %}
                 </div>
-            </div>
+            </section>
         </div>
 
-        <!-- Review Form Column -->
-        <div class="col-lg-4">
-            <div class="card shadow mb-4 border-left-primary">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">{% trans 'Admin Action' %}</h6>
+        <aside class="ln-detail-side">
+            <section class="ln-form-panel">
+                <div class="ln-form-panel-header">
+                    <p class="ln-panel-eyebrow">{% trans 'Admin action' %}</p>
+                    <h2>{% trans 'Review decision' %}</h2>
                 </div>
-                <div class="card-body">
-                    <form method="post">
+                <div class="ln-form-panel-body">
+                    <form method="post" novalidate>
                         {% csrf_token %}
                         {{ form|crispy }}
-                        
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-check-circle"></i> {% trans 'Submit Review' %}
-                            </button>
-                            <a href="{% url 'lesson_note_admin_list' %}" class="btn btn-secondary">
-                                {% trans 'Cancel' %}
-                            </a>
+                        <div class="ln-form-actions ln-form-actions-stack">
+                            <button type="submit" class="ln-btn ln-btn-primary ln-btn-full"><i class="fas fa-check-circle" aria-hidden="true"></i>{% trans 'Submit review' %}</button>
+                            <a href="{% url 'lesson_note_admin_list' %}" class="ln-btn ln-btn-ghost ln-btn-full">{% trans 'Cancel' %}</a>
                         </div>
                     </form>
                 </div>
-            </div>
-            
-            <div class="card shadow mb-4">
-                <div class="card-body small">
-                    <p class="mb-1"><strong>{% trans 'Submitted:' %}</strong> {{ lesson_note.submitted_at|date:"M d, Y H:i" }}</p>
-                    {% if lesson_note.reviewed_at %}
-                    <p class="mb-0"><strong>{% trans 'Last Reviewed:' %}</strong> {{ lesson_note.reviewed_at|date:"M d, Y H:i" }}</p>
-                    {% endif %}
+            </section>
+
+            <section class="ln-form-panel">
+                <div class="ln-form-panel-header">
+                    <p class="ln-panel-eyebrow">{% trans 'Info' %}</p>
+                    <h2>{% trans 'Timeline' %}</h2>
                 </div>
-            </div>
-        </div>
+                <div class="ln-form-panel-body">
+                    <dl class="ln-meta-list">
+                        <div><dt>{% trans 'Submitted' %}</dt><dd>{% if lesson_note.submitted_at %}{{ lesson_note.submitted_at|date:"M d, Y H:i" }}{% else %}<span class="ln-muted">—</span>{% endif %}</dd></div>
+                        {% if lesson_note.reviewed_at %}<div><dt>{% trans 'Last reviewed' %}</dt><dd>{{ lesson_note.reviewed_at|date:"M d, Y H:i" }}</dd></div>{% endif %}
+                        {% if lesson_note.reviewed_by %}<div><dt>{% trans 'Reviewed by' %}</dt><dd>{{ lesson_note.reviewed_by.get_full_name }}</dd></div>{% endif %}
+                    </dl>
+                </div>
+            </section>
+        </aside>
     </div>
-</div>
+</main>
+
+<style>
+    .ln-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ln-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ln-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ln-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ln-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ln-eyebrow, .ln-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ln-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ln-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ln-heading-actions { flex-shrink: 0; }
+    .ln-badge { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; background: #f3f7fb; color: #475569; border: 1px solid #e2e8f0; }
+    .ln-badge-lg { padding: 8px 14px; font-size: .78rem; }
+    .ln-badge-draft { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+    .ln-badge-submitted, .ln-badge-pending { background: #fffaf0; color: #9a6700; border-color: #f2e3b8; }
+    .ln-badge-approved { background: #f0faf4; color: #166534; border-color: #cfe7d6; }
+    .ln-badge-rejected { background: #fff7f7; color: #b42318; border-color: #f2d6d6; }
+    .ln-detail-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .ln-detail-main, .ln-detail-side { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .ln-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ln-form-panel-header { padding: 22px 24px 0; }
+    .ln-form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ln-form-panel-body { padding: 22px 24px 24px; }
+    .ln-meta-grid { margin: 0 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; padding-bottom: 20px; border-bottom: 1px solid #edf2f7; }
+    .ln-meta-grid div { display: flex; flex-direction: column; gap: 4px; }
+    .ln-meta-grid dt { color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .ln-meta-grid dd { margin: 0; color: #334155; font-size: .88rem; font-weight: 600; }
+    .ln-field { margin-bottom: 20px; }
+    .ln-field:last-child { margin-bottom: 0; }
+    .ln-field-label { margin: 0 0 8px; color: #5a6d87; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .ln-field-value { color: #334155; font-size: .92rem; line-height: 1.75; }
+    .ln-prose p { margin: 0 0 .9em; }
+    .ln-prose p:last-child { margin-bottom: 0; }
+    .ln-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .ln-attachment { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; padding: 16px 18px; border: 1px solid #e6edf6; border-radius: 8px; background: #fbfdff; }
+    .ln-attachment-name { margin: 0; color: #334155; font-size: .88rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .ln-attachment-name i { color: #5b7aa6; }
+    .ln-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .ln-form-actions-stack { flex-direction: column; }
+    .ln-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; justify-content: center; }
+    .ln-btn-sm { min-height: 38px; padding: 8px 14px; }
+    .ln-btn-full { width: 100%; }
+    .ln-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ln-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ln-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .ln-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ln-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .ln-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .ln-meta-list { margin: 0; display: grid; gap: 12px; }
+    .ln-meta-list div { display: flex; justify-content: space-between; gap: 16px; font-size: .84rem; padding-bottom: 12px; border-bottom: 1px solid #edf2f7; }
+    .ln-meta-list div:last-child { padding-bottom: 0; border-bottom: 0; }
+    .ln-meta-list dt { color: #64748b; }
+    .ln-meta-list dd { margin: 0; color: #334155; font-weight: 600; text-align: right; }
+    .ln-muted { color: #94a3b8; }
+    @media (max-width: 991.98px) { .ln-detail-layout { grid-template-columns: 1fr; } .ln-grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .ln-page { padding: 10px 0 40px; } .ln-heading { flex-direction: column; align-items: stretch; } .ln-meta-grid { grid-template-columns: 1fr; } .ln-attachment { flex-direction: column; align-items: flex-start; } .ln-meta-list div { flex-direction: column; gap: 4px; } .ln-meta-list dd { text-align: left; } }
+</style>
 {% endblock content %}

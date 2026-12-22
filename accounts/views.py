@@ -1722,6 +1722,13 @@ class StudentListView(FilterView):
         context["division_tabs"] = _division_links(
             self.request, "student_list", drop_params=("sub_class",)
         )
+        total_students = filtered_qs.count()
+        for tab in context["division_tabs"]:
+            if tab["is_all"]:
+                tab["count"] = total_students
+            else:
+                tab["count"] = division_students.get(tab["key"], filtered_qs.none()).count()
+
         context["active_division_label"] = next(
             (
                 tab["label"]

@@ -1,49 +1,79 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="tt-page">
+    <nav class="tt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
-    </ol>
-</nav>
+    <header class="tt-heading">
+        <div>
+            <p class="tt-eyebrow">{% trans 'Timetable setup' %}</p>
+            <h1>{{ title }}</h1>
+            <p class="tt-intro">{% trans 'Automatically fill empty timetable slots based on subject allocations.' %}</p>
+        </div>
+    </header>
 
-
-<div class="row">
-    <div class="col-md-6 mx-auto">
-        <div class="card">
-            <div class="card-header bg-success text-white">
-                <i class="fas fa-magic"></i> {{ title }}
+    <div class="tt-confirm-layout">
+        <section class="tt-form-panel">
+            <div class="tt-form-panel-header">
+                <p class="tt-panel-eyebrow">{% trans 'Before you continue' %}</p>
+                <h2>{% trans 'How auto-generation works' %}</h2>
             </div>
-            <div class="p-3">
-                <div class="alert alert-info">
-                    <h5>{% trans 'How it works:' %}</h5>
-                    <ul class="mb-0">
-                        <li>{% trans 'Automatically fills empty slots in the timetable.' %}</li>
-                        <li>{% trans 'Distributes subjects based on allocations.' %}</li>
-                        <li>{% trans 'Avoids teacher conflicts.' %}</li>
-                        <li>{% trans 'Existing entries are preserved.' %}</li>
-                    </ul>
+            <div class="tt-form-panel-body">
+                <ul class="tt-checklist">
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i><span>{% trans 'Fills empty timetable slots only.' %}</span></li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i><span>{% trans 'Distributes subjects based on existing allocations.' %}</span></li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i><span>{% trans 'Avoids teacher conflicts where possible.' %}</span></li>
+                    <li><i class="fas fa-circle-check" aria-hidden="true"></i><span>{% trans 'Keeps existing timetable entries unchanged.' %}</span></li>
+                </ul>
+                <div class="tt-notice">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <p>{% trans 'Review the generated timetable afterwards and adjust any slots manually if needed.' %}</p>
                 </div>
-                
-                <p>{% trans 'Are you sure you want to proceed?' %}</p>
-                
                 <form method="POST">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-success">
-                        <i class="fas fa-magic"></i> {% trans 'Generate Timetable' %}
-                    </button>
-                    <a href="{% url 'timetable:timetable_dashboard' %}" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> {% trans 'Cancel' %}
-                    </a>
+                    <div class="tt-form-actions">
+                        <a class="tt-btn tt-btn-ghost" href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Cancel' %}</a>
+                        <button type="submit" class="tt-btn tt-btn-primary"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>{% trans 'Generate timetable' %}</button>
+                    </div>
                 </form>
             </div>
-        </div>
+        </section>
     </div>
-</div>
+</main>
 
-{% endblock %}
+<style>
+    .tt-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .tt-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .tt-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .tt-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tt-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .tt-eyebrow, .tt-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tt-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .tt-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .tt-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .tt-form-panel-header { padding: 22px 24px 0; }
+    .tt-form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .tt-form-panel-body { padding: 22px 24px 24px; }
+    .tt-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .tt-checklist li { display: flex; align-items: flex-start; gap: 12px; color: #334155; font-size: .9rem; line-height: 1.6; }
+    .tt-checklist i { color: #1d4ed8; margin-top: 2px; }
+    .tt-notice { display: flex; gap: 12px; margin-top: 22px; padding: 14px 16px; border-radius: 8px; background: #f7faff; border: 1px solid #dbe8f7; color: #475569; font-size: .86rem; line-height: 1.65; }
+    .tt-notice i { color: #1d4ed8; margin-top: 2px; }
+    .tt-notice p { margin: 0; }
+    .tt-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .tt-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .tt-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .tt-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .tt-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .tt-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    @media (max-width: 767.98px) { .tt-page { padding: 10px 0 40px; } .tt-form-actions { flex-direction: column-reverse; } .tt-btn { justify-content: center; } }
+</style>
+{% endblock content %}

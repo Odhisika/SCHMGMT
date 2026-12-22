@@ -1,55 +1,112 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n crispy_forms_tags static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load crispy_forms_tags %}
-{% load static %}
 
 {% block content %}
+<main class="ac-page">
+    <nav class="ac-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'course_allocation_view' %}">{% trans 'Course allocations' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'course_allocation_view' %}">{% trans 'Course Allocations' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Allocation Form' %}</li>
-    </ol>
-</nav>
+    <header class="ac-heading">
+        <div>
+            <p class="ac-eyebrow">{% trans 'Teaching assignments' %}</p>
+            <h1>{{ title }}</h1>
+            <p class="ac-intro">{% trans 'Assign subjects to a teacher. Use the division/stream filters to narrow the available options.' %}</p>
+        </div>
+    </header>
 
+    {% include 'snippets/messages.html' %}
 
-<div class="row">
-    <div class="col-md-6 mx-auto">
-        <div class="card">
-            <p class="form-title">{% trans 'Course Allocation Form' %}</p>
-            <div class="p-3">
-                <form method="GET" action="" class="mb-3">
-                    <label for="divisionSelect" class="form-label">{% trans 'Filter by Block/Division' %}</label>
-                    <select name="division" id="divisionSelect" class="form-select browser-default custom-select" onchange="this.form.submit()">
-                        <option value="">{% trans 'All Divisions' %}</option>
-                        {% for code, name in division_choices %}
-                        <option value="{{ code }}" {% if current_division == code %}selected{% endif %}>{{ name }}</option>
-                        {% endfor %}
-                    </select>
-                    <label for="streamSelect" class="form-label mt-2">{% trans 'Class stream' %}</label>
-                    <select name="sub_class" id="streamSelect" class="form-select browser-default custom-select" onchange="this.form.submit()">
-                        <option value="">{% trans 'Whole class level / no stream' %}</option>
-                        {% for stream in class_streams %}
-                        <option value="{{ stream.pk }}" {% if current_stream == stream.pk|stringformat:'s' %}selected{% endif %}>{{ stream }}</option>
-                        {% endfor %}
-                    </select>
+    <div class="ac-form-layout">
+        <section class="ac-form-panel">
+            <div class="ac-form-panel-header">
+                <p class="ac-panel-eyebrow">{% trans 'Allocation' %}</p>
+                <h2>{% trans 'Teacher and subjects' %}</h2>
+            </div>
+            <div class="ac-form-panel-body">
+                <form method="GET" action="" class="ac-filter-box">
+                    <div class="ac-filter-field">
+                        <label for="divisionSelect" class="ac-field-label">{% trans 'Filter by block / division' %}</label>
+                        <select name="division" id="divisionSelect" class="form-select ac-select" onchange="this.form.submit()">
+                            <option value="">{% trans 'All divisions' %}</option>
+                            {% for code, name in division_choices %}
+                            <option value="{{ code }}" {% if current_division == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="ac-filter-field">
+                        <label for="streamSelect" class="ac-field-label">{% trans 'Class stream' %}</label>
+                        <select name="sub_class" id="streamSelect" class="form-select ac-select" onchange="this.form.submit()">
+                            <option value="">{% trans 'Whole class level / no stream' %}</option>
+                            {% for stream in class_streams %}
+                            <option value="{{ stream.pk }}" {% if current_stream == stream.pk|stringformat:'s' %}selected{% endif %}>{{ stream }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <p class="ac-help ac-help-tight">{% trans 'Changing these filters reloads the form to show matching teachers/subjects.' %}</p>
                 </form>
 
-                <form action="" method="POST">{% csrf_token %}
-                      {{ form.teacher|as_crispy_field }}
-                      {{ form.sub_class|as_crispy_field }}
-                      {{ form.courses|as_crispy_field }}
-                        
-                    {% for course in form.courses.all %}{{ course }}{% endfor %}
+                <form action="" method="POST" novalidate>
+                    {% csrf_token %}
+                    {{ form.teacher|as_crispy_field }}
+                    {{ form.sub_class|as_crispy_field }}
+                    {{ form.courses|as_crispy_field }}
 
-                    <input class="btn btn-outline-primary" type="submit" value="{% trans 'Save' %}">
+                    <div class="ac-form-actions">
+                        <a class="ac-btn ac-btn-ghost" href="{% url 'course_allocation_view' %}">{% trans 'Cancel' %}</a>
+                        <button class="ac-btn ac-btn-primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save allocation' %}</button>
+                    </div>
                 </form>
             </div>
-        </div>
+        </section>
 
+        <aside class="ac-side-note">
+            <h3>{% trans 'Good to know' %}</h3>
+            <ul>
+                <li>{% trans 'Allocations add subjects to a teacher’s current assignments (they don’t replace existing ones).' %}</li>
+                <li>{% trans 'Use a class stream when the assignment applies to a specific stream only.' %}</li>
+                <li>{% trans 'You can edit or remove allocations from the allocation list.' %}</li>
+            </ul>
+        </aside>
     </div>
-</div>
+</main>
 
+<style>
+    .ac-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ac-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ac-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ac-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ac-eyebrow, .ac-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ac-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ac-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ac-form-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .ac-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ac-form-panel-header { padding: 22px 24px 0; }
+    .ac-form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ac-form-panel-body { padding: 22px 24px 24px; }
+    .ac-form-panel-body .asteriskField { color: #b42318; }
+    .ac-filter-box { margin-bottom: 22px; padding: 18px; border: 1px solid #e6edf6; border-radius: 10px; background: #fbfdff; display: grid; gap: 14px; }
+    .ac-field-label { display: inline-block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .ac-select { min-height: 44px; border-radius: 8px; border-color: #cfd9e5; }
+    .ac-help { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.6; }
+    .ac-help-tight { margin-top: 2px; }
+    .ac-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .ac-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .ac-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ac-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ac-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .ac-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .ac-side-note { padding: 22px; border: 1px solid #e6edf6; border-radius: 10px; background: #f8fbff; }
+    .ac-side-note h3 { margin: 0 0 12px; color: var(--ds-brand, #172554); font-size: .96rem; font-weight: 700; }
+    .ac-side-note ul { margin: 0; padding-left: 18px; color: #475569; font-size: .84rem; line-height: 1.7; }
+    .ac-side-note li + li { margin-top: 8px; }
+    @media (max-width: 991.98px) { .ac-form-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .ac-page { padding: 10px 0 40px; } .ac-form-actions { flex-direction: column-reverse; } .ac-btn { justify-content: center; } }
+</style>
 {% endblock content %}

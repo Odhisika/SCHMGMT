@@ -1,68 +1,76 @@
 {% extends 'base.html' %}
-{% load i18n %}
-
-{% block title %}{{ title }} | {{ block.super }}{% endblock %}
+{% load i18n static %}
+{% block title %}{{ title }} | {{ block.super }}{% endblock title %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">{{ title }}</h1>
-        <div class="d-flex gap-2">
-            <a href="{% url 'ca_scoresheet' %}?level={{ level }}&subject={{ course.id }}" class="d-none d-sm-inline-block btn btn-sm btn-outline-primary shadow-sm">
-                <i class="fas fa-clipboard-list fa-sm"></i> CA Scoresheet
-            </a>
-            <a href="{% url 'manage_scores' %}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
-                <i class="fas fa-arrow-left fa-sm text-white-50"></i> Back to Dashboard
-            </a>
-        </div>
-    </div>
+<main class="se-page">
+    <nav class="se-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'manage_scores' %}">{% trans 'Manage Scores' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ course.title }}</span>
+    </nav>
 
-    <div class="row mb-4">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Subject</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ course.title }}</div>
-                </div>
-            </div>
+    <header class="se-heading">
+        <div>
+            <p class="se-eyebrow">{% trans 'Exams & Results' %}</p>
+            <h1>{{ title }}</h1>
         </div>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Students</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ taken_courses.count }}</div>
-                </div>
-            </div>
+        <div class="se-heading-actions">
+            <a href="{% url 'ca_scoresheet' %}?level={{ level }}&subject={{ course.id }}" class="se-btn se-btn-secondary"><i class="fas fa-clipboard-list" aria-hidden="true"></i> CA Scoresheet</a>
+            <a href="{% url 'manage_scores' %}" class="se-btn se-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard</a>
+        </div>
+    </header>
+
+    {% include 'snippets/messages.html' %}
+
+    <div class="se-summary">
+        <div class="se-summary-item">
+            <span class="se-summary-label">Subject</span>
+            <span class="se-summary-value">{{ course.title }}</span>
+            <span class="se-summary-meta">{{ course.code }}</span>
+        </div>
+        <div class="se-summary-item">
+            <span class="se-summary-label">Students</span>
+            <span class="se-summary-value">{{ taken_courses.count }}</span>
+            <span class="se-summary-meta">{{ level }}</span>
         </div>
     </div>
 
     {% if not score_configuration.valid %}
-    <div class="alert alert-warning" role="alert">
-        Grade weights are missing or do not add up to 100%. Legacy score totals are shown until an administrator saves a valid grading setup.
-    </div>
+    <div class="se-notice se-notice-warn" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>Grade weights are missing or do not add up to 100%. Legacy score totals are shown until an administrator saves a valid grading setup.</span></div>
     {% endif %}
-    <div id="weightChangeNotice" class="alert alert-info d-none" role="status"></div>
+    <div id="weightChangeNotice" class="se-notice se-notice-info d-none" role="status"></div>
 
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Student Scores</h6>
-            {% if can_edit_scores %}<button id="saveScoresBtn" class="btn btn-primary btn-sm" type="button">
-                <i class="fas fa-save fa-sm text-white-50"></i> Save All Changes
-            </button>{% else %}<span class="badge bg-secondary">{% trans 'View only' %}</span>{% endif %}
+    <section class="se-panel">
+        <div class="se-panel-header">
+            <div>
+                <p class="se-panel-eyebrow">{% trans 'Score entry' %}</p>
+                <h2>Student Scores</h2>
+            </div>
+            {% if can_edit_scores %}
+            <button id="saveScoresBtn" class="se-btn se-btn-primary" type="button"><i class="fas fa-save" aria-hidden="true"></i> Save All Changes</button>
+            {% else %}
+            <span class="se-badge se-badge-neutral">{% trans 'View only' %}</span>
+            {% endif %}
         </div>
-        <div class="card-body">
+        <div class="se-panel-body">
             {% if can_edit_scores %}
                 {% if score_configuration.valid %}
-                <p class="text-muted small">CA marks (Classwork, Class Test and Assignment) come from the <a href="{% url 'ca_scoresheet' %}?level={{ level }}&subject={{ course.id }}">CA Scoresheet</a> and are read-only here. Enter the exam mark (and attendance/project if enabled); the total collates automatically.</p>
+                <p class="se-help">CA marks (Classwork, Class Test and Assignment) come from the <a href="{% url 'ca_scoresheet' %}?level={{ level }}&subject={{ course.id }}">CA Scoresheet</a> and are read-only here. Enter the exam mark (and attendance/project if enabled); the total collates automatically.</p>
                 {% else %}
-                <p class="text-muted small">Enter each mark out of 100. CA marks are shown as percentages after being converted from their scoresheet maximums. The contribution column shows how much it adds toward that assessment's configured weight.</p>
+                <p class="se-help">Enter each mark out of 100. CA marks are shown as percentages after being converted from their scoresheet maximums. The contribution column shows how much it adds toward that assessment's configured weight.</p>
                 {% endif %}
-            {% else %}<p class="text-muted small">{% trans 'Scores are displayed in view-only mode.' %}</p>{% endif %}
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="scoresTable" width="100%" cellspacing="0" data-weights-url="{% url 'score_weights' %}">
+            {% else %}
+            <p class="se-help">{% trans 'Scores are displayed in view-only mode.' %}</p>
+            {% endif %}
+
+            <div class="se-table-wrap">
+                <table class="table table-bordered table-hover se-table" id="scoresTable" width="100%" cellspacing="0" data-weights-url="{% url 'score_weights' %}">
                     <thead class="table-light">
                         <tr>
-                            <th style="width: 5%">#</th>
+                            <th class="se-col-num" style="width: 5%">#</th>
                             <th style="min-width: 200px">Student Name</th>
                             {% for component in score_configuration.components %}
                             <th class="component-heading" data-component="{{ component.key }}" style="min-width: 150px">{{ component.label }} ({{ component.weight }}%)</th>
@@ -73,10 +81,10 @@
                     <tbody>
                         {% for row in score_rows %}
                         <tr data-id="{{ row.taken_course.id }}">
-                            <td>{{ forloop.counter }}</td>
+                            <td class="se-col-num">{{ forloop.counter }}</td>
                             <td class="align-middle">
-                                <span class="fw-bold">{{ row.taken_course.student.student.get_full_name }}</span><br>
-                                <small class="text-muted">{{ row.taken_course.student.student.username }}</small>
+                                <span class="fw-bold se-student">{{ row.taken_course.student.student.get_full_name }}</span>
+                                <span class="se-student-meta">{{ row.taken_course.student.student.username }}</span>
                             </td>
                             {% for score_input in row.inputs %}
                             <td>
@@ -84,26 +92,85 @@
                                        value="{{ score_input.value }}" min="0" max="100" step="0.01" inputmode="decimal"
                                        aria-label="{{ score_input.key }} mark for {{ row.taken_course.student }}" {% if not can_edit_scores or score_input.ca_managed %}readonly{% endif %}>
                                 {% if score_input.ca_managed and can_edit_scores %}
-                                <small class="text-muted d-block"><i class="fas fa-lock"></i> CA Scoresheet</small>
+                                <small class="text-muted se-lock"><i class="fas fa-lock" aria-hidden="true"></i> CA Scoresheet</small>
                                 {% endif %}
-                                <small class="text-muted contribution" data-contribution="{{ score_input.key }}"></small>
-                                <small class="text-danger score-error d-none" data-error="{{ score_input.key }}">Enter a mark from 0 to 100.</small>
+                                <small class="text-muted contribution se-contribution" data-contribution="{{ score_input.key }}"></small>
+                                <small class="text-danger score-error se-error d-none" data-error="{{ score_input.key }}">Enter a mark from 0 to 100.</small>
                             </td>
                             {% endfor %}
                             <td class="align-middle text-center">
-                                <span class="badge bg-secondary total-score">{{ row.taken_course.total }}</span>
+                                <span class="badge bg-secondary total-score se-total">{{ row.taken_course.total }}</span>
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="{{ score_configuration.components|length|add:3 }}" class="text-center py-4">No students found for this class and subject.</td></tr>
+                        <tr><td colspan="{{ score_configuration.components|length|add:3 }}" class="text-center se-empty-cell">No students found for this class and subject.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
-</div>
+    </section>
+</main>
+
 {{ score_configuration|json_script:"scoreConfiguration" }}
+
+<style>
+    .se-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .se-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .se-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .se-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .se-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .se-eyebrow, .se-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .se-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .se-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .se-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 9px 15px; border-radius: 8px; font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .se-btn:disabled { opacity: .65; cursor: not-allowed; }
+    .se-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .se-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .se-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .se-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .se-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .se-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .se-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; max-width: 560px; }
+    .se-summary-item { display: flex; flex-direction: column; gap: 5px; padding: 16px 18px; border: 1px solid var(--ds-border, #e2e8f0); border-left: 4px solid var(--ds-accent, #2563eb); border-radius: 10px; background: #fff; }
+    .se-summary-label { color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .se-summary-value { color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .se-summary-meta { color: #64748b; font-size: .78rem; }
+    .se-notice { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; font-size: .84rem; line-height: 1.6; }
+    .se-notice i { margin-top: 2px; }
+    .se-notice-warn { border: 1px solid #f3dfb5; background: #fffaf0; color: #9a6700; }
+    .se-notice-info { border: 1px solid #d7e7fb; background: #f4f8ff; color: #0369a1; }
+    .se-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .se-panel-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .se-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .se-panel-body { padding: 20px 22px 24px; }
+    .se-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; }
+    .se-badge-neutral { background: #f1f5f9; color: #475569; }
+    .se-help { margin: 0 0 16px; color: var(--ds-muted, #64748b); font-size: .84rem; line-height: 1.65; }
+    .se-help a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .se-help a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .se-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .se-table { margin: 0; min-width: 980px; font-size: .84rem; }
+    .se-table thead th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; border-bottom: 1px solid #dbe5f1 !important; }
+    .se-table td { vertical-align: middle; padding: 11px 12px; }
+    .se-table tbody tr:hover { background: #fafcff; }
+    .se-table tbody tr.table-warning { background: #fffaf0 !important; }
+    .se-col-num { width: 48px; color: #64748b; text-align: center; }
+    .se-student { display: block; color: var(--ds-brand, #172554); font-weight: 700; }
+    .se-student-meta { display: block; margin-top: 3px; color: #64748b; font-size: .76rem; }
+    .se-table .component-heading { text-align: center; }
+    .se-table .form-control { min-height: 38px; border-color: #cfd9e5; border-radius: 7px; font-size: .84rem; text-align: right; }
+    .se-table .form-control:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .se-table .form-control[readonly] { background: #f8fafc; color: #64748b; cursor: default; }
+    .se-table .form-control.is-invalid { border-color: #d92d20; }
+    .se-lock, .se-contribution, .se-error { display: block; margin-top: 4px; font-size: .72rem; line-height: 1.4; }
+    .se-lock { color: #64748b !important; }
+    .se-contribution { color: #475569 !important; }
+    .se-error { color: #b42318 !important; }
+    .se-total { min-width: 62px; padding: 7px 10px; border-radius: 7px; font-size: .78rem; font-weight: 700; }
+    .se-empty-cell { padding: 34px !important; color: #64748b; }
+    @media (max-width: 767.98px) { .se-page { padding: 10px 0 40px; } .se-heading { flex-direction: column; align-items: stretch; } .se-btn { justify-content: center; } .se-summary { grid-template-columns: 1fr; } .se-panel-header { flex-direction: column; align-items: flex-start; } }
+</style>
 {% endblock content %}
 
 {% block js %}

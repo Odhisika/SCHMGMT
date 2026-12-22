@@ -1,4 +1,5 @@
 from django import template
+from quiz.models import FillInTheBlankQuestion
 
 register = template.Library()
 
@@ -9,14 +10,22 @@ def correct_answer_for_all(context, question):
     processes the correct answer based on a given question object
     if the answer is incorrect, informs the user
     """
-    answers = question.get_choices()
+    answers = question.get_choices() if hasattr(question, "get_choices") else []
+    correct_answer = (
+        question.get_answers()
+        if isinstance(question, FillInTheBlankQuestion)
+        else None
+    )
     incorrect_list = context.get("incorrect_questions", [])
     if question.id in incorrect_list:
         user_was_incorrect = True
     else:
         user_was_incorrect = False
 
-    return {"previous": {"answers": answers}, "user_was_incorrect": user_was_incorrect}
+    return {
+        "previous": {"answers": answers, "correct_answer": correct_answer},
+        "user_was_incorrect": user_was_incorrect,
+    }
 
 
 @register.filter

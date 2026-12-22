@@ -1,45 +1,45 @@
 {% load i18n %}
-<div class="table-responsive">
-    <table class="table table-hover mb-0">
+<div class="stt-wrap">
+    <table class="stt-table">
         <thead>
             <tr>
-                <th>#</th>
-                <th> {% trans 'ID No.' %} </th>
-                <th> {% trans 'Full Name' %} </th>
-                <th> {% trans 'Email' %} </th>
-                <th> {% trans 'Program' %} </th>
-                <th> {% trans 'Class' %} </th>
-                <th> {% trans 'Status' %} </th>
-                <th> {% trans 'Mob No.' %} </th>
-                <th> {% trans 'Address/city' %} </th>
+                <th scope="col" class="stt-col-num">#</th>
+                <th scope="col">{% trans 'ID No.' %}</th>
+                <th scope="col">{% trans 'Full Name' %}</th>
+                <th scope="col">{% trans 'Email' %}</th>
+                <th scope="col">{% trans 'Program' %}</th>
+                <th scope="col">{% trans 'Class' %}</th>
+                <th scope="col">{% trans 'Status' %}</th>
+                <th scope="col">{% trans 'Mob No.' %}</th>
+                <th scope="col">{% trans 'Address/city' %}</th>
                 {% if request.user.is_superuser or request.user.is_school_admin %}
-                <th> {% trans 'Action' %} </th>
+                <th scope="col" class="stt-col-action">{% trans 'Action' %}</th>
                 {% endif %}
             </tr>
         </thead>
         <tbody>
             {% for student in students %}
             <tr>
-                <td> {{ forloop.counter }}.</td>
-                <td>{{ student.student.username }}</td>
-                <td><a href="{% url 'profile_single' student.student.id %}">{{ student.student.get_full_name }}</a></td>
-                <td>{{ student.student.email }}</td>
+                <td class="stt-col-num">{{ forloop.counter }}.</td>
+                <td class="stt-muted">{{ student.student.username }}</td>
+                <td><a href="{% url 'profile_single' student.student.id %}" class="stt-name">{{ student.student.get_full_name }}</a></td>
+                <td>{{ student.student.email|default:"—" }}</td>
                 <td>{{ student.program|default:"-" }}</td>
                 <td>{{ student.class_label|default:"-" }}</td>
                 <td>
-                    <span class="badge {% if student.status == 'ACTIVE' %}bg-success{% elif student.status == 'GRADUATED' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    <span class="stt-badge {% if student.status == 'ACTIVE' %}stt-badge-success{% elif student.status == 'GRADUATED' %}stt-badge-primary{% else %}stt-badge-muted{% endif %}">
                         {{ student.get_status_display }}
                     </span>
                 </td>
-                <td>{{ student.student.phone }}</td>
-                <td>{{ student.student.address }}</td>
+                <td>{{ student.student.phone|default:"—" }}</td>
+                <td>{{ student.student.address|default:"—" }}</td>
                 {% if request.user.is_superuser or request.user.is_school_admin %}
-                <td> 
+                <td class="stt-col-action">
                     <div class="dropdown">
-                        <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" data-bs-boundary="window" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
-                            <i class="fa fa-ellipsis-vertical"></i>
+                        <button class="btn btn-sm stt-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-boundary="window" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="{% trans 'Actions' %}">
+                            <i class="fa fa-ellipsis-vertical" aria-hidden="true"></i>
                         </button>
-                        <ul class="dropdown-menu">
+                        <ul class="dropdown-menu dropdown-menu-end">
                           <li><a class="dropdown-item" href="{% url 'student_edit' pk=student.pk %}"><i class="unstyled me-2 fas fa-edit"></i>{% trans 'Update' %}</a></li>
                           <li><a class="dropdown-item" href="{% url 'student_transfer' pk=student.pk %}"><i class="unstyled me-2 fas fa-right-left"></i>{% trans 'Transfer sub-class' %}</a></li>
                           <li><a class="dropdown-item" href="{% url 'profile_single' student.student.id %}?download_pdf=1"><i class="unstyled me-2 fas fa-download"></i>{% trans 'Download PDF' %}</a></li>
@@ -55,13 +55,29 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="10">
-              <span class="text-danger">
-                {% trans 'No Student(s) found in this category.' %}
-              </span>
-            </td>
+              <td colspan="10" class="stt-empty">{% trans 'No Student(s) found in this category.' %}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+<style>
+    .stt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .stt-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1080px; }
+    .stt-table th, .stt-table td { padding: 12px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .84rem; }
+    .stt-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .stt-table tbody tr:hover { background: #fafcff; }
+    .stt-table tbody tr:last-child td { border-bottom: 0; }
+    .stt-col-num { width: 52px; color: #64748b; }
+    .stt-col-action { width: 72px; text-align: center !important; }
+    .stt-muted { color: #64748b; font-size: .8rem; }
+    .stt-name { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .stt-name:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .stt-badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+    .stt-badge-success { background: #f0faf4; color: #166534; }
+    .stt-badge-primary { background: #eef4ff; color: #1d4ed8; }
+    .stt-badge-muted { background: #f1f5f9; color: #475569; }
+    .stt-menu-btn { color: #64748b; border: 1px solid transparent; }
+    .stt-menu-btn:hover { color: var(--ds-accent, #2563eb); background: #f3f7fb; border-color: #dbe7f5; }
+    .stt-empty { padding: 34px !important; text-align: center !important; color: #64748b; }
+</style>

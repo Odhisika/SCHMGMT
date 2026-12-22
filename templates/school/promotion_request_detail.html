@@ -1,127 +1,161 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans 'Review Promotion Request' %}{% endblock %}
+{% block title %}{% trans 'Review Promotion Request' %} | {% trans 'Learning management system' %}{% endblock %}
 
 {% block content %}
+<main class="rd-page">
+  <nav class="rd-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+    <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'promotion_requests_list' %}">{% trans 'Promotion requests' %}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% trans 'Review' %}</span>
+  </nav>
 
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-    <li class="breadcrumb-item"><a href="{% url 'promotion_requests_list' %}">{% trans 'Promotion Requests' %}</a></li>
-    <li class="breadcrumb-item active">{% trans 'Review' %}</li>
-  </ol>
-</nav>
+  <header class="rd-heading">
+    <div>
+      <p class="rd-eyebrow">{% trans 'Administration' %}</p>
+      <h1>
+        {% if promo_request.request_type == 'PROMOTE' %}
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>{% trans 'Promotion request' %}
+        {% else %}
+        <i class="fas fa-arrow-down" aria-hidden="true"></i>{% trans 'Hold-back request' %}
+        {% endif %}
+      </h1>
+      <p class="rd-intro">{% trans 'Review the request details and record an approval or rejection decision.' %}</p>
+    </div>
+    <div>
+      {% if promo_request.status == 'PENDING' %}
+      <span class="rd-pill rd-pill-pending">{% trans 'Pending' %}</span>
+      {% elif promo_request.status == 'APPROVED' %}
+      <span class="rd-pill rd-pill-approved">{% trans 'Approved' %}</span>
+      {% else %}
+      <span class="rd-pill rd-pill-rejected">{% trans 'Rejected' %}</span>
+      {% endif %}
+    </div>
+  </header>
 
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white border-bottom py-3">
-        <h5 class="mb-0 fw-bold">
-          {% if promo_request.request_type == 'PROMOTE' %}
-          <span class="text-success"><i class="fas fa-arrow-up me-2"></i>{% trans 'Promotion Request' %}</span>
-          {% else %}
-          <span class="text-warning"><i class="fas fa-arrow-down me-2"></i>{% trans 'Hold-Back Request' %}</span>
-          {% endif %}
-        </h5>
+  <div class="rd-layout">
+    <section class="rd-panel">
+      <div class="rd-panel-header">
+        <div>
+          <p class="rd-panel-eyebrow">{% trans 'Request details' %}</p>
+          <h2>{% trans 'Summary' %}</h2>
+        </div>
       </div>
-      <div class="card-body">
+      <div class="rd-panel-body">
+        <dl class="rd-dl">
+          <div class="rd-dl-row"><dt>{% trans 'Student' %}</dt><dd>{{ promo_request.student.student.get_full_name }}</dd></div>
+          <div class="rd-dl-row"><dt>{% trans 'Current level' %}</dt><dd>{{ promo_request.result.level }}</dd></div>
+          <div class="rd-dl-row"><dt>{% trans 'Request type' %}</dt><dd>{% if promo_request.request_type == 'PROMOTE' %}{% trans 'Promote' %}{% else %}{% trans 'Hold back' %}{% endif %}</dd></div>
+          <div class="rd-dl-row"><dt>{% trans 'Suggested next level' %}</dt><dd>{{ promo_request.suggested_level|default:"—" }}</dd></div>
+          <div class="rd-dl-row"><dt>{% trans 'Requested by' %}</dt><dd>{{ promo_request.requested_by.get_full_name }}</dd></div>
+          <div class="rd-dl-row"><dt>{% trans 'Date submitted' %}</dt><dd>{{ promo_request.created_at|date:"d M Y, H:i" }}</dd></div>
+        </dl>
 
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <label class="text-muted small fw-semibold">{% trans 'STUDENT' %}</label>
-            <p class="fw-bold mb-0">{{ promo_request.student.student.get_full_name }}</p>
-            <small class="text-muted">{{ promo_request.result.level }} &bull; {{ promo_request.result.term }}</small>
-          </div>
-          <div class="col-md-3">
-            <label class="text-muted small fw-semibold">{% trans 'TERM AVERAGE' %}</label>
-            <p class="fw-bold fs-4 mb-0">
-              {% if promo_request.result.term_average %}
-              {{ promo_request.result.term_average }}%
-              {% else %}—{% endif %}
-            </p>
-          </div>
-          <div class="col-md-3">
-            <label class="text-muted small fw-semibold">{% trans 'AUTO STATUS' %}</label>
-            <p class="mb-0">
-              <span class="badge bg-{{ promo_request.result.promotion_status_color }} fs-6">
-                {{ promo_request.result.promotion_status_label }}
-              </span>
-            </p>
-          </div>
-        </div>
-
-        <div class="bg-light rounded-3 p-3 mb-4">
-          <label class="text-muted small fw-semibold">{% trans 'REASON FOR REQUEST' %}</label>
-          <p class="mb-0">{{ promo_request.reason }}</p>
-        </div>
-
-        <div class="d-flex gap-2 mb-1">
-          <span class="text-muted small">{% trans 'Submitted by:' %}</span>
-          <span class="small fw-semibold">{{ promo_request.requested_by.get_full_name }}</span>
-          <span class="text-muted small">on {{ promo_request.created_at|date:"d M Y, H:i" }}</span>
+        <div class="rd-block">
+          <p class="rd-block-label">{% trans 'Reason' %}</p>
+          <div class="rd-reason">{{ promo_request.reason|linebreaksbr }}</div>
         </div>
 
         {% if promo_request.status != 'PENDING' %}
-        <div class="alert {% if promo_request.status == 'APPROVED' %}alert-success{% else %}alert-danger{% endif %} mt-3">
-          <strong>{{ promo_request.get_status_display }}</strong>
-          {% if promo_request.reviewed_by %}
-          {% trans 'by' %} {{ promo_request.reviewed_by.get_full_name }}
-          on {{ promo_request.updated_at|date:"d M Y" }}
-          {% endif %}
-          {% if promo_request.admin_notes %}
-          <p class="mb-0 mt-2"><em>{{ promo_request.admin_notes }}</em></p>
+        <div class="rd-review-note {% if promo_request.status == 'APPROVED' %}is-approved{% else %}is-rejected{% endif %}">
+          <p class="rd-review-note-title">
+            {% if promo_request.status == 'APPROVED' %}<i class="fas fa-check-circle" aria-hidden="true"></i>{% trans 'Approved' %}{% else %}<i class="fas fa-xmark-circle" aria-hidden="true"></i>{% trans 'Rejected' %}{% endif %}
+            {% trans 'by' %} {{ promo_request.reviewed_by.get_full_name }} &middot; {{ promo_request.reviewed_at|date:"d M Y" }}
+          </p>
+          {% if promo_request.review_note %}
+          <p class="rd-review-note-text">{{ promo_request.review_note }}</p>
           {% endif %}
         </div>
         {% endif %}
       </div>
-    </div>
+    </section>
 
     {% if promo_request.status == 'PENDING' %}
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white border-bottom py-3">
-        <h6 class="mb-0 fw-bold">{% trans 'Admin Decision' %}</h6>
+    <section class="rd-panel">
+      <div class="rd-panel-header">
+        <div>
+          <p class="rd-panel-eyebrow">{% trans 'Decision' %}</p>
+          <h2>{% trans 'Review decision' %}</h2>
+        </div>
       </div>
-      <div class="card-body">
-        <form method="post">
+      <div class="rd-panel-body">
+        <form method="post" action="{% url 'promotion_request_review' promo_request.pk %}">
           {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label fw-semibold">{% trans 'Admin Notes' %} <small class="text-muted">({% trans 'optional' %})</small></label>
-            <textarea name="admin_notes" class="form-control" rows="3" placeholder="{% trans 'Explain your decision...' %}"></textarea>
+          <div class="rd-field">
+            <label class="rd-label" for="review_note">{% trans 'Review note' %} <span class="rd-optional">({% trans 'optional' %})</span></label>
+            <textarea name="review_note" id="review_note" rows="3" class="rd-input"
+              placeholder="{% trans 'Add a note for the requesting teacher...' %}"></textarea>
           </div>
-          <div class="d-flex gap-3">
-            <button type="submit" name="action" value="approve"
-                    class="btn btn-success px-4"
-                    data-confirm="{% trans 'Approve this request?' %}"
-                    data-confirm-title="{% trans 'Approve promotion request?' %}"
-                    data-confirm-ok="{% trans 'Approve' %}"
-                    data-confirm-variant="success"
-                    data-confirm-icon="check">
-              <i class="fas fa-check me-2"></i>{% trans 'Approve' %}
+          <div class="rd-actions">
+            <button type="submit" name="action" value="approve" class="rd-btn rd-btn-approve">
+              <i class="fas fa-check" aria-hidden="true"></i>
+              {% if promo_request.request_type == 'PROMOTE' %}{% trans 'Approve promotion' %}{% else %}{% trans 'Approve hold-back' %}{% endif %}
             </button>
-            <button type="submit" name="action" value="reject"
-                    class="btn btn-outline-danger px-4"
-                    data-confirm="{% trans 'Reject this request?' %}"
-                    data-confirm-title="{% trans 'Reject promotion request?' %}"
-                    data-confirm-ok="{% trans 'Reject' %}"
-                    data-confirm-variant="danger"
-                    data-confirm-icon="xmark">
-              <i class="fas fa-times me-2"></i>{% trans 'Reject' %}
+            <button type="submit" name="action" value="reject" class="rd-btn rd-btn-reject">
+              <i class="fas fa-xmark" aria-hidden="true"></i>{% trans 'Reject request' %}
             </button>
-            <a href="{% url 'promotion_requests_list' %}" class="btn btn-outline-secondary ms-auto">
-              {% trans 'Cancel' %}
-            </a>
+            <a href="{% url 'promotion_requests_list' %}" class="rd-btn rd-btn-secondary">{% trans 'Cancel' %}</a>
           </div>
         </form>
       </div>
-    </div>
+    </section>
     {% else %}
-    <a href="{% url 'promotion_requests_list' %}" class="btn btn-outline-secondary">
-      ← {% trans 'Back to Requests' %}
-    </a>
+    <div class="rd-back-row">
+      <a href="{% url 'promotion_requests_list' %}" class="rd-btn rd-btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to requests' %}</a>
+    </div>
     {% endif %}
-
   </div>
-</div>
+</main>
+
+<style>
+  .rd-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+  .rd-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+  .rd-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+  .rd-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rd-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+  .rd-eyebrow, .rd-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .rd-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+  .rd-heading h1 i { color: #5b7aa6; font-size: .62em; }
+  .rd-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; line-height: 1.65; }
+  .rd-layout { display: grid; gap: 20px; }
+  .rd-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+  .rd-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+  .rd-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+  .rd-panel-body { padding: 22px; }
+  .rd-dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .rd-dl-row { padding: 12px 0; border-bottom: 1px solid #edf2f7; }
+  .rd-dl-row:nth-last-child(-n+2) { border-bottom: 0; }
+  .rd-dl dt { margin: 0 0 4px; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .rd-dl dd { margin: 0; color: #0f172a; font-size: .9rem; line-height: 1.55; }
+  .rd-block { margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+  .rd-block-label { margin: 0 0 8px; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .rd-reason { padding: 14px 16px; border: 1px solid #e6edf5; border-radius: 8px; background: #fbfdff; color: #334155; font-size: .88rem; line-height: 1.7; }
+  .rd-review-note { margin-top: 18px; padding: 14px 16px; border-radius: 8px; border: 1px solid transparent; }
+  .rd-review-note.is-approved { background: #f0fdf4; border-color: #ccebd8; color: #166534; }
+  .rd-review-note.is-rejected { background: #fff7f7; border-color: #f2d6d6; color: #b42318; }
+  .rd-review-note-title { margin: 0; font-size: .86rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rd-review-note-text { margin: 8px 0 0; font-size: .84rem; line-height: 1.65; color: inherit; opacity: .92; }
+  .rd-pill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: .74rem; font-weight: 700; border: 1px solid transparent; }
+  .rd-pill-pending { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+  .rd-pill-approved { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+  .rd-pill-rejected { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+  .rd-field { margin-bottom: 16px; }
+  .rd-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+  .rd-optional { color: #94a3b8; font-weight: 500; }
+  .rd-input { width: 100%; padding: 10px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; line-height: 1.6; resize: vertical; }
+  .rd-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+  .rd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+  .rd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+  .rd-btn-approve { background: #15803d; border-color: #15803d; color: #fff; }
+  .rd-btn-approve:hover { background: #166534; border-color: #166534; color: #fff; }
+  .rd-btn-reject { background: #fff; border-color: #f2caca; color: #b42318; }
+  .rd-btn-reject:hover { background: #fff7f7; border-color: #e8b4b4; }
+  .rd-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+  .rd-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+  .rd-back-row { margin-top: 4px; }
+  @media (max-width: 767.98px) { .rd-page { padding: 10px 0 40px; } .rd-dl { grid-template-columns: 1fr; } .rd-dl-row:nth-last-child(2) { border-bottom: 1px solid #edf2f7; } .rd-btn { width: 100%; } }
+</style>
 {% endblock %}

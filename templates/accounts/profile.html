@@ -1,121 +1,280 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %} {{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-
-{% load static %}
-
+{% load i18n static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="profile-page">
+    <nav class="profile-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Profile' %}</span>
+    </nav>
 
-{% if user.is_authenticated %}
-
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{{ user.get_full_name }}</li>
-    </ol>
-</nav>
-
-
-<div class="row">
-
-    <div class="col-md-3 mx-auto">
-        <div class="card  p-2">
-            <div class="text-center">
-                <img src="{{ user.get_picture }}" class="w-100">
-                <ul class="px-2 list-unstyled">
-                    <li>{{ user.get_full_name|title }}</li>
-                    <li><strong>{% trans 'Last login:' %} </strong>{{ user.last_login|date }}</li>
-                    <li><strong>{% trans 'Role:' %} </strong>
-                        {{ user.get_user_role }}
-                    </li>
-                </ul>
-            </div>
-            <hr>
-            <a class="mb-2" href="{% url 'edit_profile' %}"><i class="fas fa-user-edit unstyled"></i>
-                <span class="mobile-hide">{% trans 'Edit Profile' %}</span></a>
-            <a href="{% url 'change_password' %}"><i class="fas fa-lock unstyled"></i><span class="mobile-hide">
-                {% trans 'Change password' %}</span></a>
+    <header class="profile-heading">
+        <div>
+            <p class="profile-eyebrow">{% trans 'Home & Profile' %}</p>
+            <h1>{{ user.get_full_name|default:user.username }}</h1>
+            <p class="profile-intro">{% trans 'Your account details, academic information, and contact record in one place.' %}</p>
         </div>
-    </div>
+        <div class="profile-heading-actions">
+            <a class="profile-btn profile-btn-primary" href="{% url 'edit_profile' %}">
+                <i class="fas fa-user-pen" aria-hidden="true"></i>{% trans 'Edit profile' %}
+            </a>
+            <a class="profile-btn profile-btn-secondary" href="{% url 'change_password' %}">
+                <i class="fas fa-lock" aria-hidden="true"></i>{% trans 'Change password' %}
+            </a>
+        </div>
+    </header>
 
-    <div class="col-md-9 mx-auto">
-        <div class="card">
-            <div class="card-body">
-                <!-- {% if user.is_student %}
-                <p class="form-title"><i class="fas fa-book-open"></i>Enrolled Courses</p>
-                <div class="dashboard-description">
-                    {% if courses %}
-                        <div class="flex">
-                            {% for course in courses %}
-                                <div class="flex"><a class="edit-btn" href="{{ course.get_absolute_url }}">{{ course }}</a></div>
-                            {% endfor %}
+    <div class="profile-layout">
+        <aside class="profile-summary-card">
+            <div class="profile-avatar-wrap">
+                <img src="{{ user.get_picture }}" alt="{% blocktrans with name=user.get_full_name|default:user.username %}Profile photo of {{ name }}{% endblocktrans %}" class="profile-avatar">
+            </div>
+            <div class="profile-summary-body">
+                <p class="profile-name">{{ user.get_full_name|title|default:user.username }}</p>
+                <p class="profile-role">{{ user.get_user_role }}</p>
+                <dl class="profile-meta-list">
+                    <div class="profile-meta-row">
+                        <dt>{% trans 'Username' %}</dt>
+                        <dd>{{ user.username }}</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt>{% trans 'Last login' %}</dt>
+                        <dd>{{ user.last_login|date:"M d, Y, H:i"|default:"—" }}</dd>
+                    </div>
+                    <div class="profile-meta-row">
+                        <dt>{% trans 'Registered' %}</dt>
+                        <dd>{{ user.date_joined|date:"M d, Y" }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </aside>
+
+        <div class="profile-details">
+            <section class="profile-panel">
+                <div class="profile-panel-header">
+                    <p class="profile-panel-eyebrow">{% trans 'Account' %}</p>
+                    <h2><i class="fas fa-user" aria-hidden="true"></i>{% trans 'Personal information' %}</h2>
+                </div>
+                <div class="profile-panel-body">
+                    <dl class="profile-field-grid">
+                        <div class="profile-field">
+                            <dt>{% trans 'First name' %}</dt>
+                            <dd>{{ user.first_name|title|default:"—" }}</dd>
                         </div>
+                        <div class="profile-field">
+                            <dt>{% trans 'Last name' %}</dt>
+                            <dd>{{ user.last_name|title|default:"—" }}</dd>
+                        </div>
+                        <div class="profile-field">
+                            <dt>{% trans 'ID number' %}</dt>
+                            <dd>{{ user.username }}</dd>
+                        </div>
+                        {% if user.department %}
+                        <div class="profile-field">
+                            <dt>{% trans 'Department / Section' %}</dt>
+                            <dd>{{ user.department.title }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if user.gender %}
+                        <div class="profile-field">
+                            <dt>{% trans 'Gender' %}</dt>
+                            <dd>{{ user.get_gender_display|default:user.gender }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </section>
+
+            <section class="profile-panel">
+                <div class="profile-panel-header">
+                    <p class="profile-panel-eyebrow">{% trans 'Contact' %}</p>
+                    <h2><i class="fas fa-address-book" aria-hidden="true"></i>{% trans 'Contact information' %}</h2>
+                </div>
+                <div class="profile-panel-body">
+                    <dl class="profile-field-grid">
+                        <div class="profile-field">
+                            <dt>{% trans 'Email' %}</dt>
+                            <dd>{% if user.email %}<a class="profile-link" href="mailto:{{ user.email }}">{{ user.email }}</a>{% else %}<span class="profile-empty">—</span>{% endif %}</dd>
+                        </div>
+                        <div class="profile-field">
+                            <dt>{% trans 'Phone' %}</dt>
+                            <dd>{% if user.phone %}<a class="profile-link" href="tel:{{ user.phone }}">{{ user.phone }}</a>{% else %}<span class="profile-empty">—</span>{% endif %}</dd>
+                        </div>
+                        <div class="profile-field profile-field-full">
+                            <dt>{% trans 'Address / city' %}</dt>
+                            <dd>{{ user.address|default:"—" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            {% if user.is_student %}
+            <section class="profile-panel">
+                <div class="profile-panel-header">
+                    <p class="profile-panel-eyebrow">{% trans 'Enrollment' %}</p>
+                    <h2><i class="fas fa-graduation-cap" aria-hidden="true"></i>{% trans 'Student information' %}</h2>
+                </div>
+                <div class="profile-panel-body">
+                    <dl class="profile-field-grid">
+                        <div class="profile-field">
+                            <dt>{% trans 'School' %}</dt>
+                            <dd>{% if current_school %}{{ current_school.name }}{% else %}{% trans 'School' %}{% endif %}</dd>
+                        </div>
+                        <div class="profile-field">
+                            <dt>{% trans 'Level / Class' %}</dt>
+                            <dd>{{ level.level|default:student.level|default:"—" }}</dd>
+                        </div>
+                        {% if student and student.program %}
+                        <div class="profile-field">
+                            <dt>{% trans 'Program' %}</dt>
+                            <dd>{{ student.program }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if parent %}
+                        <div class="profile-field profile-field-full">
+                            <dt>{% trans 'Parent / Guardian' %}</dt>
+                            <dd>{{ parent.get_full_name|default:parent.username }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if user.is_lecturer %}
+            <section class="profile-panel">
+                <div class="profile-panel-header">
+                    <p class="profile-panel-eyebrow">{% trans 'Teaching' %}</p>
+                    <h2><i class="fas fa-book-open" aria-hidden="true"></i>{% trans 'Assigned courses' %}</h2>
+                </div>
+                <div class="profile-panel-body">
+                    {% if courses %}
+                    <ul class="profile-course-list">
+                        {% for course in courses %}
+                        <li class="profile-course-item">
+                            <a href="{{ course.get_absolute_url }}" class="profile-course-link">
+                                <span class="profile-course-code">{{ course.code }}</span>
+                                <span class="profile-course-title">{{ course.title }}</span>
+                                <i class="fas fa-arrow-right profile-course-arrow" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
                     {% else %}
-                            <div class="text-danger"><i class="far fa-frown"></i>No courses!</div>
+                    <div class="profile-empty-state">
+                        <i class="fas fa-book" aria-hidden="true"></i>
+                        <p>{% trans 'No courses are assigned to you at the moment.' %}</p>
+                    </div>
                     {% endif %}
                 </div>
-                {% endif %} -->
-    
-                {% if user.is_lecturer %}
-                <p class="fw-bold"><i class="fas fa-book-open"></i> {% trans 'My Courses' %}</p>
-                {% if courses %}
-                <ul>
-                    {% for course in courses %}
-                    <li><a href="{{ course.get_absolute_url }}" class="text-primary">{{ course }}</a></li>
-                    {% endfor %}
-                </ul>
-                {% else %}
-                <div class="text-danger">{% trans 'No courses assigned!' %}</div>
-                {% endif %}
-                <hr>
-                {% endif %}
-    
-                <p class="fw-bold"><i class="me-2 fas fa-user"></i>{% trans 'Personal Info' %}</p>
-                <div class="dashboard-description">
-                    <p><strong>{% trans 'First Name:' %}</strong> {{ user.first_name|title }}</p>
-                    <p><strong>{% trans 'Last Name:' %}</strong> {{ user.last_name|title }}</p>
-                    <p><strong>{% trans 'ID No.:' %}</strong> {{ user.username }}</p>
-                    {% if user.department %}
-                    <p><strong>{% trans 'Department/Section:' %}</strong> {{ user.department.title }}</p>
-                    {% endif %}
+            </section>
+            {% endif %}
+
+            <section class="profile-panel">
+                <div class="profile-panel-header">
+                    <p class="profile-panel-eyebrow">{% trans 'Activity' %}</p>
+                    <h2><i class="fas fa-calendar-day" aria-hidden="true"></i>{% trans 'Important dates' %}</h2>
                 </div>
-                {% if user.is_student %}
-                <hr>
-                <p class="fw-bold"><i class="me-2 fas fa-graduation-cap"></i>{% trans 'Applicant Info' %}</p>
-                <div class="dashboard-description">
-                    <p><strong>{% trans 'School:' %} </strong>{% trans 'Hawas Preparatory School' %}</p>
-                    <p><strong>{% trans 'Level:' %} </strong>{{ level.level }}</p>
+                <div class="profile-panel-body">
+                    <dl class="profile-field-grid">
+                        <div class="profile-field">
+                            <dt>{% trans 'Last login' %}</dt>
+                            <dd>{{ user.last_login|date:"M d, Y, H:i"|default:"—" }}</dd>
+                        </div>
+                        <div class="profile-field">
+                            <dt>{% trans 'Registration date' %}</dt>
+                            <dd>{{ user.date_joined|date:"M d, Y" }}</dd>
+                        </div>
+                        {% if current_term %}
+                        <div class="profile-field profile-field-full">
+                            <dt>{% trans 'Current term' %}</dt>
+                            <dd>{{ current_term }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
                 </div>
-                {% endif %}
-    
-                <hr>
-                <p class="fw-bold"><i class="me-2 fas fa-phone-square-alt"></i>{% trans 'Contact Info' %}</p>
-                <div class="dashboard-description">
-                    <p><strong>{% trans 'Email:' %}</strong> {{ user.email }}</p>
-                    <p><strong>{% trans 'Tel No.:' %}</strong> {{ user.phone }}</p>
-                    <p><strong>{% trans 'Address/city:' %}</strong> {{ user.address }}</p>
-                </div>
-    
-                <hr>
-                <p class="fw-bold"><i class="me-2 fa fa-calendar-day"></i>{% trans 'Important Dates' %}</p>
-                <div class="dashboard-description">
-                    <p><strong>{% trans 'Last login:' %}</strong> {{ user.last_login }}</p>
-                    {% if current_semester and current_session %}
-                    <p><strong>{% trans 'Academic Year:' %}</strong> {{ current_semester }} {% trans 'Term' %} {{ current_session }}</p>
-                    {% endif %}
-                    <p><strong>{% trans 'Registered Date:' %}</strong> {{ user.date_joined|date }}</p>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    <div class="col-md-3 mx-auto"></div>
+    {% if user.is_student %}
+    <div class="profile-history-wrap">
+        {% include 'accounts/snippets/student_history.html' %}
+    </div>
+    {% endif %}
+</main>
 
-</div>
-{% if user.is_student %}
-    {% include 'accounts/snippets/student_history.html' %}
-{% endif %}
-{% endif %}
+<style>
+    .profile-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .profile-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; }
+    .profile-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .profile-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .profile-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .profile-eyebrow, .profile-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .profile-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .profile-intro { max-width: 640px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .profile-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .profile-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    .profile-btn-primary { border: 1px solid var(--ds-accent, #2563eb); background: var(--ds-accent, #2563eb); color: #fff; }
+    .profile-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .profile-btn-secondary { border: 1px solid var(--ds-border, #e2e8f0); background: #fff; color: var(--ds-ink, #0f172a); }
+    .profile-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
 
+    .profile-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .profile-summary-card { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; position: sticky; top: 84px; }
+    .profile-avatar-wrap { padding: 28px 28px 0; background: linear-gradient(180deg, #eef4fb 0%, #fff 100%); }
+    .profile-avatar { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; border: 1px solid #dbe5f1; background: #f1f5f9; }
+    .profile-summary-body { padding: 20px 24px 24px; }
+    .profile-name { margin: 0; color: var(--ds-brand, #172554); font-size: 1.2rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .profile-role { display: inline-block; margin: 10px 0 0; padding: 5px 10px; border-radius: 999px; background: #edf4ff; color: #1d4ed8; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .profile-meta-list { margin: 20px 0 0; padding: 0; border-top: 1px solid var(--ds-border, #e2e8f0); }
+    .profile-meta-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #edf2f7; font-size: .84rem; }
+    .profile-meta-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .profile-meta-row dt { margin: 0; color: var(--ds-muted, #64748b); }
+    .profile-meta-row dd { margin: 0; color: var(--ds-ink, #0f172a); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+    .profile-details { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .profile-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .profile-panel-header { padding: 20px 24px 0; }
+    .profile-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .profile-panel-header h2 i { color: #5b7aa6; font-size: .95rem; width: 18px; text-align: center; }
+    .profile-panel-body { padding: 20px 24px 24px; }
+    .profile-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
+    .profile-field { min-width: 0; }
+    .profile-field-full { grid-column: 1 / -1; }
+    .profile-field dt { margin: 0 0 5px; color: var(--ds-muted, #64748b); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .profile-field dd { margin: 0; color: var(--ds-ink, #0f172a); font-size: .94rem; line-height: 1.65; overflow-wrap: anywhere; }
+    .profile-link { color: var(--ds-accent, #2563eb); text-decoration: none; }
+    .profile-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .profile-empty { color: #94a3b8; }
+
+    .profile-course-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .profile-course-item + .profile-course-item { border-top: 1px solid #edf2f7; }
+    .profile-course-link { display: flex; align-items: center; gap: 14px; padding: 13px 0; color: inherit; text-decoration: none; }
+    .profile-course-link:hover .profile-course-title { color: var(--ds-accent, #2563eb); }
+    .profile-course-link:hover .profile-course-arrow { transform: translateX(3px); color: var(--ds-accent, #2563eb); }
+    .profile-course-code { flex-shrink: 0; min-width: 72px; padding: 5px 8px; border-radius: 5px; background: #f3f7fb; color: #475569; font-size: .74rem; font-weight: 700; letter-spacing: .02em; text-align: center; }
+    .profile-course-title { flex: 1; min-width: 0; color: var(--ds-ink, #0f172a); font-weight: 600; line-height: 1.45; }
+    .profile-course-arrow { color: #94a3b8; font-size: .78rem; transition: transform .15s ease, color .15s ease; }
+    .profile-empty-state { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px dashed #d7e2ef; border-radius: 8px; background: #fbfdff; color: var(--ds-muted, #64748b); }
+    .profile-empty-state i { color: #7b93b0; font-size: 1.1rem; }
+    .profile-empty-state p { margin: 0; line-height: 1.6; }
+    .profile-history-wrap { margin-top: 24px; }
+
+    @media (max-width: 991.98px) {
+        .profile-layout { grid-template-columns: 1fr; }
+        .profile-summary-card { position: static; max-width: 420px; }
+    }
+    @media (max-width: 767.98px) {
+        .profile-page { padding: 10px 0 40px; }
+        .profile-heading { flex-direction: column; align-items: stretch; }
+        .profile-heading-actions { flex-direction: column; }
+        .profile-btn { justify-content: center; }
+        .profile-field-grid { grid-template-columns: 1fr; gap: 14px; }
+        .profile-field-full { grid-column: auto; }
+        .profile-summary-card { max-width: none; }
+    }
+</style>
 {% endblock content %}

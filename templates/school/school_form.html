@@ -1,36 +1,72 @@
 {% extends 'base.html' %}
-{% block title %} {{ form.instance.pk|yesno:"Update School,Add School" }} | SkyLearn {% endblock title %}
-{% load crispy_forms_tags %}
+{% load i18n crispy_forms_tags %}
+{% block title %}{{ form.instance.pk|yesno:_("Update School,Add School") }} | {% trans 'Learning management system' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'school_list' %}">Schools</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ form.instance.pk|yesno:"Update,Add" }}</li>
-    </ol>
-</nav>
+<main class="sfm-page">
+    <nav class="sfm-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'school_list' %}">{% trans 'Schools' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% if form.instance.pk %}{% trans 'Update school' %}{% else %}{% trans 'Add school' %}{% endif %}</span>
+    </nav>
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="fas fa-university me-2"></i>{{ form.instance.pk|yesno:"Update School Details,Create New School" }}</h4>
-            </div>
-            <div class="card-body">
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    
-                    <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-save me-2"></i>Save School
-                        </button>
-                        <a href="{% url 'school_list' %}" class="btn btn-secondary">Cancel</a>
-                    </div>
-                </form>
+    <header class="sfm-heading">
+        <div>
+            <p class="sfm-eyebrow">{% trans 'Platform administration' %}</p>
+            <h1><i class="fas fa-building-columns" aria-hidden="true"></i>{% if form.instance.pk %}{% trans 'Update school details' %}{% else %}{% trans 'Create new school' %}{% endif %}</h1>
+            <p class="sfm-intro">{% if form.instance.pk %}{% trans 'Update the school profile, contact information, and branding details.' %}{% else %}{% trans 'Add a school record manually. For full setup with an administrator account, use the onboarding flow instead.' %}{% endif %}</p>
+        </div>
+        {% if not form.instance.pk %}
+        <a class="sfm-btn sfm-btn-secondary" href="{% url 'school_onboarding' %}"><i class="fas fa-rocket" aria-hidden="true"></i>{% trans 'Use onboarding' %}</a>
+        {% endif %}
+    </header>
+
+    <section class="sfm-panel">
+        <div class="sfm-panel-header">
+            <div>
+                <p class="sfm-panel-eyebrow">{% trans 'School record' %}</p>
+                <h2>{% if form.instance.pk %}{% trans 'School details' %}{% else %}{% trans 'New school' %}{% endif %}</h2>
             </div>
         </div>
-    </div>
-</div>
-{% endblock content %}
+        <div class="sfm-panel-body">
+            <form method="post" enctype="multipart/form-data" class="sfm-form">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <div class="sfm-actions">
+                    <button type="submit" class="sfm-btn sfm-btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i>{% if form.instance.pk %}{% trans 'Save changes' %}{% else %}{% trans 'Create school' %}{% endif %}</button>
+                    <a href="{% url 'school_list' %}" class="sfm-btn sfm-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .sfm-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .sfm-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .sfm-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .sfm-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .sfm-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .sfm-eyebrow, .sfm-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .sfm-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .sfm-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .sfm-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; line-height: 1.65; max-width: 760px; }
+    .sfm-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .sfm-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .sfm-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .sfm-panel-body { padding: 22px; }
+    .sfm-form .form-label { color: #334155; font-size: .84rem; font-weight: 600; }
+    .sfm-form .form-control, .sfm-form .form-select, .sfm-form textarea { border-color: #cfd9e5; border-radius: 8px; font-size: .88rem; }
+    .sfm-form .form-control, .sfm-form .form-select { min-height: 42px; }
+    .sfm-form .form-control:focus, .sfm-form .form-select:focus, .sfm-form textarea:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .sfm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .sfm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .sfm-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .sfm-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .sfm-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .sfm-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .sfm-page { padding: 10px 0 40px; } .sfm-btn { width: 100%; } }
+</style>
+{% endblock %}

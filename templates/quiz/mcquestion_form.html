@@ -1,71 +1,135 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load crispy_forms_tags %}
+{% load i18n crispy_forms_tags static %}
+{% block title %}{% trans 'Multiple Choice Question' %} | {{ quiz_obj.title }}{% endblock title %}
 
 {% block content %}
+<main class="qz-page">
+    <nav class="qz-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Programs' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ course.get_absolute_url }}">{{ course }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'quiz_questions' slug=course.slug quiz_id=quiz_obj.pk %}">{% trans 'Questions' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'MC Question' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'MC Question Form' %}</li>
-    </ol>
-</nav>
-
-<div class="title-1 mb-3">{% trans 'Add questions' %} [{{ quiz_obj|truncatechars:15 }}]</div>
-
-{% if formset.non_form_errors %}
-<div class="alert alert-danger">
-    <ul class="mb-0">
-    {% for e in formset.non_form_errors %}
-    <li>{{ e }}</li>
-    {% endfor %}
-    </ul>
-</div>
-{% endif %}
-
-<div class="container">
-    <div class="mb-3 bg-secondary text-light py-1 px-3">{{ quiz_questions_count }} {% trans 'question added' %}</div>
-
-    <form action="#" method="POST">{% csrf_token %}
-        {% if form.errors %}<p class="alert alert-danger">{% trans 'Correct the error(s) below.' %}</p>{% endif %}
-        <div class="row">
-            <div class="col mx-3 py-4 border bg-white">
-                <div class="mb-2" hidden>
-                    {{ form.quiz }}
-                </div>
-                {{ form.content|as_crispy_field }}
-                {{ form.figure|as_crispy_field }}
-                {{ form.explanation|as_crispy_field }}
-            </div>
-            <div class="col mx-3 py-4 border bg-white">
-                {{ form.choice_order|as_crispy_field }}
-                <div class="border p-2">
-                    <label class="lead">{% trans 'Choices' %}</label>
-                {{ formset.management_form }}
-                {% for fs in formset %}
-                    <label for="username">{{ fs.label }}</label>
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">{{ fs.correct }} <small class="ms-1">{% trans 'Correct' %}</small></span>
-                        </div>
-                        {{ fs.choice_text }}
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">{{ fs.DELETE }} <small class="ms-1">{% trans 'Delete' %}</small></span>
-                        </div>
-                    </div>
-                {% endfor %}
-                </div>
-            </div>
+    <header class="qz-heading">
+        <div>
+            <p class="qz-eyebrow">{% trans 'Question editor' %}</p>
+            <h1>{% trans 'Add questions' %} <span class="qz-course-name">[{{ quiz_obj|truncatechars:15 }}]</span></h1>
+            <p class="qz-intro">{{ quiz_questions_count }} {% trans 'question added' %}</p>
         </div>
-        <button type="submit" formnovalidate name="another" class="btn btn-outline-primary">
-            Save and add another
-        </button>
-        <button class="btn btn-primary my-4" type="submit">{% trans 'Save' %}</button>
-    </form>
-</div>
+        <div class="qz-heading-actions">
+            <a href="{% url 'quiz_questions' slug=course.slug quiz_id=quiz_obj.pk %}" class="qz-btn qz-btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to Questions' %}</a>
+        </div>
+    </header>
 
-{% endblock %}
+    {% include 'snippets/messages.html' %}
+
+    {% if formset.non_form_errors %}
+    <div class="qz-errors"><ul class="qz-error-list">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <form action="#" method="POST" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}<div class="qz-errors">{% trans 'Correct the error(s) below.' %}</div>{% endif %}
+        <div hidden>{{ form.quiz }}</div>
+
+        <div class="qz-mc-grid">
+            <section class="qz-form-panel">
+                <div class="qz-form-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Prompt' %}</p>
+                    <h2><i class="fas fa-circle-question" aria-hidden="true"></i>{% trans 'Question' %}</h2>
+                </div>
+                <div class="qz-form-panel-body">
+                    {{ form.content|as_crispy_field }}
+                    {{ form.figure|as_crispy_field }}
+                    {{ form.explanation|as_crispy_field }}
+                </div>
+            </section>
+
+            <section class="qz-form-panel">
+                <div class="qz-form-panel-header">
+                    <p class="qz-panel-eyebrow">{% trans 'Answer options' %}</p>
+                    <h2><i class="fas fa-list-ul" aria-hidden="true"></i>{% trans 'Choices' %}</h2>
+                </div>
+                <div class="qz-form-panel-body">
+                    {{ form.choice_order|as_crispy_field }}
+                    {{ formset.management_form }}
+                    <div class="qz-choices-editor">
+                        {% for fs in formset %}
+                        <div class="qz-choice-row">
+                            <label class="qz-choice-label">{{ fs.label }}</label>
+                            <div class="qz-choice-controls">
+                                <label class="qz-choice-check">{{ fs.correct }} <span>{% trans 'Correct' %}</span></label>
+                                {{ fs.choice_text }}
+                                <label class="qz-choice-check qz-choice-delete">{{ fs.DELETE }} <span>{% trans 'Delete' %}</span></label>
+                            </div>
+                            {% if fs.choice_text.errors %}<div class="qz-field-error">{{ fs.choice_text.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="qz-form-actions">
+            <button type="submit" class="qz-btn qz-btn-primary"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save' %}</button>
+            <button type="submit" formnovalidate name="another" class="qz-btn qz-btn-secondary">{% trans 'Save and add another' %}</button>
+            <a href="{% url 'quiz_questions' slug=course.slug quiz_id=quiz_obj.pk %}" class="qz-btn qz-btn-ghost">{% trans 'Cancel' %}</a>
+        </div>
+    </form>
+</main>
+
+<style>
+    .qz-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qz-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qz-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qz-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qz-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .qz-eyebrow, .qz-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qz-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .qz-course-name { color: #64748b; font-size: .6em; font-weight: 600; letter-spacing: 0; }
+    .qz-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; }
+    .qz-heading-actions { flex-shrink: 0; }
+    .qz-mc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+    .qz-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .qz-form-panel-header { padding: 20px 22px 0; }
+    .qz-form-panel-header h2 { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .qz-form-panel-header h2 i { color: #5b7aa6; font-size: .9em; }
+    .qz-form-panel-body { padding: 20px 22px 22px; }
+    .qz-form-panel .form-label { display: block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .qz-form-panel .form-control { border-color: #cfd9e5; border-radius: 8px; font-size: .88rem; }
+    .qz-form-panel .form-control:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .qz-form-panel .form-check-input { width: 18px; height: 18px; margin-top: 0; }
+    .qz-form-panel .form-check-label { font-size: .84rem; color: #334155; }
+    .qz-choices-editor { margin-top: 18px; padding-top: 16px; border-top: 1px solid #edf2f7; }
+    .qz-choice-row { margin-bottom: 14px; }
+    .qz-choice-label { display: block; margin-bottom: 6px; color: #475569; font-size: .8rem; font-weight: 600; }
+    .qz-choice-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .qz-choice-controls input[type="text"] { flex: 1; min-width: 160px; }
+    .qz-choice-check { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .qz-choice-check input { width: 16px; height: 16px; margin: 0; }
+    .qz-choice-delete { color: #b42318; }
+    .qz-field-error { margin-top: 5px; color: #b42318; font-size: .8rem; }
+    .qz-errors { margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; background: #fff5f5; border: 1px solid #f2d6d6; color: #b42318; font-size: .86rem; }
+    .qz-error-list { margin: 0; padding-left: 18px; }
+    .qz-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .qz-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .qz-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .qz-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .qz-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .qz-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    @media (max-width: 991.98px) { .qz-mc-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .qz-page { padding: 10px 0 40px; } .qz-heading { flex-direction: column; align-items: stretch; } .qz-form-actions { flex-direction: column; } .qz-btn { justify-content: center; } }
+</style>
+{% endblock content %}

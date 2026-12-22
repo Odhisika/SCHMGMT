@@ -225,6 +225,85 @@ def dashboard_view(request):
     current_week = get_current_term_week(current_term, term_weeks)
     week_ranges = {week.pk: get_week_dates(current_term, week) for week in term_weeks}
 
+    # --- Attendance snapshot (admin dashboard) ---
+    from attendance.models import Attendance, AttendanceSession, PRESENT, ABSENT, LATE, EXCUSED
+    from django.utils.dateparse import parse_date
+
+    att_date_str = request.GET.get('att_date', '')
+    att_date = parse_date(att_date_str) if att_date_str else timezone.localdate()
+    if not att_date:
+        att_date = timezone.localdate()
+
+    att_division = request.GET.get('att_division', 'ALL')
+    if att_division != 'ALL' and att_division not in valid_divisions:
+        att_division = 'ALL'
+
+    att_level = request.GET.get('att_level', '')
+    att_status = request.GET.get('att_status', '')
+    valid_statuses = {PRESENT, ABSENT, LATE, EXCUSED}
+    if att_status not in valid_statuses:
+        att_status = ''
+
+    if att_division == 'ALL':
+        att_level_choices = list(get_level_choices(dashboard_school))
+    else:
+        div_levels = get_levels_for_division(att_division, school=dashboard_school)
+        # get_levels_for_division returns codes; map to labels
+        all_level_map = dict(get_level_choices(dashboard_school))
+        att_level_choices = [(code, all_level_map.get(code, code)) for code in div_levels]
+
+    valid_att_levels = {code for code, _ in att_level_choices}
+    if att_level and att_level not in valid_att_levels:
+        att_level = ''
+
+    if att_level:
+        att_filter_levels = [att_level]
+    else:
+        att_filter_levels = [code for code, _ in att_level_choices]
+
+    att_records_qs = Attendance.objects.filter(
+        school=dashboard_school,
+        date=att_date,
+        student__level__in=att_filter_levels,
+        student__student__is_active=True,
+        student__status=STUDENT_STATUS_ACTIVE,
+    ).select_related('student__student', 'recorded_by').order_by('student__level', 'student__student__last_name', 'student__student__first_name')
+
+    # Group by level for display (unfiltered by status, for summary/totals)
+    att_all_records = list(att_records_qs)
+    att_present = [r for r in att_all_records if r.status == PRESENT]
+    att_absent = [r for r in att_all_records if r.status == ABSENT]
+    att_late = [r for r in att_all_records if r.status == LATE]
+    att_excused = [r for r in att_all_records if r.status == EXCUSED]
+
+    # Status filter applies to the student list shown below
+    att_records = [r for r in att_all_records if r.status == att_status] if att_status else att_all_records
+
+    # Build per-class summary rows (so admin can see all classes at a glance)
+    att_level_map = dict(get_level_choices(dashboard_school))
+    att_class_rows = []
+    for code in att_filter_levels:
+        level_records = [r for r in att_all_records if r.student.level == code]
+        att_class_rows.append({
+            'code': code,
+            'name': att_level_map.get(code, code),
+            'total': len(level_records),
+            'present': sum(1 for r in level_records if r.status == PRESENT),
+            'absent': sum(1 for r in level_records if r.status == ABSENT),
+            'late': sum(1 for r in level_records if r.status == LATE),
+            'excused': sum(1 for r in level_records if r.status == EXCUSED),
+        })
+    # Only keep rows that have records, unless a specific level is selected (then show it)
+    if not att_level:
+        att_class_rows = [row for row in att_class_rows if row['total'] > 0]
+
+    att_sessions = AttendanceSession.objects.filter(
+        school=dashboard_school,
+        date=att_date,
+        level__in=att_filter_levels,
+    ).select_related('marked_by')
+    att_marked_levels = set(att_sessions.values_list('level', flat=True))
+
     context = {
         "student_count": student_count,
         "lecturer_count": teacher_count,
@@ -238,6 +317,21 @@ def dashboard_view(request):
         "term_weeks": term_weeks,
         "current_week": current_week,
         "week_ranges": week_ranges,
+
+        # Attendance snapshot
+        "att_date": att_date,
+        "att_division": att_division,
+        "att_level": att_level,
+        "att_status": att_status,
+        "att_level_choices": att_level_choices,
+        "att_class_rows": att_class_rows,
+        "att_records": att_records,
+        "att_present_count": len(att_present),
+        "att_absent_count": len(att_absent),
+        "att_late_count": len(att_late),
+        "att_excused_count": len(att_excused),
+        "att_total_count": len(att_all_records),
+        "att_marked_levels": att_marked_levels,
 
         # Chart JSON
         "traffic_data": json.dumps({

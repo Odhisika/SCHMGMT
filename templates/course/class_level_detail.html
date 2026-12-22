@@ -1,99 +1,87 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load custom_filters %}
-
+{% load i18n custom_filters static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
-<div class="container-fluid">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Academic Structure' %}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ level_name }}</li>
-        </ol>
+<main class="ac-page">
+    <nav class="ac-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Classes & Subjects' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ level_name }}</span>
     </nav>
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <header class="ac-heading">
         <div>
-            <h2 class="mb-1">{{ level_name }} - {% trans 'Subjects' %}</h2>
-            <p class="text-muted mb-0">{{ division_name }}</p>
+            <p class="ac-eyebrow">{{ division_name }}</p>
+            <h1>{{ level_name }}</h1>
+            <p class="ac-intro">{% trans 'Subjects for this class level and the teachers assigned to teach them.' %}</p>
         </div>
         {% if request.user.is_superuser or request.user.is_school_admin %}
-        <a href="{% url 'add_subject_to_level' level_code=level_code %}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>{% trans 'Add Subject' %}
-        </a>
+        <div class="ac-heading-actions">
+            <a class="ac-btn ac-btn-primary" href="{% url 'add_subject_to_level' level_code=level_code %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add subject' %}</a>
+        </div>
         {% endif %}
-    </div>
+    </header>
 
-    {% if courses %}
-    <!-- Subjects Table -->
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
+    <section class="ac-panel">
+        <div class="ac-panel-header ac-panel-header-row">
+            <div>
+                <p class="ac-panel-eyebrow">{% trans 'Subjects' %}</p>
+                <h2>{% trans 'Class subjects' %}</h2>
+            </div>
+            <span class="ac-count">{{ courses|length }} {% trans 'subject(s)' %}</span>
+        </div>
+        <div class="ac-panel-body">
+            {% if courses %}
+            <div class="ac-table-wrap">
+                <table class="ac-table">
+                    <thead>
                         <tr>
-                            <th class="ps-4">#</th>
-                            <th>{% trans 'Subject Name' %}</th>
-                            <th>{% trans 'Code' %}</th>
-                            <th>{% trans 'Category' %}</th>
-                            <th>{% trans 'Assigned Teachers' %}</th>
-                            <th class="text-center">{% trans 'Actions' %}</th>
+                            <th scope="col" class="ac-col-num">#</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col">{% trans 'Code' %}</th>
+                            <th scope="col">{% trans 'Category' %}</th>
+                            <th scope="col">{% trans 'Assigned teachers' %}</th>
+                            <th scope="col" class="ac-col-action">{% trans 'Actions' %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for course in courses %}
                         <tr>
-                            <td class="ps-4 text-muted">{{ forloop.counter }}</td>
-                            <td>
-                                <div class="fw-bold text-dark">{{ course.title }}</div>
+                            <td class="ac-col-num">{{ forloop.counter }}</td>
+                            <td class="ac-title-cell">
+                                <a class="ac-link-strong" href="{% url 'edit_course' slug=course.slug %}">{{ course.title }}</a>
                             </td>
-                            <td><span class="badge bg-light text-muted fw-normal">{{ course.code }}</span></td>
+                            <td><span class="ac-code">{{ course.code }}</span></td>
                             <td>
-                                {% if course.is_core_subject %}
-                                <span class="badge bg-primary-soft text-primary border border-primary-subtle">{% trans 'Core' %}</span>
-                                {% endif %}
-                                {% if course.is_elective %}
-                                <span class="badge bg-secondary-soft text-secondary border border-secondary-subtle">{% trans 'Elective' %}</span>
-                                {% endif %}
+                                {% if course.is_core_subject %}<span class="ac-badge ac-badge-core">{% trans 'Core' %}</span>{% endif %}
+                                {% if course.is_elective %}<span class="ac-badge ac-badge-elective">{% trans 'Elective' %}</span>{% endif %}
+                                {% if not course.is_core_subject and not course.is_elective %}<span class="ac-muted">—</span>{% endif %}
                             </td>
                             <td>
                                 {% if course.id in course_teachers %}
-                                    {% for teacher in course_teachers|get_item:course.id %}
-                                    <div class="d-inline-flex align-items-center me-2 mb-1">
-                                        <i class="fas fa-user-circle text-muted me-1"></i>
-                                        <small class="text-dark">{{ teacher.get_full_name }}</small>
+                                    <div class="ac-teacher-list">
+                                        {% for teacher in course_teachers|get_item:course.id %}
+                                        <span class="ac-teacher-chip"><i class="fas fa-user" aria-hidden="true"></i>{{ teacher.get_full_name }}</span>
+                                        {% endfor %}
                                     </div>
-                                    {% endfor %}
                                 {% else %}
-                                    <small class="text-warning">
-                                        <i class="fas fa-exclamation-triangle me-1"></i>
-                                        {% trans 'No teacher assigned' %}
-                                    </small>
+                                    <span class="ac-unassigned"><i class="fas fa-circle-exclamation" aria-hidden="true"></i>{% trans 'No teacher assigned' %}</span>
                                 {% endif %}
                             </td>
-                            <td class="text-center">
-                                <div class="btn-group">
-                                    <a href="{% url 'edit_course' slug=course.slug %}" class="btn btn-sm btn-outline-clean me-1" title="{% trans 'Edit Subject' %}">
-                                        <i class="fas fa-edit text-warning"></i>
-                                    </a>
+                            <td class="ac-col-action">
+                                <div class="ac-row-actions">
+                                    <a class="ac-icon-btn" href="{% url 'edit_course' slug=course.slug %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit subject' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                     {% if request.user.is_superuser or request.user.is_school_admin %}
                                         {% if course.id not in course_teachers %}
-                                        <button type="button" class="btn btn-sm btn-outline-clean me-1" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#assignTeacherModal{{ course.id }}"
-                                                title="{% trans 'Assign Teacher' %}">
-                                            <i class="fas fa-user-plus text-success"></i>
+                                        <button type="button" class="ac-icon-btn ac-icon-btn-success" data-bs-toggle="modal" data-bs-target="#assignTeacherModal{{ course.id }}" title="{% trans 'Assign teacher' %}" aria-label="{% trans 'Assign teacher' %}">
+                                            <i class="fas fa-user-plus" aria-hidden="true"></i>
                                         </button>
                                         {% endif %}
-                                        <button type="button" class="btn btn-sm btn-outline-clean" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#deleteSubjectModal{{ course.id }}"
-                                                title="{% trans 'Delete' %}">
-                                            <i class="fas fa-trash text-danger"></i>
+                                        <button type="button" class="ac-icon-btn is-danger" data-bs-toggle="modal" data-bs-target="#deleteSubjectModal{{ course.id }}" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete subject' %}">
+                                            <i class="fas fa-trash-can" aria-hidden="true"></i>
                                         </button>
                                     {% endif %}
                                 </div>
@@ -103,92 +91,159 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
 
-    <!-- Modals (Assignment and Deletion) -->
-    {% if request.user.is_superuser or request.user.is_school_admin %}
-        {% for course in courses %}
-            <!-- Teacher Assignment Modal -->
-            {% if course.id not in course_teachers %}
-            <div class="modal fade" id="assignTeacherModal{{ course.id }}" tabindex="-1">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">{% trans 'Assign Teacher to' %} {{  course.title }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            {% if request.user.is_superuser or request.user.is_school_admin %}
+                {% for course in courses %}
+                    {% if course.id not in course_teachers %}
+                    <div class="modal fade" id="assignTeacherModal{{ course.id }}" tabindex="-1" aria-labelledby="assignTeacherLabel{{ course.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content ac-modal">
+                                <div class="modal-header">
+                                    <div>
+                                        <p class="ac-modal-eyebrow">{% trans 'Teacher assignment' %}</p>
+                                        <h5 class="modal-title" id="assignTeacherLabel{{ course.id }}">{% trans 'Assign teacher' %}</h5>
+                                        <p class="ac-modal-subtitle">{{ course.title }}</p>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+                                </div>
+                                <form method="post" action="{% url 'course_allocation' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="courses" value="{{ course.id }}">
+                                    <div class="modal-body">
+                                        <label class="ac-field-label" for="teacher-{{ course.id }}">{% trans 'Select teacher' %} ({{ division_name }})</label>
+                                        <select name="teacher" id="teacher-{{ course.id }}" class="form-select ac-select" required>
+                                            <option value="">{% trans 'Select a teacher' %}</option>
+                                            {% for teacher in division_teachers %}
+                                            <option value="{{ teacher.id }}">
+                                                {{ teacher.get_full_name }}{% if teacher.assigned_level %} ({% trans 'Class Teacher:' %} {{ teacher.assigned_level }}){% endif %}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <p class="ac-help">{% blocktrans with division=division_name %}Only teachers in {{ division }} are shown.{% endblocktrans %}</p>
+                                    </div>
+                                    <div class="modal-footer ac-modal-footer">
+                                        <button type="button" class="ac-btn ac-btn-ghost" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+                                        <button type="submit" class="ac-btn ac-btn-primary">{% trans 'Assign teacher' %}</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
-                        <form method="post" action="{% url 'course_allocation' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="courses" value="{{ course.id }}">
-                            <div class="modal-body">
-                                <div class="mb-3">
-                                    <label class="form-label">{% trans 'Select Teacher' %} ({{ division_name }})</label>
-                                    <select name="teacher" class="form-select" required>
-                                        <option value="">{% trans '-- Select Teacher --' %}</option>
-                                        {% for teacher in division_teachers %}
-                                        <option value="{{ teacher.id }}">
-                                            {{ teacher.get_full_name }}
-                                            {% if teacher.assigned_level %}
-                                            ({% trans 'Class Teacher:' %} {{ teacher.assigned_level }})
-                                            {% endif %}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                    <small class="text-muted">
-                                        {% trans 'Only teachers in' %} {{ division_name }} {% trans 'are shown' %}
-                                    </small>
+                    </div>
+                    {% endif %}
+
+                    <div class="modal fade" id="deleteSubjectModal{{ course.id }}" tabindex="-1" aria-labelledby="deleteSubjectLabel{{ course.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content ac-modal">
+                                <div class="modal-header">
+                                    <div>
+                                        <p class="ac-modal-eyebrow ac-danger-text">{% trans 'Confirm deletion' %}</p>
+                                        <h5 class="modal-title" id="deleteSubjectLabel{{ course.id }}">{% trans 'Delete subject' %}</h5>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="ac-confirm-text">{% blocktrans with title=course.title %}You are about to delete <strong>{{ title }}</strong>.{% endblocktrans %}</p>
+                                    <p class="ac-confirm-warning">{% trans 'This action cannot be undone and will remove related student scores for this subject.' %}</p>
+                                </div>
+                                <div class="modal-footer ac-modal-footer">
+                                    <button type="button" class="ac-btn ac-btn-ghost" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
+                                    <a href="{% url 'delete_course' slug=course.slug %}" class="ac-btn ac-btn-danger">{% trans 'Delete subject' %}</a>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans 'Cancel' %}</button>
-                                <button type="submit" class="btn btn-primary">{% trans 'Assign Teacher' %}</button>
-                            </div>
-                        </form>
+                        </div>
                     </div>
-                </div>
-            </div>
+                {% endfor %}
             {% endif %}
 
-            <!-- Delete Confirmation Modal -->
-            <div class="modal fade" id="deleteSubjectModal{{ course.id }}" tabindex="-1">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content border-0 shadow">
-                        <div class="modal-header bg-danger text-white border-0">
-                            <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>{% trans 'Confirm Deletion' %}</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body text-center py-4">
-                            <h4 class="mb-3">{% trans 'Are you sure?' %}</h4>
-                            <p class="text-muted mb-0">{% trans 'You are about to delete' %} <strong>{{ course.title }}</strong>.</p>
-                            <p class="text-danger small">{% trans 'This action cannot be undone and will remove all student scores for this subject.' %}</p>
-                        </div>
-                        <div class="modal-footer border-0 justify-content-center pb-4">
-                            <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">{% trans 'No, Cancel' %}</button>
-                            <a href="{% url 'delete_course' slug=course.slug %}" class="btn btn-danger px-4">
-                                {% trans 'Yes, Delete Subject' %}
-                            </a>
-                        </div>
-                    </div>
+            {% else %}
+            <div class="ac-empty">
+                <div class="ac-empty-icon" aria-hidden="true"><i class="fas fa-book-open"></i></div>
+                <div>
+                    <h3>{% blocktrans with level=level_name %}No subjects yet for {{ level }}{% endblocktrans %}</h3>
+                    <p>{% trans 'Add subjects to this class level to get started.' %}</p>
+                    {% if request.user.is_superuser or request.user.is_school_admin %}
+                    <a class="ac-inline-link" href="{% url 'add_subject_to_level' level_code=level_code %}">{% trans 'Add the first subject' %}</a>
+                    {% endif %}
                 </div>
             </div>
-        {% endfor %}
-    {% endif %}
-
-    {% else %}
-    <!-- Empty State -->
-    <div class="card shadow-sm border-0">
-        <div class="card-body text-center py-5">
-            <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
-            <h4>{% trans 'No subjects yet for' %} {{ level_name }}</h4>
-            <p class="text-muted">{% trans 'Add subjects to this class level to get started' %}</p>
-            {% if request.user.is_superuser or request.user.is_school_admin %}
-            <a href="{% url 'add_subject_to_level' level_code=level_code %}" class="btn btn-primary mt-2">
-                <i class="fas fa-plus me-2"></i>{% trans 'Add First Subject' %}
-            </a>
             {% endif %}
         </div>
+    </section>
+
+    <div class="ac-footer-link">
+        <a href="{% url 'programs' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to classes & subjects' %}</a>
     </div>
-    {% endif %}
-</div>
+</main>
+
+<style>
+    .ac-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ac-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ac-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ac-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ac-eyebrow, .ac-panel-eyebrow, .ac-modal-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ac-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ac-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ac-heading-actions { display: flex; gap: 10px; flex-shrink: 0; }
+    .ac-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .ac-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ac-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ac-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); border-color: transparent; }
+    .ac-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .ac-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+    .ac-btn-danger:hover { background: #991b1b; border-color: #991b1b; color: #fff; }
+    .ac-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ac-panel-header { padding: 22px 24px 0; }
+    .ac-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .ac-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ac-count { flex-shrink: 0; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .ac-panel-body { padding: 20px 24px 24px; }
+    .ac-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ac-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 860px; }
+    .ac-table th, .ac-table td { padding: 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .ac-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ac-table tbody tr:hover { background: #fafcff; }
+    .ac-table tbody tr:last-child td { border-bottom: 0; }
+    .ac-col-num { width: 52px; color: #64748b; }
+    .ac-col-action { white-space: nowrap; text-align: right; }
+    .ac-title-cell { min-width: 220px; }
+    .ac-link-strong { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .ac-link-strong:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .ac-code { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .ac-badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; margin-right: 6px; }
+    .ac-badge-core { background: #edf4ff; color: #1d4ed8; }
+    .ac-badge-elective { background: #f3f7fb; color: #475569; border: 1px solid #e2e8f0; }
+    .ac-teacher-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ac-teacher-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 999px; background: #f8fafc; border: 1px solid #e6edf5; color: #334155; font-size: .76rem; font-weight: 600; }
+    .ac-teacher-chip i { color: #64748b; font-size: .7rem; }
+    .ac-unassigned { display: inline-flex; align-items: center; gap: 8px; color: #9a6700; font-size: .8rem; font-weight: 600; }
+    .ac-muted { color: #94a3b8; }
+    .ac-row-actions { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .ac-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #dbe5f1; background: #fff; color: #475569; text-decoration: none; font-size: .76rem; cursor: pointer; }
+    .ac-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ac-icon-btn-success:hover { border-color: #bfe0ca; color: #166534; background: #f4fbf7; }
+    .ac-icon-btn.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .ac-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .ac-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .ac-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ac-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    .ac-inline-link { display: inline-block; margin-top: 10px; color: var(--ds-accent, #2563eb); font-weight: 600; font-size: .84rem; text-decoration: none; }
+    .ac-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-footer-link { margin-top: 20px; }
+    .ac-footer-link a { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-size: .86rem; font-weight: 600; text-decoration: none; }
+    .ac-footer-link a:hover { color: var(--ds-accent, #2563eb); }
+    .ac-modal { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 12px; }
+    .ac-modal .modal-header { padding: 20px 22px 0; border-bottom: 0; align-items: flex-start; }
+    .ac-modal .modal-body { padding: 18px 22px; }
+    .ac-modal .modal-title { color: var(--ds-brand, #172554); font-weight: 700; font-size: 1.1rem; }
+    .ac-modal-subtitle { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; }
+    .ac-modal-footer { padding: 0 22px 22px; border-top: 0; gap: 10px; }
+    .ac-field-label { display: inline-block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .ac-select { min-height: 44px; border-radius: 8px; border-color: #cfd9e5; }
+    .ac-help { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.6; }
+    .ac-danger-text { color: #b42318; }
+    .ac-confirm-text { margin: 0; color: #334155; font-size: .92rem; line-height: 1.7; }
+    .ac-confirm-warning { margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: #fff7f7; border: 1px solid #f2d6d6; color: #991b1b; font-size: .82rem; line-height: 1.65; }
+    @media (max-width: 767.98px) { .ac-page { padding: 10px 0 40px; } .ac-heading { flex-direction: column; align-items: stretch; } .ac-btn { justify-content: center; } .ac-panel-header-row { flex-direction: column; } .ac-modal-footer { flex-direction: column-reverse; } }
+</style>
 {% endblock content %}

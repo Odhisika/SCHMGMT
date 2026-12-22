@@ -1,184 +1,228 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Attendance' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Attendance' %}</li>
-    </ol>
-</nav>
+<main class="at-page">
+    <nav class="at-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Attendance' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-clipboard-check"></i> {% trans 'Attendance Dashboard' %}</div>
-<br>
+    <header class="at-heading">
+        <div>
+            <p class="at-eyebrow">{% trans 'Attendance' %}</p>
+            <h1><i class="fas fa-clipboard-check" aria-hidden="true"></i>{% trans 'Attendance dashboard' %}</h1>
+            <p class="at-intro">{% trans 'Mark daily registers, review recent sessions, and open attendance reports.' %}</p>
+        </div>
+        <a href="{% url 'attendance:reports' %}" class="at-btn at-btn-secondary"><i class="fas fa-chart-column" aria-hidden="true"></i>{% trans 'View reports' %}</a>
+    </header>
 
+    {% if current_term %}
+    <div class="at-notice" role="status">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span>{% trans 'Current term' %}: <strong>{{ current_term }}</strong></span>
+    </div>
+    {% endif %}
 
-{% if current_term %}
-<div class="alert-info-clean">
-    <i class="fas fa-info-circle"></i> {% trans 'Current Term' %}: <strong>{{ current_term }}</strong>
-</div>
-{% endif %}
+    {% if user.is_superuser or user.is_school_admin %}
+    <div class="at-notice at-notice-muted" role="status">
+        <i class="fas fa-eye" aria-hidden="true"></i>
+        <span>{% trans 'Administrators can view attendance records. Registers are marked by teachers who teach the class.' %}</span>
+    </div>
+    {% endif %}
 
-{% if user.is_superuser or user.is_school_admin %}
-<div class="alert alert-info d-flex align-items-start gap-2">
-    <i class="fas fa-eye mt-1"></i>
-    <div>{% trans 'Administrators can view attendance records. Registers are marked by teachers who teach the class.' %}</div>
-</div>
-{% endif %}
+    <section class="at-stats" aria-label="{% trans 'Attendance summary' %}">
+        <div class="at-stat">
+            <span class="at-stat-label">{% trans 'Marked today' %}</span>
+            <span class="at-stat-value">{{ today_sessions.count }}</span>
+        </div>
+        <div class="at-stat">
+            <span class="at-stat-label">{% trans 'Pending classes' %}</span>
+            <span class="at-stat-value">{{ pending_levels|length }}</span>
+        </div>
+    </section>
 
-<div class="row users-count mb-4">
-    <div class="col-6 col-md-3 mb-3">
-        <div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-            <h3><i class="fas fa-check-circle text-success"></i></h3>
-            <div class="text-right">
-                {% trans 'Marked Today' %}
-                <h2 class="text-dark">{{ today_sessions.count }}</h2>
+    {% if pending_levels %}
+    <section class="at-panel">
+        <div class="at-panel-header">
+            <div>
+                <p class="at-panel-eyebrow">{% trans 'Action needed' %}</p>
+                <h2>{% trans 'Classes to mark today' %}</h2>
             </div>
         </div>
-    </div>
-    <div class="col-6 col-md-3 mb-3">
-        <div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-            <h3><i class="fas fa-clock text-warning"></i></h3>
-            <div class="text-right">
-                {% trans 'Pending Classes' %}
-                <h2 class="text-dark">{{ pending_levels|length }}</h2>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% if pending_levels %}
-<div class="card-clean">
-    <div class="card-header-clean">
-        <h3>{% trans 'Classes to Mark Today' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        <div class="row">
-            {% for code, name in pending_levels %}
-            <div class="col-6 col-md-3 mb-3">
-                <a href="{% url 'attendance:mark_attendance' level=code %}?date={{ today|date:'Y-m-d' }}" style="text-decoration: none;">
-                    <div class="card-clean p-3 text-center h-100 d-flex align-items-center justify-content-center shadow" style="margin-bottom: 0; min-height: 80px; transition: transform 0.2s;">
-                        <h5 class="m-0" style="color: #202124; font-weight: 600;">{{ name }}</h5>
-                    </div>
+        <div class="at-panel-body">
+            <div class="at-class-grid">
+                {% for code, name in pending_levels %}
+                <a href="{% url 'attendance:mark_attendance' level=code %}?date={{ today|date:'Y-m-d' }}" class="at-class-card">
+                    <span class="at-class-name">{{ name }}</span>
+                    <span class="at-class-meta">{% trans 'Open register' %} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                 </a>
+                {% endfor %}
             </div>
-            {% endfor %}
         </div>
-    </div>
-</div>
-{% endif %}
+    </section>
+    {% endif %}
 
-{% if marking_levels %}
-<div class="card-clean">
-    <div class="card-header-clean">
-        <h3>{% trans 'Mark or Backfill Attendance' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        <form method="get" action="{% url 'attendance:dashboard' %}" class="row g-2 align-items-end">
-            <div class="col-12 col-md-6">
-                <label for="backfill-level" class="form-label small text-muted">{% trans 'Class' %}</label>
-                <select id="backfill-level" name="level" class="form-select" required>
-                    {% for code, name in marking_levels %}
-                    <option value="{{ code }}">{{ name }}</option>
-                    {% endfor %}
-                </select>
+    {% if marking_levels %}
+    <section class="at-panel">
+        <div class="at-panel-header">
+            <div>
+                <p class="at-panel-eyebrow">{% trans 'Mark or backfill' %}</p>
+                <h2>{% trans 'Mark or backfill attendance' %}</h2>
             </div>
-            <div class="col-8 col-md-4">
-                <label for="backfill-date" class="form-label small text-muted">{% trans 'Date' %}</label>
-                <input id="backfill-date" type="date" name="date" class="form-control"
-                       value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
-            </div>
-            <div class="col-4 col-md-2">
-                <button class="btn btn-primary w-100" type="submit">
-                    <i class="fas fa-pen-to-square"></i> {% trans 'Open' %}
-                </button>
-            </div>
-        </form>
-        <p class="small text-muted mb-0 mt-2">
-            {% trans "If the class teacher was absent or the system was unavailable, choose the missed date and mark the register. Late entries record who marked them and when." %}
-        </p>
-    </div>
-</div>
-{% endif %}
+        </div>
+        <div class="at-panel-body">
+            <form method="get" action="{% url 'attendance:dashboard' %}" class="at-form-row">
+                <div class="at-field">
+                    <label for="backfill-level" class="at-label">{% trans 'Class' %}</label>
+                    <select id="backfill-level" name="level" class="at-input" required>
+                        {% for code, name in marking_levels %}
+                        <option value="{{ code }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="at-field">
+                    <label for="backfill-date" class="at-label">{% trans 'Date' %}</label>
+                    <input id="backfill-date" type="date" name="date" class="at-input"
+                           value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
+                </div>
+                <div class="at-field at-field-action">
+                    <button class="at-btn at-btn-primary" type="submit">
+                        <i class="fas fa-pen-to-square" aria-hidden="true"></i>{% trans 'Open register' %}
+                    </button>
+                </div>
+            </form>
+            <p class="at-help">{% trans "If the class teacher was absent or the system was unavailable, choose the missed date and mark the register. Late entries record who marked them and when." %}</p>
+        </div>
+    </section>
+    {% endif %}
 
-<div class="card-clean">
-    <div class="card-header-clean">
-        <h3>{% trans 'Recent Attendance Sessions' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        {% if recent_sessions %}
-        <div class="table-responsive table-shadow">
-            <table class="table table-bordered table-striped table-hover mb-0">
-                <thead class="bg-light">
+    <section class="at-panel">
+        <div class="at-panel-header at-panel-header-row">
+            <div>
+                <p class="at-panel-eyebrow">{% trans 'History' %}</p>
+                <h2>{% trans 'Recent attendance sessions' %}</h2>
+            </div>
+        </div>
+        <div class="at-table-wrap">
+            {% if recent_sessions %}
+            <table class="at-table">
+                <thead>
                     <tr>
-                        <th class="text-center">#</th>
-                        <th>{% trans 'Date' %}</th>
-                        <th>{% trans 'Class' %}</th>
-                        <th class="text-center">{% trans 'Present' %}</th>
-                        <th class="text-center">{% trans 'Absent' %}</th>
-                        <th>{% trans 'Marked By' %}</th>
-                        <th class="text-center">{% trans 'Actions' %}</th>
+                        <th scope="col" class="at-col-num">#</th>
+                        <th scope="col">{% trans 'Date' %}</th>
+                        <th scope="col">{% trans 'Class' %}</th>
+                        <th scope="col" class="at-col-center">{% trans 'Present' %}</th>
+                        <th scope="col" class="at-col-center">{% trans 'Absent' %}</th>
+                        <th scope="col">{% trans 'Marked by' %}</th>
+                        <th scope="col" class="at-col-action">{% trans 'Action' %}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for session in recent_sessions %}
                     <tr>
-                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td class="at-col-num">{{ forloop.counter }}</td>
                         <td>
-                            {{ session.date|date:"M d, Y" }}
+                            <span class="at-strong">{{ session.date|date:"M d, Y" }}</span>
                             {% if session.was_marked_late %}
-                            <span class="badge bg-warning text-dark ms-1" title="{% trans 'This register was filled in after the attendance date.' %}">{% trans 'Late entry' %}</span>
+                            <span class="at-pill at-pill-warn" title="{% trans 'This register was filled in after the attendance date.' %}">{% trans 'Late entry' %}</span>
                             {% endif %}
                         </td>
+                        <td>{{ session }}</td>
+                        <td class="at-col-center"><span class="at-pill at-pill-good">{{ session.present_count }}</span></td>
+                        <td class="at-col-center"><span class="at-pill at-pill-bad">{{ session.absent_count }}</span></td>
                         <td>
-                            <div style="font-weight: 500;">{{ session }}</div>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge-clean badge-success" style="min-width: 40px;">{{ session.present_count }}</span>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge-clean badge-danger" style="min-width: 40px;">{{ session.absent_count }}</span>
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <div class="avatar-sm me-2 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
-                                    <i class="fas fa-user-edit text-secondary" style="font-size: 12px;"></i>
-                                </div>
-                                <div>
-                                    <div>{{ session.marked_by.get_full_name }}</div>
-                                    <div class="small text-muted">{{ session.marked_at|date:"M d, Y H:i" }}</div>
-                                </div>
+                            <div class="at-marked-by">
+                                <span class="at-strong">{{ session.marked_by.get_full_name }}</span>
+                                <span class="at-muted">{{ session.marked_at|date:"M d, Y H:i" }}</span>
                             </div>
                         </td>
-                        <td class="text-center">
-                            <a href="{% url 'attendance:mark_attendance' level=session.level %}?date={{ session.date|date:'Y-m-d' }}" class="btn btn-sm btn-outline-clean" title="{% if user.is_superuser or user.is_school_admin %}{% trans 'View Session' %}{% else %}{% trans 'View/Edit Session' %}{% endif %}">
-                                <i class="fas fa-eye text-primary"></i>
+                        <td class="at-col-action">
+                            <a href="{% url 'attendance:mark_attendance' level=session.level %}?date={{ session.date|date:'Y-m-d' }}" class="at-icon-btn" title="{% if user.is_superuser or user.is_school_admin %}{% trans 'View session' %}{% else %}{% trans 'View/edit session' %}{% endif %}">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                <span class="visually-hidden">{% trans 'View' %}</span>
                             </a>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <div class="at-empty">
+                <div class="at-empty-icon"><i class="fas fa-clipboard" aria-hidden="true"></i></div>
+                <p class="at-empty-title">{% trans 'No attendance records yet' %}</p>
+                <p class="at-empty-text">{% trans 'Marked attendance sessions will appear here.' %}</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon"><i class="fas fa-clipboard"></i></div>
-            <p class="empty-state-text">{% trans 'No attendance records yet' %}</p>
-        </div>
-        {% endif %}
-    </div>
-</div>
+    </section>
+</main>
 
-<div style="margin-top: 20px;">
-    <a href="{% url 'attendance:reports' %}" class="btn-outline-clean">
-        <i class="fas fa-chart-bar"></i> {% trans 'View Reports' %}
-    </a>
-</div>
-
+<style>
+    .at-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .at-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .at-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .at-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .at-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .at-eyebrow, .at-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .at-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem,4vw,2.35rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .at-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .at-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .94rem; line-height: 1.7; max-width: 720px; }
+    .at-notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 13px 15px; border: 1px solid #dbe8fb; border-radius: 8px; background: #f7faff; color: #475569; font-size: .84rem; line-height: 1.65; }
+    .at-notice i { color: #4b7dc2; margin-top: 2px; flex-shrink: 0; }
+    .at-notice-muted { border-color: #e2e8f0; background: #f8fafc; }
+    .at-notice-muted i { color: #64748b; }
+    .at-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 16px; margin: 20px 0; }
+    .at-stat { padding: 18px 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; }
+    .at-stat-label { display: block; margin-bottom: 6px; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .at-stat-value { display: block; color: var(--ds-brand, #172554); font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+    .at-panel { margin-bottom: 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .at-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .at-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .at-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .at-panel-body { padding: 22px; }
+    .at-class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .at-class-card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 92px; padding: 16px; border: 1px solid #dbe5f1; border-radius: 10px; background: #fcfdff; text-decoration: none; transition: border-color .15s ease, background .15s ease; }
+    .at-class-card:hover { border-color: #bfd4f5; background: #f7faff; }
+    .at-class-name { color: var(--ds-brand, #172554); font-size: .94rem; font-weight: 700; line-height: 1.35; }
+    .at-class-meta { color: #2563eb; font-size: .76rem; font-weight: 600; }
+    .at-form-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr) auto; gap: 14px; align-items: end; }
+    .at-field { min-width: 0; }
+    .at-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .at-input { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; }
+    .at-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .at-help { margin: 14px 0 0; color: #64748b; font-size: .8rem; line-height: 1.7; max-width: 860px; }
+    .at-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .at-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .at-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .at-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .at-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .at-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .at-table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; }
+    .at-table th, .at-table td { padding: 13px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .85rem; }
+    .at-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .at-table tbody tr:hover { background: #fafcff; }
+    .at-table tbody tr:last-child td { border-bottom: 0; }
+    .at-col-num { width: 56px; text-align: center !important; color: #94a3b8; }
+    .at-col-center { text-align: center !important; }
+    .at-col-action { width: 80px; text-align: right !important; }
+    .at-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .at-muted { color: #64748b; font-size: .78rem; }
+    .at-marked-by { display: flex; flex-direction: column; gap: 2px; }
+    .at-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .at-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .at-pill-bad { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+    .at-pill-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; margin-left: 6px; }
+    .at-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid #dbe5f1; color: #475569; background: #fff; text-decoration: none; }
+    .at-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .at-empty { padding: 42px 24px; text-align: center; }
+    .at-empty-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #f3f6fa; color: #7b8ea8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+    .at-empty-title { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .at-empty-text { margin: 6px 0 0; color: #64748b; font-size: .84rem; }
+    @media (max-width: 900px) { .at-form-row { grid-template-columns: 1fr; } .at-stats { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 767.98px) { .at-page { padding: 10px 0 40px; } .at-stats { grid-template-columns: 1fr; } .at-btn { width: 100%; } .at-field-action .at-btn { width: 100%; } }
+</style>
 {% endblock %}

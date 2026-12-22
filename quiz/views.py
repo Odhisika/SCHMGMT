@@ -56,7 +56,9 @@ class QuizCreateView(CreateView):
 
     def get_initial(self):
         initial = super().get_initial()
-        course = get_object_or_404(Course, slug=self.kwargs["slug"])
+        course = get_object_or_404(
+            Course, slug=self.kwargs["slug"], school=self.request.school
+        )
         
         # Access check: Ensure teacher can create quizzes for this course
         if not (self.request.user.is_superuser or self.request.user.is_school_admin):
@@ -69,11 +71,15 @@ class QuizCreateView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["course"] = get_object_or_404(Course, slug=self.kwargs["slug"])
+        context["course"] = get_object_or_404(
+            Course, slug=self.kwargs["slug"], school=self.request.school
+        )
         return context
 
     def form_valid(self, form):
-        course = get_object_or_404(Course, slug=self.kwargs["slug"])
+        course = get_object_or_404(
+            Course, slug=self.kwargs["slug"], school=self.request.school
+        )
         
         # Double-check division access before saving
         if not (self.request.user.is_superuser or self.request.user.is_school_admin):
@@ -96,7 +102,10 @@ class QuizUpdateView(UpdateView):
     template_name = "quiz/quiz_form.html"
 
     def get_object(self, queryset=None):
-        return get_object_or_404(Quiz, pk=self.kwargs["pk"])
+        _, quiz = _get_manageable_quiz(
+            self.request, self.kwargs["slug"], self.kwargs["pk"]
+        )
+        return quiz
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -112,10 +121,12 @@ class QuizUpdateView(UpdateView):
 @login_required
 @lecturer_required
 def quiz_delete(request, slug, pk):
-    quiz = get_object_or_404(Quiz, pk=pk)
+    course, quiz = _get_manageable_quiz(request, slug, pk)
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
     quiz.delete()
     messages.success(request, "Quiz successfully deleted.")
-    return redirect("quiz_index", slug=slug)
+    return redirect("quiz_index", slug=course.slug)
 
 
 @login_required
@@ -125,7 +136,10 @@ def quiz_toggle_draft(request, pk):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
     
-    quiz = get_object_or_404(Quiz, pk=pk)
+    quiz = get_object_or_404(Quiz, pk=pk, course__school=request.school)
+    if not (request.user.is_superuser or request.user.is_school_admin):
+        if not request.user.can_access_level(quiz.course.level):
+            raise PermissionDenied("You cannot manage this quiz.")
     was_draft = quiz.draft
     quiz.draft = not quiz.draft
     quiz.save(update_fields=['draft'])
@@ -203,10 +217,13 @@ def quiz_list(request, slug):
     
     quiz_list_data = []
     for quiz in quizzes:
+        question_count = quiz.question_set.count()
         is_available = quiz.is_available()
         is_expired = quiz.is_expired()
         has_completed = quiz.pk in completed_sitting_ids
         status = _get_quiz_status(quiz)
+        if status == "active" and question_count == 0:
+            status = "unconfigured"
         
         # Get student's best sitting for this quiz if they've completed attempts
         best_sitting = None
@@ -223,6 +240,8 @@ def quiz_list(request, slug):
             'time_until_available': quiz.time_until_available(),
             'time_until_expires': quiz.time_until_expires(),
             'status': status,
+            'question_count': question_count,
+            'has_questions': question_count > 0,
         })
     
     return render(
@@ -236,13 +255,24 @@ def quiz_list(request, slug):
 @login_required
 def quiz_review(request, pk, slug):
     """Read-only review view for expired quizzes or completed attempts."""
-    quiz = get_object_or_404(Quiz, slug=slug)
-    course = get_object_or_404(Course, pk=pk)
+    course = get_object_or_404(Course, pk=pk, school=request.school)
+    quiz = get_object_or_404(Quiz, slug=slug, course=course)
 
-    # Only allow review if quiz is expired OR student has completed it
+    if not request.user.is_student:
+        messages.error(request, "Quiz attempts and review are for students.")
+        return redirect("quiz_index", slug=course.slug)
+
+    from result.models import TakenCourse
+    if not TakenCourse.objects.filter(
+        student__student=request.user, course=course
+    ).exists():
+        messages.error(request, "You must be enrolled in this course to review its quizzes.")
+        return redirect("home")
+
+    # Show the student's best completed attempt when they are allowed retries.
     sitting = Sitting.objects.filter(
         user=request.user, quiz=quiz, course=course, complete=True
-    ).first()
+    ).order_by("-current_score", "-end", "-pk").first()
 
     if not quiz.is_expired() and not sitting:
         # Quiz still active — redirect to take it
@@ -251,12 +281,7 @@ def quiz_review(request, pk, slug):
         messages.warning(request, "This quiz is not yet available for review.")
         return redirect("quiz_index", slug=course.slug)
 
-    # Determine whether to show correct answers
-    show_answers = False
-    if quiz.show_correct_answers_after:
-        show_answers = now() >= quiz.show_correct_answers_after
-    elif quiz.allow_review_after_submission and sitting:
-        show_answers = True
+    show_answers = quiz.can_show_correct_answers()
 
     questions_with_answers = []
     if sitting:
@@ -278,7 +303,17 @@ def quiz_review(request, pk, slug):
 @login_required
 def quiz_attempt_history(request, slug):
     """Student's quiz attempt history for a course."""
-    course = get_object_or_404(Course, slug=slug)
+    if not request.user.is_student:
+        messages.error(request, "Quiz attempt history is for students.")
+        return redirect("home")
+
+    course = get_object_or_404(Course, slug=slug, school=request.school)
+    from result.models import TakenCourse
+    if not TakenCourse.objects.filter(
+        student__student=request.user, course=course
+    ).exists():
+        messages.error(request, "You must be enrolled in this course to view its quiz history.")
+        return redirect("home")
     
     sittings = Sitting.objects.filter(
         user=request.user,
@@ -299,8 +334,11 @@ def quiz_results(request, slug, pk):
     Teacher view: Shows all student scores for a specific quiz.
     Groups multiple attempts per student and shows best score.
     """
-    course = get_object_or_404(Course, slug=slug)
-    quiz = get_object_or_404(Quiz, pk=pk)
+    course = get_object_or_404(Course, slug=slug, school=request.school)
+    quiz = get_object_or_404(Quiz, pk=pk, course=course)
+    if not (request.user.is_superuser or request.user.is_school_admin):
+        if not request.user.can_access_level(course.level):
+            raise PermissionDenied("You cannot view results for this course.")
 
     # All completed sittings for this quiz
     all_sittings = Sitting.objects.filter(
@@ -481,7 +519,7 @@ QUESTION_TYPE_FORMS = {
 
 def _get_manageable_quiz(request, slug, quiz_id):
     """Return the course/quiz pair, enforcing course-level access."""
-    course = get_object_or_404(Course, slug=slug)
+    course = get_object_or_404(Course, slug=slug, school=request.school)
     quiz = get_object_or_404(Quiz, pk=quiz_id, course=course)
 
     if not (request.user.is_superuser or request.user.is_school_admin):
@@ -711,11 +749,28 @@ class QuizMarkingDetail(DetailView):
     model = Sitting
     template_name = "quiz/quiz_marking_detail.html"
 
+    def get_queryset(self):
+        queryset = Sitting.objects.filter(
+            complete=True, course__school=self.request.school
+        )
+        if not (
+            self.request.user.is_superuser
+            or self.request.user.is_school_admin
+        ):
+            queryset = queryset.filter(
+                quiz__course__allocated_course__teacher=self.request.user
+            )
+        return queryset
+
     def post(self, request, *args, **kwargs):
         sitting = self.get_object()
         question_id = request.POST.get("qid")
         if question_id:
-            question = Question.objects.get_subclass(id=int(question_id))
+            question = get_object_or_404(
+                Question.objects.select_subclasses(),
+                id=int(question_id),
+                quiz=sitting.quiz,
+            )
             if int(question_id) in sitting.get_incorrect_questions:
                 sitting.remove_incorrect_question(question)
             else:
@@ -740,40 +795,96 @@ class QuizTake(FormView):
     result_template_name = "quiz/result.html"
 
     def dispatch(self, request, *args, **kwargs):
-        self.quiz = get_object_or_404(Quiz, slug=self.kwargs["slug"])
-        self.course = get_object_or_404(Course, pk=self.kwargs["pk"])
+        self.course = get_object_or_404(
+            Course, pk=self.kwargs["pk"], school=request.school
+        )
+        self.quiz = get_object_or_404(
+            Quiz, slug=self.kwargs["slug"], course=self.course
+        )
 
-        # Block students from draft quizzes even via direct URL
-        if request.user.is_student and self.quiz.draft:
+        # Quiz attempts are reserved for students. Enforce this before any
+        # sitting is created or an answer can be processed on GET or POST.
+        if not request.user.is_student:
+            messages.error(request, "Only students can take quizzes.")
+            return redirect("quiz_index", slug=self.course.slug)
+
+        from result.models import TakenCourse
+        if not TakenCourse.objects.filter(
+            student__student=request.user, course=self.course
+        ).exists():
+            messages.error(request, "You must be enrolled in this course to take its quizzes.")
+            return redirect("home")
+
+        # A draft is never student-accessible, including through a stale URL.
+        if self.quiz.draft:
             messages.error(request, "This quiz is not available.")
             return redirect("quiz_index", slug=self.course.slug)
-        
-        # Check if quiz is available
-        if not self.quiz.is_available():
-            if request.user.is_student:
-                # Expired quiz → redirect to review
-                if self.quiz.is_expired():
-                    return redirect("quiz_review", pk=self.course.pk, slug=self.quiz.slug)
-                if self.quiz.available_from and now() < self.quiz.available_from:
-                    messages.warning(
-                        request,
-                        f"This quiz is not yet available. It will open on {self.quiz.available_from.strftime('%B %d, %Y at %I:%M %p')}."
-                    )
-                else:
-                    messages.warning(request, "This quiz is no longer available.")
-                return redirect("quiz_index", slug=self.course.slug)
+
+        existing_sitting = Sitting.objects.filter(
+            user=request.user,
+            quiz=self.quiz,
+            course=self.course,
+            complete=False,
+        ).order_by("start", "pk").first()
+
+        # Closing time is a hard deadline. Preserve any answers already given,
+        # complete the attempt, and take the student to review.
+        if self.quiz.is_expired():
+            if existing_sitting:
+                existing_sitting.mark_quiz_complete()
+            completed_sitting = Sitting.objects.filter(
+                user=request.user,
+                quiz=self.quiz,
+                course=self.course,
+                complete=True,
+            ).exists()
+            if completed_sitting:
+                return redirect(
+                    "quiz_review", pk=self.course.pk, slug=self.quiz.slug
+                )
+            messages.warning(request, "This quiz has closed.")
+            return redirect("quiz_index", slug=self.course.slug)
+
+        # Opening time controls new attempts. A student who already started
+        # may resume if an administrator later moves the opening time.
+        if (
+            self.quiz.available_from
+            and now() < self.quiz.available_from
+            and not existing_sitting
+        ):
+            messages.warning(
+                request,
+                f"This quiz is not yet available. It will open on {self.quiz.available_from.strftime('%B %d, %Y at %I:%M %p')}.",
+            )
+            return redirect("quiz_index", slug=self.course.slug)
         
         if not Question.objects.filter(quiz=self.quiz).exists():
             messages.warning(request, "This quiz has no questions available.")
             return redirect("quiz_index", slug=self.course.slug)
 
-        self.sitting = Sitting.objects.user_sitting(
-            request.user, self.quiz, self.course
-        )
+        if request.method == "POST":
+            # Only process a submission for the exact open sitting that
+            # rendered the form. This prevents browser resubmits from being
+            # applied to another question or a newly created attempt.
+            self.sitting = Sitting.objects.filter(
+                pk=request.POST.get("sitting_id"),
+                user=request.user,
+                quiz=self.quiz,
+                course=self.course,
+                complete=False,
+            ).first()
+            if not self.sitting:
+                messages.info(request, "This answer has already been submitted.")
+                return redirect("quiz_index", slug=self.course.slug)
+        else:
+            self.sitting = Sitting.objects.user_sitting(
+                request.user, self.quiz, self.course
+            )
+
         if not self.sitting:
             messages.info(
                 request,
-                "You have already completed this quiz. Only one attempt is permitted.",
+                "You have used all attempts allowed for this quiz.",
             )
             return redirect("quiz_index", slug=self.course.slug)
         
@@ -784,6 +895,18 @@ class QuizTake(FormView):
             return redirect("quiz_review", pk=self.course.pk, slug=self.quiz.slug)
 
         self.question = self.sitting.get_first_question()
+        if not self.question:
+            self.sitting.mark_quiz_complete()
+            return redirect("quiz_review", pk=self.course.pk, slug=self.quiz.slug)
+
+        if (
+            request.method == "POST"
+            and request.POST.get("question_id") != str(self.question.pk)
+        ):
+            messages.info(request, "The question changed before this answer was processed. Please try again.")
+            return redirect("quiz_take", pk=self.course.pk, slug=self.quiz.slug)
+
+        self.can_reveal_answers = self.quiz.can_show_correct_answers()
         self.progress = self.sitting.progress()
 
         return super().dispatch(request, *args, **kwargs)
@@ -820,12 +943,23 @@ class QuizTake(FormView):
             self.sitting.add_incorrect_question(self.question)
             progress.update_score(self.question, 0, 1)
 
-        if not self.quiz.answers_at_end:
+        if not self.quiz.answers_at_end and self.can_reveal_answers:
+            choices = (
+                self.question.get_choices()
+                if hasattr(self.question, "get_choices")
+                else []
+            )
+            correct_answer = (
+                self.question.get_answers()
+                if isinstance(self.question, FillInTheBlankQuestion)
+                else None
+            )
             self.previous = {
                 "previous_answer": guess,
                 "previous_outcome": is_correct,
                 "previous_question": self.question,
-                "answers": self.question.get_choices(),
+                "answers": choices,
+                "correct_answer": correct_answer,
                 "question_type": {self.question.__class__.__name__: True},
             }
         else:
@@ -887,17 +1021,8 @@ class QuizTake(FormView):
             "previous": getattr(self, "previous", {}),
         }
 
-        if self.quiz.answers_at_end:
+        if self.quiz.answers_at_end and self.quiz.can_show_correct_answers():
             results["questions"] = self.sitting.get_questions(with_answers=True)
             results["incorrect_questions"] = self.sitting.get_incorrect_questions
-
-        if (
-            not self.quiz.exam_paper
-            or self.request.user.is_superuser
-            or self.request.user.is_school_admin
-            or self.request.user.is_lecturer
-            or self.request.user.is_teacher
-        ):
-            self.sitting.delete()
 
         return render(self.request, self.result_template_name, results)

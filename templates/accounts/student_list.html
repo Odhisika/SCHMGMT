@@ -1,92 +1,155 @@
 {% extends 'base.html' %}
 {% load i18n %}
-{% load static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/plain-ui.css' %}">
-{% endblock %}
-
 {% block content %}
+<main class="st-page">
+    <nav class="st-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Students' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Students' %}</li>
-    </ol>
-</nav>
+    <header class="st-heading">
+        <div>
+            <p class="st-eyebrow">{% trans 'Administration' %}</p>
+            <h1><i class="fas fa-user-graduate" aria-hidden="true"></i>{% trans 'Students' %}</h1>
+            <p class="st-intro">{% trans 'Manage student records, admissions, exports, and class placement by division.' %}</p>
+        </div>
+    </header>
 
-{% if request.user.is_superuser or request.user.is_school_admin %}
-<div class="manage-wrap">
-    <a class="btn btn-primary" href="{% url 'add_student' %}"><i class="fas fa-plus"></i>{% trans 'Add Student' %}</a>
-    <a class="btn btn-primary" download="students_list.pdf" href="{% url 'student_list_pdf' %}"><i class="fas fa-download"></i> {% trans 'Download pdf' %}</a>
-    <a class="btn btn-outline-primary" hx-boost="false" download="students.xlsx" href="{% url 'student_export' 'xlsx' %}"><i class="fas fa-file-excel"></i> {% trans 'Export Excel' %}</a>
-    <a class="btn btn-outline-primary" hx-boost="false" download="students.docx" href="{% url 'student_export' 'docx' %}"><i class="fas fa-file-word"></i> {% trans 'Export Word' %}</a>
-    <a class="btn btn-outline-secondary" hx-boost="false" href="{% url 'student_import' %}"><i class="fas fa-file-import"></i> {% trans 'Import Excel' %}</a>
-</div>
-{% endif %}
-
-<p class="title-1"><i class="fas fa-user-graduate"></i>{% trans 'Students' %}</p>
-
-<!-- Select the division first; the filters below apply to that division. -->
-<ul class="nav plain-division-tabs" id="studentDivisionTabs" aria-label="{% trans 'Select division' %}">
-    {% for tab in division_tabs %}
-    <li class="nav-item">
-        <a class="nav-link {% if active_division == tab.key %}active{% endif %}"
-           href="{{ tab.url }}"
-           {% if active_division == tab.key %}aria-current="page"{% endif %}>
-            <i class="{{ tab.icon }} me-2"></i>{% if tab.is_all %}{% trans 'All divisions' %}{% else %}{{ tab.label }}{% endif %}
-        </a>
-    </li>
-    {% endfor %}
-</ul>
-
-<div class="plain-card plain-filter-card mt-3">
-    <div class="card-body">
-        <form method="get" action="" class="row g-3 align-items-end">
-            {{ filter.form.division }}
-            <div class="col-12 col-md-6 col-xl-3">
-                <label class="form-label small text-muted" for="{{ filter.form.name.id_for_label }}">{% trans 'Name' %}</label>
-                {{ filter.form.name }}
-            </div>
-            <div class="col-12 col-md-6 col-xl-2">
-                <label class="form-label small text-muted" for="{{ filter.form.id_no.id_for_label }}">{% trans 'ID No.' %}</label>
-                {{ filter.form.id_no }}
-            </div>
-            <div class="col-12 col-md-6 col-xl-3">
-                <label class="form-label small text-muted" for="{{ filter.form.email.id_for_label }}">{% trans 'Email' %}</label>
-                {{ filter.form.email }}
-            </div>
-            <div class="col-12 col-md-6 col-xl-4">
-                <label class="form-label small text-muted" for="{{ filter.form.program.id_for_label }}">{% trans 'Program' %}</label>
-                {{ filter.form.program }}
-            </div>
-            <div class="col-12 col-md-6 col-xl-2">
-                <label class="form-label small text-muted" for="{{ filter.form.status.id_for_label }}">{% trans 'Status' %}</label>
-                {{ filter.form.status }}
-            </div>
-            <div class="col-12 col-md-6 col-xl-4">
-                <label class="form-label small text-muted" for="{{ filter.form.sub_class.id_for_label }}">{% trans 'Sub-class' %}</label>
-                {{ filter.form.sub_class }}
-                <div class="form-text small">{% trans 'Only sub-classes for the selected division are listed.' %}</div>
-            </div>
-            <div class="col-12 col-md-auto d-flex gap-2">
-                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-sliders me-1"></i>{% trans 'Filter' %}</button>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ clear_filters_url }}">{% trans 'Clear' %}</a>
-            </div>
-        </form>
+    {% if request.user.is_superuser or request.user.is_school_admin %}
+    <div class="st-actions">
+        <a class="st-btn st-btn-primary" href="{% url 'add_student' %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add Student' %}</a>
+        <a class="st-btn st-btn-secondary" download="students_list.pdf" href="{% url 'student_list_pdf' %}"><i class="fas fa-download" aria-hidden="true"></i> {% trans 'Download pdf' %}</a>
+        <a class="st-btn st-btn-secondary" hx-boost="false" download="students.xlsx" href="{% url 'student_export' 'xlsx' %}"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans 'Export Excel' %}</a>
+        <a class="st-btn st-btn-secondary" hx-boost="false" download="students.docx" href="{% url 'student_export' 'docx' %}"><i class="fas fa-file-word" aria-hidden="true"></i> {% trans 'Export Word' %}</a>
+        <a class="st-btn st-btn-ghost" hx-boost="false" href="{% url 'student_import' %}"><i class="fas fa-file-import" aria-hidden="true"></i> {% trans 'Import Excel' %}</a>
     </div>
-</div>
+    {% endif %}
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mt-4">
-    <h2 class="plain-section-title mb-0">
-        {% if active_division %}{{ active_division_label }} {% trans 'students' %}{% else %}{% trans 'All students' %}{% endif %}
-    </h2>
-    <span class="plain-count">{{ active_students|length }} {% trans 'listed' %}</span>
-</div>
+    <section class="st-panel">
+        <div class="st-panel-header">
+            <div>
+                <p class="st-panel-eyebrow">{% trans 'Division' %}</p>
+                <h2>{% trans 'Select division' %}</h2>
+            </div>
+        </div>
+        <div class="st-panel-body">
+            <nav class="st-division-tabs" id="studentDivisionTabs" aria-label="{% trans 'Select division' %}">
+                {% for tab in division_tabs %}
+                <a class="st-division-tab {% if active_division == tab.key %}is-active{% endif %}"
+                   href="{{ tab.url }}"
+                   {% if active_division == tab.key %}aria-current="page"{% endif %}>
+                    <i class="{{ tab.icon }}" aria-hidden="true"></i>{% if tab.is_all %}{% trans 'All divisions' %}{% else %}{{ tab.label }}{% endif %}
+                    <span class="st-tab-count">{{ tab.count }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+        </div>
+    </section>
 
-<div class="plain-card plain-table-card mt-2">
-    {% include 'accounts/snippets/student_table.html' with students=active_students %}
-</div>
+    <section class="st-panel">
+        <div class="st-panel-header">
+            <div>
+                <p class="st-panel-eyebrow">{% trans 'Filters' %}</p>
+                <h2>{% trans 'Find students' %}</h2>
+            </div>
+        </div>
+        <div class="st-panel-body">
+            <form method="get" action="" class="st-filter-form">
+                {{ filter.form.division }}
+                <div class="st-filter-grid">
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.name.id_for_label }}">{% trans 'Name' %}</label>
+                        {{ filter.form.name }}
+                    </div>
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.id_no.id_for_label }}">{% trans 'ID No.' %}</label>
+                        {{ filter.form.id_no }}
+                    </div>
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.email.id_for_label }}">{% trans 'Email' %}</label>
+                        {{ filter.form.email }}
+                    </div>
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.program.id_for_label }}">{% trans 'Program' %}</label>
+                        {{ filter.form.program }}
+                    </div>
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.status.id_for_label }}">{% trans 'Status' %}</label>
+                        {{ filter.form.status }}
+                    </div>
+                    <div class="st-field">
+                        <label class="st-label" for="{{ filter.form.sub_class.id_for_label }}">{% trans 'Sub-class' %}</label>
+                        {{ filter.form.sub_class }}
+                        <div class="st-help">{% trans 'Only sub-classes for the selected division are listed.' %}</div>
+                    </div>
+                </div>
+                <div class="st-filter-actions">
+                    <button class="st-btn st-btn-primary st-btn-sm" type="submit"><i class="fas fa-sliders" aria-hidden="true"></i>{% trans 'Filter' %}</button>
+                    <a class="st-btn st-btn-secondary st-btn-sm" href="{{ clear_filters_url }}">{% trans 'Clear' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
 
+    <section class="st-panel">
+        <div class="st-panel-header st-panel-header-row">
+            <div>
+                <p class="st-panel-eyebrow">{% trans 'Student directory' %}</p>
+                <h2>{% if active_division %}{{ active_division_label }} {% trans 'students' %}{% else %}{% trans 'All students' %}{% endif %}</h2>
+            </div>
+            <span class="st-count">{{ active_students|length }} {% trans 'listed' %}</span>
+        </div>
+        <div class="st-panel-body st-panel-body-table">
+            {% include 'accounts/snippets/student_table.html' with students=active_students %}
+        </div>
+    </section>
+</main>
+
+<style>
+    .st-page { max-width: 1360px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .st-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .st-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .st-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .st-heading { margin-bottom: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .st-eyebrow, .st-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .st-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .st-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .st-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; line-height: 1.65; }
+    .st-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 14px; border-radius: 8px; font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .st-btn-sm { min-height: 38px; padding: 7px 13px; }
+    .st-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .st-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .st-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .st-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .st-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); border-color: transparent; }
+    .st-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .st-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 20px; }
+    .st-panel:last-child { margin-bottom: 0; }
+    .st-panel-header { padding: 18px 22px 0; }
+    .st-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .st-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .st-panel-body { padding: 18px 22px 22px; }
+    .st-panel-body-table { padding: 0; }
+    .st-count { flex-shrink: 0; min-width: 36px; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; text-align: center; white-space: nowrap; }
+    .st-division-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .st-division-tab { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #dbe5f1; border-radius: 8px; background: #fff; color: #475569; font-size: .82rem; font-weight: 600; text-decoration: none; }
+    .st-division-tab:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .st-division-tab.is-active { background: #eef4ff; border-color: #bfd4fb; color: #1d4ed8; }
+    .st-tab-count { min-width: 20px; padding: 2px 7px; border-radius: 999px; background: #edf4ff; color: #1d4ed8; font-size: .7rem; font-weight: 700; line-height: 1.4; text-align: center; }
+    .st-division-tab.is-active .st-tab-count { background: #e0edff; }
+    .st-filter-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 16px; }
+    .st-field { grid-column: span 4; min-width: 0; }
+    .st-field:nth-child(2), .st-field:nth-child(5) { grid-column: span 2; }
+    .st-label { display: block; margin-bottom: 7px; color: #334155; font-size: .82rem; font-weight: 600; }
+    .st-filter-form .form-control, .st-filter-form .form-select, .st-filter-form input:not([type=hidden]), .st-filter-form select { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .86rem; }
+    .st-filter-form .form-control:focus, .st-filter-form .form-select:focus, .st-filter-form input:focus, .st-filter-form select:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .st-help { margin-top: 6px; color: #64748b; font-size: .76rem; line-height: 1.5; }
+    .st-filter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    @media (max-width: 1199.98px) { .st-field, .st-field:nth-child(2), .st-field:nth-child(5) { grid-column: span 6; } }
+    @media (max-width: 767.98px) { .st-page { padding: 10px 0 40px; } .st-field, .st-field:nth-child(2), .st-field:nth-child(5) { grid-column: span 12; } .st-btn { justify-content: center; } .st-filter-actions .st-btn { width: 100%; } .st-panel-header-row { flex-direction: column; } }
+</style>
 {% endblock content %}

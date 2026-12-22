@@ -1,92 +1,141 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Payment History' %}</li>
-    </ol>
-</nav>
+<main class="ph-page">
+    <nav class="ph-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Payment history' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-history"></i> {% trans 'Payment History' %} - {{ student.student.get_full_name }}</div>
-<br>
+    <header class="ph-heading">
+        <div>
+            <p class="ph-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-history" aria-hidden="true"></i>{% trans 'Payment history' %}</h1>
+            <p class="ph-intro">{{ student.student.get_full_name }}{% if student.get_level_display %} <span class="ph-sep" aria-hidden="true">&bull;</span> {{ student.get_level_display }}{% endif %}</p>
+        </div>
+        <a href="{% url 'fees:dashboard' %}" class="ph-btn ph-btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to dashboard' %}</a>
+    </header>
 
-<div class="card-clean">
-    <div class="card-header-clean">
-        <h3>{% trans 'All Transactions' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        {% if payments %}
-        <div class="table-responsive table-shadow">
-            <table class="table table-bordered table-striped table-hover mb-0">
-                <thead class="bg-light">
+    <section class="ph-panel">
+        <div class="ph-panel-header">
+            <div>
+                <p class="ph-panel-eyebrow">{% trans 'Transactions' %}</p>
+                <h2>{% trans 'All transactions' %}</h2>
+            </div>
+        </div>
+        <div class="ph-table-wrap">
+            {% if payments %}
+            <table class="ph-table">
+                <thead>
                     <tr>
-                        <th>#</th>
-                        <th>{% trans 'Date' %}</th>
-                        <th>{% trans 'Full Name' %}</th>
-                        <th>{% trans 'Level/Class' %}</th>
-                        <th>{% trans 'Fee Category' %}</th>
-                        <th>{% trans 'Amount' %}</th>
-                        <th>{% trans 'Method' %}</th>
-                        <th>{% trans 'Status' %}</th>
-                        {% if request.user.is_superuser or request.user.is_school_admin %}
-                        <th class="text-center">{% trans 'Actions' %}</th>
-                        {% endif %}
+                        <th scope="col" class="ph-col-num">#</th>
+                        <th scope="col">{% trans 'Date' %}</th>
+                        <th scope="col">{% trans 'Fee/level' %}</th>
+                        <th scope="col" class="ph-col-right">{% trans 'Amount' %}</th>
+                        <th scope="col">{% trans 'Method' %}</th>
+                        <th scope="col">{% trans 'Status' %}</th>
+                        <th scope="col">{% trans 'Receipt' %}</th>
+                        <th scope="col">{% trans 'Reference' %}</th>
+                        <th scope="col" class="ph-col-actions">{% trans 'Actions' %}</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for p in payments %}
+                    {% for payment in payments %}
                     <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>{{ p.payment_date|default:p.created_at|date:"M d, Y" }}</td>
-                        <td>{{ p.student.student.get_full_name }}</td>
-                        <td>{{ p.student.level }}</td>
-                        <td>{{ p.assignment.fee_structure.name|default:'General' }}</td>
-                        <td><strong>{{ settings.CURRENCY_SYMBOL }}{{ p.amount }}</strong></td>
-                        <td>{{ p.get_payment_method_display }}</td>
+                        <td class="ph-col-num">{{ forloop.counter }}</td>
+                        <td>{{ payment.payment_date|date:"M d, Y" }}</td>
                         <td>
-                            {% if p.status == 'VERIFIED' %}
-                            <span class="badge-clean badge-success">{{ p.get_status_display }}</span>
-                            {% elif p.status == 'PENDING' %}
-                            <span class="badge-clean badge-warning">{{ p.get_status_display }}</span>
+                            {% if payment.assignment %}
+                                {{ payment.assignment.fee_structure.name }}
                             {% else %}
-                            <span class="badge-clean badge-danger">{{ p.get_status_display }}</span>
+                                <span class="ph-muted">{% trans 'General / unassigned' %}</span>
                             {% endif %}
                         </td>
-                        {% if request.user.is_superuser or request.user.is_school_admin %}
-                        <td class="text-center">
-                            <div class="btn-group">
-                                <a href="{% url 'fees:download_receipt' p.id %}" hx-boost="false" download="receipt_{{ p.id }}.pdf" class="btn btn-sm btn-outline-clean me-1" title="{% trans 'Download Receipt' %}">
-                                    <i class="fas fa-file-download text-primary"></i>
-                                </a>
-                                <a href="{% url 'fees:payment_edit' p.pk %}" class="btn btn-sm btn-outline-clean me-1" title="{% trans 'Edit Payment' %}">
-                                    <i class="fas fa-edit text-warning"></i>
-                                </a>
-                                <a href="{% url 'fees:payment_delete' p.pk %}" class="btn btn-sm btn-outline-clean" title="{% trans 'Delete Payment' %}">
-                                    <i class="fas fa-trash text-danger"></i>
-                                </a>
+                        <td class="ph-col-right ph-money">{{ settings.CURRENCY_SYMBOL }}{{ payment.amount }}</td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>
+                            {% if payment.status == 'VERIFIED' %}
+                            <span class="ph-pill ph-pill-good">{% trans 'Verified' %}</span>
+                            {% elif payment.status == 'PENDING' %}
+                            <span class="ph-pill ph-pill-warn">{% trans 'Pending' %}</span>
+                            {% else %}
+                            <span class="ph-pill ph-pill-bad">{% trans 'Rejected' %}</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if payment.receipt_number %}<span class="ph-mono">{{ payment.receipt_number }}</span>{% else %}<span class="ph-muted">-</span>{% endif %}</td>
+                        <td class="ph-muted">{% if payment.transaction_reference %}<span class="ph-mono">{{ payment.transaction_reference }}</span>{% else %}-{% endif %}</td>
+                        <td class="ph-col-actions">
+                            <div class="ph-actions">
+                                <a href="{% url 'fees:payment_edit' payment.id %}" class="ph-icon-btn" title="{% trans 'Edit' %}"><i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Edit' %}</span></a>
+                                <form action="{% url 'fees:payment_delete' payment.id %}" method="post" class="ph-inline-form" onsubmit="return confirm('{% trans "Delete this payment record?" %}');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="ph-icon-btn ph-icon-danger" title="{% trans 'Delete' %}"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Delete' %}</span></button>
+                                </form>
                             </div>
                         </td>
-                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <div class="ph-empty">
+                <div class="ph-empty-icon"><i class="fas fa-receipt" aria-hidden="true"></i></div>
+                <p class="ph-empty-title">{% trans 'No payment records found' %}</p>
+                <p class="ph-empty-text">{% trans 'Recorded payments for this student will appear here.' %}</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon"><i class="fas fa-receipt"></i></div>
-            <p class="empty-state-text">{% trans 'No transactions recorded for this student.' %}</p>
-        </div>
-        {% endif %}
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .ph-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ph-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ph-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ph-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ph-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ph-eyebrow, .ph-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ph-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ph-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .ph-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.6; }
+    .ph-sep { margin: 0 6px; color: #94a3b8; }
+    .ph-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ph-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .ph-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .ph-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ph-table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; }
+    .ph-table th, .ph-table td { padding: 13px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .85rem; }
+    .ph-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ph-table tbody tr:hover { background: #fafcff; }
+    .ph-table tbody tr:last-child td { border-bottom: 0; }
+    .ph-col-num { width: 56px; text-align: center !important; color: #94a3b8; }
+    .ph-col-right { text-align: right !important; }
+    .ph-col-actions { width: 110px; text-align: right !important; }
+    .ph-money { color: #166534; font-weight: 700; white-space: nowrap; }
+    .ph-muted { color: #64748b; }
+    .ph-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+    .ph-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .ph-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .ph-pill-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .ph-pill-bad { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+    .ph-actions { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .ph-inline-form { display: inline; margin: 0; }
+    .ph-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid #dbe5f1; color: #475569; background: #fff; text-decoration: none; cursor: pointer; }
+    .ph-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ph-icon-danger:hover { color: #b42318; border-color: #f2caca; background: #fff7f7; }
+    .ph-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .ph-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .ph-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ph-empty { padding: 42px 24px; text-align: center; }
+    .ph-empty-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #f3f6fa; color: #7b8ea8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+    .ph-empty-title { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ph-empty-text { margin: 6px 0 0; color: #64748b; font-size: .84rem; }
+    @media (max-width: 767.98px) { .ph-page { padding: 10px 0 40px; } .ph-btn { width: 100%; } }
+</style>
 {% endblock %}

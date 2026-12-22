@@ -1,66 +1,128 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load custom_filters %}
+{% load i18n custom_filters static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="ac-page">
+    <nav class="ac-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Classes & Subjects' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Academic Blocks' %}</li>
-    </ol>
-</nav>
-
-{% if request.user.is_superuser or request.user.is_school_admin %}
-<div class="manage-wrap">
-    <a class="btn btn-primary" href="{% url 'add_program' %}"><i class="fas fa-plus"></i>{% trans 'Add Block' %}</a>
-</div>
-{% endif %}
-
-<div class="title-1"><i class="fas fa-book-open"></i>{% trans 'Academic Blocks' %}</div>
-<br><br>
-
-{% include 'snippets/filter_form.html' %}
-
-<!-- Division Tabs (built-in and school-defined) -->
-<ul class="nav nav-tabs mt-4" id="divisionTab" role="tablist">
-    {% for tab in division_tabs %}
-    <li class="nav-item" role="presentation">
-      <button class="nav-link {% if active_tab == tab.key %}active{% endif %}" id="{{ tab.key }}-tab" data-bs-toggle="tab" data-bs-target="#{{ tab.key }}" type="button" role="tab" aria-controls="{{ tab.key }}" aria-selected="{% if active_tab == tab.key %}true{% else %}false{% endif %}">
-        <i class="fas {{ tab.icon }} me-2"></i>{{ tab.label }}
-      </button>
-    </li>
-    {% endfor %}
-</ul>
-
-<div class="tab-content" id="divisionTabContent">
-    {% for tab in division_tabs %}
-    <div class="tab-pane fade {% if active_tab == tab.key %}show active{% endif %}" id="{{ tab.key }}" role="tabpanel" aria-labelledby="{{ tab.key }}-tab">
-        <div class="row mt-4">
-            {% for level_code, level_name in tab.levels %}
-            <div class="col-md-3 col-sm-6 mb-3">
-                <a href="{% url 'class_level_detail' level_code=level_code %}" style="text-decoration: none;">
-                    <div class="card text-center h-100 shadow-sm" style="border: 1px solid #e0e0e0; transition: all 0.2s;">
-                        <div class="card-body d-flex flex-column align-items-center justify-content-center py-4">
-                            <i class="fas {{ tab.icon }} fa-2x mb-3 text-primary"></i>
-                            <h5 class="card-title mb-2">{{ level_name }}</h5>
-                            <p class="text-muted small mb-0">
-                                {{ level_subject_counts|get_item:level_code|default:0 }} {% trans 'Subjects' %}
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% empty %}
-            <div class="col-12">
-                <div class="alert alert-info">{% trans 'No classes have been configured for this division yet.' %}</div>
-            </div>
-            {% endfor %}
+    <header class="ac-heading">
+        <div>
+            <p class="ac-eyebrow">{% trans 'Academics' %}</p>
+            <h1>{% trans 'Classes & Subjects' %}</h1>
+            <p class="ac-intro">{% trans 'Browse academic divisions and class levels to manage subjects and teaching assignments.' %}</p>
         </div>
+        {% if request.user.is_superuser or request.user.is_school_admin %}
+        <div class="ac-heading-actions">
+            <a class="ac-btn ac-btn-primary" href="{% url 'add_program' %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add program block' %}</a>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if filter.form %}
+    <div class="ac-filter-bar">
+        {% include 'snippets/filter_form.html' %}
     </div>
-    {% empty %}
-    <div class="alert alert-info mt-4">{% trans 'No divisions are available for your account.' %}</div>
-    {% endfor %}
-</div>
+    {% endif %}
+
+    <section class="ac-panel">
+        <div class="ac-panel-header">
+            <div>
+                <p class="ac-panel-eyebrow">{% trans 'Academic structure' %}</p>
+                <h2>{% trans 'Divisions and classes' %}</h2>
+            </div>
+        </div>
+        <div class="ac-panel-body">
+            {% if division_tabs %}
+            <ul class="nav ac-tabs" id="divisionTab" role="tablist">
+                {% for tab in division_tabs %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link ac-tab-link {% if active_tab == tab.key %}active{% endif %}" id="{{ tab.key }}-tab" data-bs-toggle="tab" data-bs-target="#{{ tab.key }}" type="button" role="tab" aria-controls="{{ tab.key }}" aria-selected="{% if active_tab == tab.key %}true{% else %}false{% endif %}">
+                        <i class="fas {{ tab.icon }} me-2" aria-hidden="true"></i>{{ tab.label }}
+                    </button>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="tab-content" id="divisionTabContent">
+                {% for tab in division_tabs %}
+                <div class="tab-pane fade {% if active_tab == tab.key %}show active{% endif %}" id="{{ tab.key }}" role="tabpanel" aria-labelledby="{{ tab.key }}-tab" tabindex="0">
+                    <div class="ac-level-grid">
+                        {% for level_code, level_name in tab.levels %}
+                        <a href="{% url 'class_level_detail' level_code=level_code %}" class="ac-level-card">
+                            <span class="ac-level-icon" aria-hidden="true"><i class="fas {{ tab.icon }}"></i></span>
+                            <span class="ac-level-name">{{ level_name }}</span>
+                            <span class="ac-level-meta">{{ level_subject_counts|get_item:level_code|default:0 }} {% trans 'subject(s)' %}</span>
+                            <span class="ac-level-action">{% trans 'Open class' %}<i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                        {% empty %}
+                        <div class="ac-empty ac-empty-full">
+                            <div class="ac-empty-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></div>
+                            <div>
+                                <h3>{% trans 'No classes configured' %}</h3>
+                                <p>{% trans 'No classes have been configured for this division yet.' %}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="ac-empty">
+                <div class="ac-empty-icon" aria-hidden="true"><i class="fas fa-school"></i></div>
+                <div>
+                    <h3>{% trans 'No divisions available' %}</h3>
+                    <p>{% trans 'No divisions are available for your account.' %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<style>
+    .ac-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ac-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ac-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ac-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ac-eyebrow, .ac-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ac-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ac-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ac-heading-actions { display: flex; gap: 10px; flex-shrink: 0; }
+    .ac-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+    .ac-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ac-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ac-filter-bar { margin-bottom: 20px; padding: 16px 18px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; }
+    .ac-filter-bar form .d-flex { gap: 8px; }
+    .ac-filter-bar input, .ac-filter-bar select { min-height: 40px; border: 1px solid #cfd9e5; border-radius: 8px; padding: 8px 12px; font-size: .86rem; }
+    .ac-filter-bar .btn { min-height: 40px; border: 1px solid #bfd0ea; background: #f8fbff; color: #1d4ed8; border-radius: 8px; font-weight: 600; padding: 8px 14px; }
+    .ac-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ac-panel-header { padding: 22px 24px 0; }
+    .ac-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ac-panel-body { padding: 20px 24px 24px; }
+    .ac-tabs { gap: 8px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid #edf2f7; }
+    .ac-tabs .nav-link.ac-tab-link { border: 1px solid transparent; border-radius: 8px; color: #475569; font-size: .84rem; font-weight: 600; padding: 9px 14px; background: transparent; }
+    .ac-tabs .nav-link.ac-tab-link:hover { background: #f6f9fc; color: var(--ds-brand, #172554); }
+    .ac-tabs .nav-link.ac-tab-link.active { background: #edf4ff; border-color: #d7e7fb; color: #1d4ed8; }
+    .ac-level-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .ac-level-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border: 1px solid #dbe5f1; border-radius: 10px; background: #fbfdff; color: inherit; text-decoration: none; min-height: 150px; transition: border-color .15s ease, background-color .15s ease; }
+    .ac-level-card:hover { border-color: #bfd0ea; background: #f6faff; }
+    .ac-level-icon { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #4f6f96; margin-bottom: 4px; }
+    .ac-level-name { color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; line-height: 1.35; }
+    .ac-level-meta { color: var(--ds-muted, #64748b); font-size: .8rem; }
+    .ac-level-action { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--ds-accent, #2563eb); font-size: .8rem; font-weight: 600; padding-top: 8px; }
+    .ac-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .ac-empty-full { grid-column: 1 / -1; }
+    .ac-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .ac-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ac-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    @media (max-width: 991.98px) { .ac-level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 767.98px) { .ac-page { padding: 10px 0 40px; } .ac-heading { flex-direction: column; align-items: stretch; } .ac-btn { justify-content: center; } .ac-level-grid { grid-template-columns: 1fr; } }
+</style>
 {% endblock content %}

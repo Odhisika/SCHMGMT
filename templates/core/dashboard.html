@@ -1,191 +1,269 @@
 {% extends 'base.html' %}
 {% load i18n custom_filters %}
-{% block title %} {% trans 'Dashboard' %} | {% trans 'Learning management system' %} {% endblock title %}
-{% load static %}
 
-{% block header %}
-{% endblock %}
+{% block title %}{% trans 'Dashboard' %} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="school-dashboard">
+    <header class="dashboard-heading">
+        <div>
+            <p class="dashboard-eyebrow">{% trans 'School overview' %}</p>
+            <h1>{% trans 'Dashboard' %}</h1>
+            <p>{% trans 'A clear view of enrollment, staffing and school activity.' %}</p>
+        </div>
+    </header>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Dashboard' %}</li>
-    </ol>
-</nav>
-
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-	<h1 class="title-1">{% trans 'Dashboard' %}</h1>
-    
-    <!-- Division Filter Pills -->
-    	<div class="btn-group" role="group" aria-label="Division Filter">
-        <a href="?division=ALL" class="btn btn-outline-primary {% if selected_division == 'ALL' %}active{% endif %}">{% trans 'All' %}</a>
+    <nav class="dashboard-filters" aria-label="{% trans 'Filter dashboard by division' %}">
+        <span class="dashboard-filter-label">{% trans 'Division' %}</span>
+        <a href="?division=ALL" class="dashboard-filter{% if selected_division == 'ALL' %} is-active{% endif %}"{% if selected_division == 'ALL' %} aria-current="page"{% endif %}>{% trans 'All' %}</a>
         {% for key, label in divisions %}
-        <a href="?division={{ key|urlencode }}" class="btn btn-outline-primary {% if selected_division == key %}active{% endif %}">{{ label }}</a>
+        <a href="?division={{ key|urlencode }}" class="dashboard-filter{% if selected_division == key %} is-active{% endif %}"{% if selected_division == key %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
-    </div>
-</div>
+    </nav>
 
-<div class="row users-count px-3">
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-users text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Students' %}
-				<h2 class="text-dark">{{ student_count }}</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-chalkboard-teacher text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Teachers' %}
-				<h2 class="text-dark">{{ lecturer_count }}</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-user-shield text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Staff' %}
-				<h2 class="text-dark">{{ superuser_count }}</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-bus text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Bus Drivers' %}
-				<h2 class="text-dark">0</h2>
-			</div>
-		</div>
-	</div>
-    <!-- Keeping other placeholders as 0 since they likely don't exist in DB yet -->
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-utensils text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Canteen Staff' %}
-				<h2 class="text-dark">0</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-shield-alt text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Security' %}
-				<h2 class="text-dark">0</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-broom text-secondary"></i></h3>
-			<div class="text-right pl-2">
-				{% trans 'Cleaners' %}
-				<h2 class="text-dark">0</h2>
-			</div>
-		</div>
-	</div>
-	<div class="col-6 col-md-3 mb-3 px-2">
-		<div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-			<h3><i class="fas fa-users text-secondary"></i></h3>
-			<div class="text-right">
-				{% trans 'Others' %}
-				<h2 class="text-dark">0</h2>
-			</div>
-		</div>
-	</div>
-</div>
+    <section class="dashboard-summary" aria-label="{% trans 'School counts' %}">
+        <article class="dashboard-stat">
+            <span class="dashboard-stat-icon" aria-hidden="true"><i class="fas fa-user-graduate"></i></span>
+            <div><p>{% trans 'Active students' %}</p><strong>{{ student_count }}</strong></div>
+        </article>
+        <article class="dashboard-stat">
+            <span class="dashboard-stat-icon is-teacher" aria-hidden="true"><i class="fas fa-chalkboard-user"></i></span>
+            <div><p>{% trans 'Teaching staff' %}</p><strong>{{ lecturer_count }}</strong></div>
+        </article>
+    </section>
 
-<div class="row px-2">
-	<div class="col-md-6 p-2">
-		<div class="chart-wrap">
-			<i class="fas fa-expand-alt"></i>
-			<canvas id="traffic"></canvas>
-		</div>
-	</div>
-	<div class="col-md-6 p-2">
-		<div class="chart-wrap">
-			<i class="fas fa-expand-alt"></i>
-			<canvas id="enrollement"></canvas>
-		</div>
-	</div>
-	<div class="col-md-6 p-2">
-		<div class="chart-wrap">
-            <!-- Renaming this chart as per new data -->
-			<i class="fas fa-expand-alt"></i>
-			<canvas id="staffing"></canvas> 
-		</div>
-	</div>
-	<div class="col-md-6 p-2">
-		{% if current_term and term_weeks %}
-		<div class="card w-100 h-100 p-3">
-			<h5><i class="fas fa-calendar-alt me-2 text-primary"></i>{% trans 'Term Activities' %} — {{ current_term }}</h5>
-			<div class="row mt-2">
-				{% for week in term_weeks %}
-				{% with dates=week_ranges|get_item:week.pk %}
-				<div class="col-4 col-md-3 mb-2">
-					<div class="text-center p-2 border rounded-3 {% if week.pk == current_week.pk %}border-primary bg-primary bg-opacity-10{% else %}bg-light{% endif %}" style="border-radius: 12px !important;">
-						<div class="mb-1">
-							{% if week.activity_type == "normal_lesson" %}
-								<span class="badge bg-primary rounded-circle p-2"><i class="fas fa-book text-white small"></i></span>
-							{% elif week.activity_type == "sports" %}
-								<span class="badge bg-success rounded-circle p-2"><i class="fas fa-running text-white small"></i></span>
-							{% elif week.activity_type == "src" %}
-								<span class="badge bg-warning rounded-circle p-2"><i class="fas fa-users text-dark small"></i></span>
-							{% elif week.activity_type == "mid_term" %}
-								<span class="badge bg-info rounded-circle p-2"><i class="fas fa-pause-circle text-dark small"></i></span>
-							{% elif week.activity_type == "holiday" %}
-								<span class="badge bg-secondary rounded-circle p-2"><i class="fas fa-sun text-white small"></i></span>
-							{% endif %}
-						</div>
-						<div class="fw-bold small">{% trans 'W' %}{{ week.week_number }}</div>
-						<small class="text-muted" style="font-size: 10px;">{{ week.get_activity_type_display }}</small>
-						{% if dates %}
-						<small class="d-block text-muted" style="font-size: 10px;">{{ dates.0|date:"j M" }}–{{ dates.1|date:"j M" }}</small>
-						{% endif %}
-						{% if week.pk == current_week.pk %}
-						<span class="badge bg-primary mt-1" style="font-size: 9px;">{% trans 'Current' %}</span>
-						{% endif %}
-					</div>
-				</div>
-				{% endwith %}
-				{% endfor %}
-			</div>
-		</div>
-		{% else %}
-		<div class="card w-100 h-100 p-3">
-			<h5>{% trans 'Latest activities' %}</h5>
-			<ul class="ps-2 small">
-				{% for log in logs %}
-				<li>{{ log.message }} <span class="text-muted">- {{ log.created_at }}</span></li>
-				{% empty %}
-				<li>{% trans 'No recent activity' %}</li>
-				{% endfor %}
-			</ul>
-		</div>
-		{% endif %}
-	</div>
-</div>
-<br>
-<div class="bg-white p-3">
-	<h5 class="border-bottom pb-2">{% trans 'School Demographics' %}</h5>
-	<div class="row">
-		<div class="col-md-6 mx-auto">
-			<i class="fas fa-expand-alt"></i>
-			<canvas id="gender"></canvas>
-		</div>
-	</div>
-</div>
+    <section class="dashboard-charts" aria-labelledby="dashboard-charts-heading">
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="dashboard-eyebrow">{% trans 'At a glance' %}</p>
+                <h2 id="dashboard-charts-heading">{% trans 'School activity' %}</h2>
+            </div>
+        </div>
 
-<!-- Safer Data Passing -->
+        <div class="dashboard-chart-grid">
+            <article class="dashboard-chart-column dashboard-chart-card">
+                <div class="dashboard-chart-heading">
+                    <div><h3>{% trans 'Enrollment trend' %}</h3><p>{% trans 'Students and teachers added over the last six months.' %}</p></div>
+                    <button class="dashboard-chart-expand" type="button" aria-label="{% trans 'Expand enrollment trend chart' %}" aria-pressed="false"><i class="fas fa-expand" aria-hidden="true"></i></button>
+                </div>
+                <figure class="dashboard-chart-figure"><canvas id="traffic" role="img" aria-label="{% trans 'Line chart showing students and teachers added over the last six months' %}">{% trans 'Enrollment trend chart' %}</canvas></figure>
+            </article>
+
+            <article class="dashboard-chart-column dashboard-chart-card">
+                <div class="dashboard-chart-heading">
+                    <div><h3>{% trans 'Students by level' %}</h3><p>{% trans 'Active enrollment across school levels.' %}</p></div>
+                    <button class="dashboard-chart-expand" type="button" aria-label="{% trans 'Expand students by level chart' %}" aria-pressed="false"><i class="fas fa-expand" aria-hidden="true"></i></button>
+                </div>
+                <figure class="dashboard-chart-figure"><canvas id="enrollement" role="img" aria-label="{% trans 'Bar chart showing active students by level' %}">{% trans 'Students by level chart' %}</canvas></figure>
+            </article>
+
+            <article class="dashboard-chart-column dashboard-chart-card">
+                <div class="dashboard-chart-heading">
+                    <div><h3>{% trans 'Teaching staff by department' %}</h3><p>{% trans 'Distribution of active teachers across departments.' %}</p></div>
+                    <button class="dashboard-chart-expand" type="button" aria-label="{% trans 'Expand teaching staff by department chart' %}" aria-pressed="false"><i class="fas fa-expand" aria-hidden="true"></i></button>
+                </div>
+                <figure class="dashboard-chart-figure"><canvas id="staffing" role="img" aria-label="{% trans 'Bar chart showing active teachers by department' %}">{% trans 'Teaching staff by department chart' %}</canvas></figure>
+            </article>
+
+            <article class="dashboard-chart-column dashboard-chart-card">
+                <div class="dashboard-chart-heading">
+                    <div><h3>{% trans 'Student demographics' %}</h3><p>{% trans 'Gender distribution in the selected division.' %}</p></div>
+                    <button class="dashboard-chart-expand" type="button" aria-label="{% trans 'Expand student demographics chart' %}" aria-pressed="false"><i class="fas fa-expand" aria-hidden="true"></i></button>
+                </div>
+                <figure class="dashboard-chart-figure dashboard-chart-figure-compact"><canvas id="gender" role="img" aria-label="{% trans 'Doughnut chart showing student gender distribution' %}">{% trans 'Student demographics chart' %}</canvas></figure>
+                <div class="dashboard-demographic-counts">
+                    <span><i class="dashboard-demographic-dot is-male" aria-hidden="true"></i>{% trans 'Male' %}<strong>{{ males_count }}</strong></span>
+                    <span><i class="dashboard-demographic-dot is-female" aria-hidden="true"></i>{% trans 'Female' %}<strong>{{ females_count }}</strong></span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-attendance" aria-labelledby="dashboard-attendance-heading">
+        <div class="dashboard-panel">
+            <div class="dashboard-panel-heading dashboard-attendance-head">
+                <div>
+                    <p class="dashboard-eyebrow">{% trans 'Attendance' %}</p>
+                    <h2 id="dashboard-attendance-heading">{% trans "Today's attendance by class" %}</h2>
+                    <p class="dashboard-att-sub">{% trans 'See who was present, absent, late, or excused for a selected date. Filter by division or a specific class.' %}</p>
+                </div>
+                <a href="{% url 'attendance:dashboard' %}" class="dashboard-inline-link">{% trans 'Open attendance' %}<i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></a>
+            </div>
+
+            <form method="get" class="dashboard-att-filters" aria-label="{% trans 'Filter attendance' %}">
+                {# preserve the main dashboard division filter #}
+                {% if selected_division and selected_division != 'ALL' %}<input type="hidden" name="division" value="{{ selected_division }}">{% endif %}
+                <div class="dashboard-att-field">
+                    <label for="att-division" class="dashboard-att-label">{% trans 'Division' %}</label>
+                    <select id="att-division" name="att_division" class="dashboard-att-input" onchange="this.form.submit()">
+                        <option value="ALL"{% if att_division == 'ALL' %} selected{% endif %}>{% trans 'All divisions' %}</option>
+                        {% for key, label in divisions %}
+                        <option value="{{ key }}"{% if att_division == key %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="dashboard-att-field">
+                    <label for="att-level" class="dashboard-att-label">{% trans 'Class' %}</label>
+                    <select id="att-level" name="att_level" class="dashboard-att-input">
+                        <option value="">{% trans 'All classes' %}</option>
+                        {% for code, name in att_level_choices %}
+                        <option value="{{ code }}"{% if att_level == code %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="dashboard-att-field">
+                    <label for="att-date" class="dashboard-att-label">{% trans 'Date' %}</label>
+                    <input id="att-date" type="date" name="att_date" class="dashboard-att-input" value="{{ att_date|date:'Y-m-d' }}">
+                </div>
+                <div class="dashboard-att-field">
+                    <label for="att-status" class="dashboard-att-label">{% trans 'Status' %}</label>
+                    <select id="att-status" name="att_status" class="dashboard-att-input">
+                        <option value="">{% trans 'All statuses' %}</option>
+                        <option value="Present"{% if att_status == 'Present' %} selected{% endif %}>{% trans 'Present' %}</option>
+                        <option value="Absent"{% if att_status == 'Absent' %} selected{% endif %}>{% trans 'Absent' %}</option>
+                        <option value="Late"{% if att_status == 'Late' %} selected{% endif %}>{% trans 'Late' %}</option>
+                        <option value="Excused"{% if att_status == 'Excused' %} selected{% endif %}>{% trans 'Excused' %}</option>
+                    </select>
+                </div>
+                <div class="dashboard-att-field dashboard-att-field-action">
+                    <button type="submit" class="dashboard-att-btn"><i class="fas fa-filter" aria-hidden="true"></i>{% trans 'Apply' %}</button>
+                </div>
+            </form>
+
+            <div class="dashboard-att-stats" aria-label="{% trans 'Attendance totals' %}">
+                <div class="dashboard-att-stat"><span class="dashboard-att-stat-label">{% trans 'Total marked' %}</span><span class="dashboard-att-stat-value">{{ att_total_count }}</span></div>
+                <div class="dashboard-att-stat"><span class="dashboard-att-stat-label">{% trans 'Present' %}</span><span class="dashboard-att-stat-value is-good">{{ att_present_count }}</span></div>
+                <div class="dashboard-att-stat"><span class="dashboard-att-stat-label">{% trans 'Absent' %}</span><span class="dashboard-att-stat-value is-bad">{{ att_absent_count }}</span></div>
+                <div class="dashboard-att-stat"><span class="dashboard-att-stat-label">{% trans 'Late' %}</span><span class="dashboard-att-stat-value is-warn">{{ att_late_count }}</span></div>
+                <div class="dashboard-att-stat"><span class="dashboard-att-stat-label">{% trans 'Excused' %}</span><span class="dashboard-att-stat-value is-muted">{{ att_excused_count }}</span></div>
+            </div>
+
+            {% if att_class_rows %}
+            <div class="dashboard-att-block">
+                <h3 class="dashboard-att-block-title">{% trans 'Class summary' %}</h3>
+                <div class="dashboard-att-table-wrap">
+                    <table class="dashboard-att-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{% trans 'Class' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Marked' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Present' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Absent' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Late' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Excused' %}</th>
+                                <th scope="col" class="is-right">{% trans 'Action' %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in att_class_rows %}
+                            <tr{% if att_level == row.code %} class="is-selected"{% endif %}>
+                                <td class="is-strong">{{ row.name }}</td>
+                                <td class="is-center">{{ row.total }}</td>
+                                <td class="is-center"><span class="dashboard-att-pill is-good">{{ row.present }}</span></td>
+                                <td class="is-center"><span class="dashboard-att-pill is-bad">{{ row.absent }}</span></td>
+                                <td class="is-center"><span class="dashboard-att-pill is-warn">{{ row.late }}</span></td>
+                                <td class="is-center"><span class="dashboard-att-pill is-muted">{{ row.excused }}</span></td>
+                                <td class="is-right">
+                                    <a class="dashboard-att-link" href="?att_division={{ att_division|urlencode }}&att_level={{ row.code|urlencode }}&att_date={{ att_date|date:'Y-m-d' }}{% if att_status %}&att_status={{ att_status|urlencode }}{% endif %}{% if selected_division and selected_division != 'ALL' %}&division={{ selected_division|urlencode }}{% endif %}">{% trans 'View students' %}</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="dashboard-att-empty">
+                <p class="dashboard-att-empty-title">{% trans 'No attendance marked for this date' %}</p>
+                <p class="dashboard-att-empty-text">{% trans 'Choose another date, division, or class. Once a teacher marks a register, the class summary and student list will appear here.' %}</p>
+            </div>
+            {% endif %}
+
+            {% if att_records %}
+            <div class="dashboard-att-block">
+                <div class="dashboard-att-block-head">
+                    <h3 class="dashboard-att-block-title">{% trans 'Students marked' %}{% if att_level %}<span class="dashboard-att-block-sub"> · {% for code, name in att_level_choices %}{% if code == att_level %}{{ name }}{% endif %}{% endfor %}</span>{% endif %}{% if att_status %}<span class="dashboard-att-block-sub"> · {{ att_status }}</span>{% endif %}</h3>
+                    <span class="dashboard-att-block-count">{{ att_records|length }} {% trans 'record(s)' %}</span>
+                </div>
+                <div class="dashboard-att-table-wrap">
+                    <table class="dashboard-att-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="is-num">#</th>
+                                <th scope="col">{% trans 'Student' %}</th>
+                                <th scope="col">{% trans 'Class' %}</th>
+                                <th scope="col" class="is-center">{% trans 'Status' %}</th>
+                                <th scope="col">{% trans 'Remarks' %}</th>
+                                <th scope="col">{% trans 'Marked by' %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in att_records %}
+                            <tr>
+                                <td class="is-num">{{ forloop.counter }}</td>
+                                <td class="is-strong">{{ record.student.student.get_full_name }}</td>
+                                <td>{{ record.student.get_level_display }}</td>
+                                <td class="is-center">
+                                    {% if record.status == 'Present' %}
+                                    <span class="dashboard-att-pill is-good">{% trans 'Present' %}</span>
+                                    {% elif record.status == 'Absent' %}
+                                    <span class="dashboard-att-pill is-bad">{% trans 'Absent' %}</span>
+                                    {% elif record.status == 'Late' %}
+                                    <span class="dashboard-att-pill is-warn">{% trans 'Late' %}</span>
+                                    {% elif record.status == 'Excused' %}
+                                    <span class="dashboard-att-pill is-muted">{% trans 'Excused' %}</span>
+                                    {% else %}
+                                    <span class="dashboard-att-pill is-muted">{{ record.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="dashboard-att-remarks">{{ record.remarks|default:'-' }}</td>
+                                <td class="dashboard-att-muted">{% if record.recorded_by %}{{ record.recorded_by.get_full_name }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% elif att_total_count > 0 %}
+            <div class="dashboard-att-empty dashboard-att-empty-inline">
+                <p class="dashboard-att-empty-title">{% trans 'No students match this status' %}</p>
+                <p class="dashboard-att-empty-text">{% trans 'Try a different status filter or clear the status to see all marked students.' %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="dashboard-term-section" aria-labelledby="dashboard-term-heading">
+        {% if current_term and term_weeks %}
+        <div class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <div><p class="dashboard-eyebrow">{% trans 'Academic calendar' %}</p><h2 id="dashboard-term-heading">{{ current_term }}</h2></div>
+                <a href="{% url 'home' %}" class="dashboard-inline-link">{% trans 'View home' %}<i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></a>
+            </div>
+            <div class="dashboard-term-weeks">
+                {% for week in term_weeks %}
+                {% with dates=week_ranges|get_item:week.pk %}
+                <article class="dashboard-term-week{% if current_week and week.pk == current_week.pk %} is-current{% endif %}">
+                    <div class="dashboard-term-week-top"><span>{% trans 'Week' %} {{ week.week_number }}</span>{% if current_week and week.pk == current_week.pk %}<span class="dashboard-term-current-label">{% trans 'Current' %}</span>{% endif %}</div>
+                    <h3>{% if week.title %}{{ week.title }}{% else %}{{ week.get_activity_type_display }}{% endif %}</h3>
+                    {% if dates %}<p>{{ dates.0|date:"j M" }} – {{ dates.1|date:"j M" }}</p>{% endif %}
+                </article>
+                {% endwith %}
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="dashboard-panel dashboard-activity-panel">
+            <div class="dashboard-panel-heading"><div><p class="dashboard-eyebrow">{% trans 'School activity' %}</p><h2 id="dashboard-term-heading">{% trans 'Recent activity' %}</h2></div></div>
+            <ul class="dashboard-activity-list">
+                {% for log in logs %}<li><span>{{ log.message }}</span><time>{{ log.created_at|date:"M d, Y · H:i" }}</time></li>
+                {% empty %}<li class="dashboard-no-activity">{% trans 'No recent activity' %}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+</main>
+
 <script id="dashboard-data-payload" type="application/json">
     {
         "traffic": {{ traffic_data|safe }},
@@ -195,6 +273,134 @@
     }
 </script>
 
+<style>
+    .school-dashboard { --dash-navy: var(--ds-brand, #172554); --dash-blue: var(--ds-accent, #2563eb); --dash-muted: var(--ds-muted, #64748b); --dash-border: var(--ds-border, #e2e8f0); max-width: 1380px; margin: 0 auto; padding: 22px 8px 56px; }
+    .dashboard-heading, .dashboard-section-heading, .dashboard-panel-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+    .dashboard-heading { margin-bottom: 20px; }
+    .dashboard-heading h1, .dashboard-section-heading h2, .dashboard-panel-heading h2 { margin: 0; color: var(--dash-navy); font-weight: 700; letter-spacing: -.035em; }
+    .dashboard-heading h1 { font-size: clamp(1.9rem, 3.4vw, 2.5rem); }
+    .dashboard-heading p:not(.dashboard-eyebrow) { margin: 7px 0 0; color: var(--dash-muted); font-size: .94rem; }
+    .dashboard-eyebrow { margin: 0 0 4px; color: var(--dash-muted); font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .dashboard-section-heading h2, .dashboard-panel-heading h2 { font-size: 1.35rem; }
+    .dashboard-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; padding: 12px 14px; border: 1px solid var(--dash-border); border-radius: 8px; background: #fff; }
+    .dashboard-filter-label { margin: 0 5px 0 0; color: var(--dash-muted); font-size: .8rem; font-weight: 600; }
+    .dashboard-filter { display: inline-flex; min-height: 34px; align-items: center; padding: 6px 12px; border: 1px solid transparent; border-radius: 5px; color: #475569; font-size: .8rem; font-weight: 600; text-decoration: none; }
+    .dashboard-filter:hover { background: #f1f5f9; color: var(--dash-navy); }
+    .dashboard-filter.is-active { border-color: #c9dafa; background: #edf4ff; color: #1d4ed8; }
+    .dashboard-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-bottom: 30px; }
+    .dashboard-stat { display: flex; align-items: center; gap: 15px; min-height: 102px; padding: 17px 20px; border: 1px solid var(--dash-border); border-radius: 8px; background: #fff; }
+    .dashboard-stat-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 9px; background: #edf4ff; color: #1d4ed8; font-size: 1.15rem; }
+    .dashboard-stat-icon.is-teacher { background: #eef4f3; color: #26705c; }
+    .dashboard-stat p { margin: 0 0 2px; color: var(--dash-muted); font-size: .8rem; font-weight: 500; }
+    .dashboard-stat strong { color: var(--dash-navy); font-size: 1.75rem; font-weight: 700; letter-spacing: -.04em; line-height: 1.15; }
+    .dashboard-section-heading { margin-bottom: 14px; }
+    .dashboard-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .dashboard-chart-card { min-width: 0; padding: 18px 18px 14px; border: 1px solid var(--dash-border); border-radius: 8px; background: #fff; }
+    .dashboard-chart-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; min-height: 49px; }
+    .dashboard-chart-heading h3 { margin: 0; color: var(--dash-navy); font-size: .98rem; font-weight: 650; }
+    .dashboard-chart-heading p { margin: 4px 0 0; color: var(--dash-muted); font-size: .76rem; line-height: 1.4; }
+    .dashboard-chart-expand { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #64748b; }
+    .dashboard-chart-expand:hover, .dashboard-chart-expand[aria-pressed="true"] { border-color: var(--dash-border); background: #f8fafc; color: var(--dash-navy); }
+    .dashboard-chart-figure { position: relative; height: 260px; margin: 10px 0 0; }
+    .dashboard-chart-figure-compact { height: 225px; }
+    .dashboard-chart-figure canvas { display: block; max-width: 100%; }
+    .dashboard-demographic-counts { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin: 0 0 3px; color: #475569; font-size: .78rem; }
+    .dashboard-demographic-counts span { display: inline-flex; align-items: center; gap: 7px; }
+    .dashboard-demographic-counts strong { margin-left: 2px; color: var(--dash-navy); }
+    .dashboard-demographic-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dashboard-demographic-dot.is-male { background: #2563eb; }
+    .dashboard-demographic-dot.is-female { background: #17806d; }
+    .dashboard-term-section { margin-top: 28px; }
+    .dashboard-panel { padding: 20px; border: 1px solid var(--dash-border); border-radius: 8px; background: #fff; }
+    .dashboard-panel-heading { margin-bottom: 16px; }
+    .dashboard-inline-link { color: var(--dash-blue); font-size: .8rem; font-weight: 600; text-decoration: none; }
+    .dashboard-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .dashboard-term-weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; }
+    .dashboard-term-week { min-width: 0; padding: 12px; border: 1px solid var(--dash-border); border-radius: 6px; }
+    .dashboard-term-week.is-current { border-color: #9ab9ec; background: #f6f9ff; }
+    .dashboard-term-week-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--dash-muted); font-size: .72rem; font-weight: 600; }
+    .dashboard-term-current-label { color: #1d4ed8; font-size: .64rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+    .dashboard-term-week h3 { margin: 8px 0 5px; color: var(--dash-navy); font-size: .84rem; font-weight: 600; line-height: 1.4; }
+    .dashboard-term-week p { margin: 0; color: var(--dash-muted); font-size: .72rem; }
+    .dashboard-activity-list { margin: 0; padding: 0; list-style: none; }
+    .dashboard-activity-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid #edf0f4; color: #334155; font-size: .83rem; }
+    .dashboard-activity-list time { flex: 0 0 auto; color: var(--dash-muted); font-size: .74rem; }
+    .dashboard-activity-list .dashboard-no-activity { color: var(--dash-muted); }
+    .dashboard-chart-column.expand { position: fixed; z-index: 1060; inset: 76px 20px 20px; width: auto; overflow: auto; padding: 22px; border-color: #cbd5e1; border-radius: 10px; background: #fff; box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .48); }
+    .dashboard-chart-column.expand .dashboard-chart-figure { height: min(65vh, 620px); }
+
+    /* Attendance snapshot */
+    .dashboard-attendance { margin-bottom: 24px; }
+    .dashboard-attendance-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .dashboard-att-sub { margin: 8px 0 0; color: var(--dash-muted); font-size: .84rem; line-height: 1.65; max-width: 760px; }
+    .dashboard-att-filters { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) auto; gap: 12px; align-items: end; padding: 14px 0 18px; border-top: 1px solid #edf0f4; border-bottom: 1px solid #edf0f4; margin-bottom: 18px; }
+    .dashboard-att-field { min-width: 0; }
+    .dashboard-att-label { display: block; margin-bottom: 6px; color: #475569; font-size: .78rem; font-weight: 600; }
+    .dashboard-att-input { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid #cfd9e5; border-radius: 7px; background: #fff; color: #334155; font-size: .84rem; }
+    .dashboard-att-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .dashboard-att-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 16px; border: 1px solid #2563eb; border-radius: 7px; background: #2563eb; color: #fff; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .dashboard-att-btn:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .dashboard-att-stats { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+    .dashboard-att-stat { padding: 14px 16px; border: 1px solid var(--dash-border); border-radius: 8px; background: #fbfcfe; }
+    .dashboard-att-stat-label { display: block; margin-bottom: 5px; color: #64748b; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .dashboard-att-stat-value { display: block; color: var(--dash-navy); font-size: 1.55rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+    .dashboard-att-stat-value.is-good { color: #166534; }
+    .dashboard-att-stat-value.is-bad { color: #b42318; }
+    .dashboard-att-stat-value.is-warn { color: #b45309; }
+    .dashboard-att-stat-value.is-muted { color: #475569; }
+    .dashboard-att-block { margin-top: 18px; }
+    .dashboard-att-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .dashboard-att-block-title { margin: 0 0 10px; color: var(--dash-navy); font-size: .92rem; font-weight: 700; }
+    .dashboard-att-block-head .dashboard-att-block-title { margin-bottom: 0; }
+    .dashboard-att-block-sub { color: #64748b; font-weight: 600; }
+    .dashboard-att-block-count { color: #64748b; font-size: .78rem; font-weight: 600; }
+    .dashboard-att-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #edf0f4; border-radius: 8px; }
+    .dashboard-att-table { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; font-size: .84rem; }
+    .dashboard-att-table th, .dashboard-att-table td { padding: 11px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf0f4; }
+    .dashboard-att-table th { color: #475569; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .dashboard-att-table tbody tr:hover { background: #fafcff; }
+    .dashboard-att-table tbody tr:last-child td { border-bottom: 0; }
+    .dashboard-att-table tr.is-selected { background: #f6f9ff; }
+    .dashboard-att-table .is-center { text-align: center; }
+    .dashboard-att-table .is-right { text-align: right; }
+    .dashboard-att-table .is-num { width: 52px; text-align: center; color: #94a3b8; }
+    .dashboard-att-table .is-strong { color: var(--dash-navy); font-weight: 600; }
+    .dashboard-att-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; padding: 3px 9px; border-radius: 999px; font-size: .71rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .dashboard-att-pill.is-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .dashboard-att-pill.is-bad { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+    .dashboard-att-pill.is-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .dashboard-att-pill.is-muted { color: #475569; background: #f8fafc; border-color: #e2e8f0; }
+    .dashboard-att-link { color: #2563eb; font-size: .78rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .dashboard-att-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .dashboard-att-remarks { color: #475569; max-width: 260px; }
+    .dashboard-att-muted { color: #64748b; font-size: .8rem; }
+    .dashboard-att-empty { padding: 28px 20px; border: 1px dashed #d7e2ef; border-radius: 8px; background: #fbfcfe; text-align: center; }
+    .dashboard-att-empty-inline { margin-top: 16px; }
+    .dashboard-att-empty-title { margin: 0; color: var(--dash-navy); font-size: .92rem; font-weight: 700; }
+    .dashboard-att-empty-text { margin: 6px 0 0; color: #64748b; font-size: .82rem; line-height: 1.65; }
+    @media (max-width: 1100px) { .dashboard-att-filters { grid-template-columns: repeat(2, minmax(0,1fr)); } .dashboard-att-stats { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 700px) { .dashboard-att-filters { grid-template-columns: 1fr; } .dashboard-att-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } .dashboard-att-field-action .dashboard-att-btn { width: 100%; } }
+    @media (max-width: 420px) { .dashboard-att-stats { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .dashboard-chart-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 575.98px) {
+        .school-dashboard { padding: 14px 0 40px; }
+        .dashboard-heading { margin-bottom: 16px; }
+        .dashboard-filters { gap: 5px; padding: 10px; }
+        .dashboard-filter-label { width: 100%; margin-bottom: 2px; }
+        .dashboard-summary { gap: 9px; margin-bottom: 24px; }
+        .dashboard-stat { align-items: flex-start; flex-direction: column; gap: 10px; min-height: 132px; padding: 13px; }
+        .dashboard-stat-icon { width: 38px; height: 38px; flex-basis: 38px; font-size: .95rem; }
+        .dashboard-stat strong { font-size: 1.5rem; }
+        .dashboard-chart-card { padding: 15px 13px 12px; }
+        .dashboard-chart-figure { height: 235px; }
+        .dashboard-chart-figure-compact { height: 205px; }
+        .dashboard-panel { padding: 15px 13px; }
+        .dashboard-term-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dashboard-activity-list li { align-items: flex-start; flex-direction: column; gap: 3px; }
+        .dashboard-chart-column.expand { inset: 64px 8px 8px; padding: 16px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .dashboard-chart-expand { transition: none; } }
+</style>
 {% endblock content %}
 
 {% block js %}
@@ -202,186 +408,102 @@
 (function () {
     'use strict';
 
-    // Handle chart cleanup for HTMX/SPA navigation
     function safelyDestroyChart(canvasId) {
         if (typeof Chart === 'undefined') return;
         try {
             const chart = Chart.getChart(canvasId);
-            if (chart) {
-                chart.destroy();
-            }
-        } catch (e) {
-            console.error(e);
+            if (chart) chart.destroy();
+        } catch (error) {
+            console.error(error);
         }
+    }
+
+    function closeExpandedCharts() {
+        document.querySelectorAll('.dashboard-chart-column.expand').forEach(function (column) {
+            column.classList.remove('expand');
+            const button = column.querySelector('.dashboard-chart-expand');
+            if (button) {
+                button.setAttribute('aria-pressed', 'false');
+                button.setAttribute('aria-label', button.dataset.expandLabel || 'Expand chart');
+                button.innerHTML = '<i class="fas fa-expand" aria-hidden="true"></i>';
+            }
+        });
     }
 
     function bindExpandControls() {
-        if (typeof jQuery === 'undefined') return;
-        jQuery(document)
-            .off('click.dashboardExpand', '.fa-expand-alt')
-            .on('click.dashboardExpand', '.fa-expand-alt', function () {
-                const $icon = jQuery(this);
-                const $column = $icon.closest('.col-md-6');
-                if ($column.hasClass('expand')) {
-                    jQuery('.col-md-6.expand').removeClass('expand');
-                } else {
-                    jQuery('.col-md-6.expand').removeClass('expand');
-                    $column.addClass('expand');
+        document.querySelectorAll('.dashboard-chart-expand').forEach(function (button) {
+            if (button.dataset.expandBound) return;
+            button.dataset.expandBound = 'true';
+            button.dataset.expandLabel = button.getAttribute('aria-label');
+            button.addEventListener('click', function () {
+                const column = button.closest('.dashboard-chart-column');
+                const wasExpanded = column.classList.contains('expand');
+                closeExpandedCharts();
+                if (!wasExpanded) {
+                    column.classList.add('expand');
+                    button.setAttribute('aria-pressed', 'true');
+                    button.setAttribute('aria-label', gettext('Close expanded chart'));
+                    button.innerHTML = '<i class="fas fa-compress" aria-hidden="true"></i>';
                 }
             });
+        });
     }
 
-    function initDashboardCharts() {
-        // This block runs after base.html loads Chart.js, but keep the guard
-        // for CDN failures so the rest of the page is never broken.
-        if (typeof Chart === 'undefined') {
-            console.warn("Chart.js not loaded yet.");
-            return;
-        }
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeExpandedCharts();
+    });
 
+    function initDashboardCharts() {
+        if (typeof Chart === 'undefined') return;
         const payloadEl = document.getElementById('dashboard-data-payload');
         if (!payloadEl) return;
 
         let payload;
         try {
             payload = JSON.parse(payloadEl.textContent);
-        } catch (e) {
-            console.error("Failed to parse chart data", e);
+        } catch (error) {
+            console.error('Failed to parse chart data', error);
             return;
         }
 
-        const trafficData = payload.traffic;
-        const enrollmentData = payload.enrollment;
-        const staffingData = payload.staffing;
-        const genderData = payload.gender;
+        const chartDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16 } } }
+        };
+        const axisStyle = { y: { beginAtZero: true, grid: { color: '#e9eef4' }, ticks: { precision: 0, color: '#64748b' } }, x: { grid: { display: false }, ticks: { color: '#64748b' } } };
 
-        // 1. User Growth (Traffic)
         safelyDestroyChart('traffic');
         const trafficCanvas = document.getElementById('traffic');
-        if (trafficCanvas) {
-            new Chart(trafficCanvas.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: trafficData.labels,
-                    datasets: [{
-                        label: gettext('Students'),
-                        backgroundColor: 'rgba(26, 115, 232, 0.1)',
-                        borderColor: '#1a73e8',
-                        borderWidth: 2,
-                        pointBackgroundColor: '#1a73e8',
-                        tension: 0.4,
-                        data: trafficData.students
-                    }, {
-                        label: gettext('Teachers'),
-                        backgroundColor: 'rgba(95, 99, 104, 0.1)',
-                        borderColor: '#5f6368',
-                        borderWidth: 2,
-                        pointBackgroundColor: '#5f6368',
-                        tension: 0.4,
-                        data: trafficData.teachers
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: { display: true, text: gettext('User Growth (Last 6 Months)'), padding: 20 },
-                        legend: { position: 'top', align: 'end' }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f1f3f4' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
+        if (trafficCanvas) new Chart(trafficCanvas.getContext('2d'), {
+            type: 'line',
+            data: { labels: payload.traffic.labels, datasets: [
+                { label: gettext('Students'), data: payload.traffic.students, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, .10)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#2563eb', tension: .28, fill: true },
+                { label: gettext('Teachers'), data: payload.traffic.teachers, borderColor: '#17806d', backgroundColor: 'rgba(23, 128, 109, .06)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#17806d', tension: .28, fill: false }
+            ] },
+            options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { ...chartDefaults.plugins.legend, position: 'top', align: 'end' } }, scales: axisStyle }
+        });
 
-        // 2. Enrollment by Level
         safelyDestroyChart('enrollement');
         const enrollmentCanvas = document.getElementById('enrollement');
-        if (enrollmentCanvas) {
-            new Chart(enrollmentCanvas.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: enrollmentData.labels,
-                    datasets: [{
-                        label: gettext('Students'),
-                        backgroundColor: '#1a73e8',
-                        borderRadius: 4,
-                        data: enrollmentData.data
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: { display: true, text: gettext('Enrollment per Level'), padding: 20 },
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f1f3f4' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
+        if (enrollmentCanvas) new Chart(enrollmentCanvas.getContext('2d'), {
+            type: 'bar', data: { labels: payload.enrollment.labels, datasets: [{ label: gettext('Students'), data: payload.enrollment.data, backgroundColor: '#315b8a', borderRadius: 3, maxBarThickness: 40 }] },
+            options: { ...chartDefaults, plugins: { legend: { display: false } }, scales: axisStyle }
+        });
 
-        // 3. Teachers by Department
         safelyDestroyChart('staffing');
         const staffingCanvas = document.getElementById('staffing');
-        if (staffingCanvas) {
-            new Chart(staffingCanvas.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: staffingData.labels,
-                    datasets: [{
-                        label: gettext("Teachers"),
-                        backgroundColor: '#da932c',
-                        borderRadius: 4,
-                        data: staffingData.data
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: { display: true, text: gettext('Teachers by Department'), padding: 20 },
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f1f3f4' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
+        if (staffingCanvas) new Chart(staffingCanvas.getContext('2d'), {
+            type: 'bar', data: { labels: payload.staffing.labels, datasets: [{ label: gettext('Teachers'), data: payload.staffing.data, backgroundColor: '#17806d', borderRadius: 3, maxBarThickness: 40 }] },
+            options: { ...chartDefaults, plugins: { legend: { display: false } }, scales: axisStyle }
+        });
 
-        // 4. Demographics
         safelyDestroyChart('gender');
         const genderCanvas = document.getElementById('gender');
-        if (genderCanvas) {
-            new Chart(genderCanvas.getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: genderData.labels,
-                    datasets: [{
-                        data: genderData.data,
-                        backgroundColor: ['#1a73e8', '#fbbc04'],
-                        borderWidth: 0,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '70%',
-                    plugins: {
-                        title: { display: true, text: gettext('Student Gender Distribution'), padding: 20 },
-                        legend: { position: 'bottom' }
-                    }
-                }
-            });
-        }
+        if (genderCanvas) new Chart(genderCanvas.getContext('2d'), {
+            type: 'doughnut', data: { labels: payload.gender.labels, datasets: [{ data: payload.gender.data, backgroundColor: ['#315b8a', '#17806d'], borderColor: '#fff', borderWidth: 3, hoverOffset: 4 }] },
+            options: { ...chartDefaults, cutout: '70%', plugins: { ...chartDefaults.plugins, legend: { ...chartDefaults.plugins.legend, position: 'bottom' } } }
+        });
     }
 
     function boot() {
@@ -389,17 +511,9 @@
         initDashboardCharts();
     }
 
-    // htmx is loaded in the document head; onLoad also covers swapped content.
-    if (typeof htmx !== 'undefined') {
-        htmx.onLoad(boot);
-    } else {
-        document.addEventListener('DOMContentLoaded', boot);
-    }
-
-    // This script is at the end of the body, so it is normally safe to run now.
-    if (document.readyState !== 'loading') {
-        boot();
-    }
+    if (typeof htmx !== 'undefined') htmx.onLoad(boot);
+    else document.addEventListener('DOMContentLoaded', boot);
+    if (document.readyState !== 'loading') boot();
 })();
 </script>
 {% endblock js %}

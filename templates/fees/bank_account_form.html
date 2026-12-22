@@ -1,138 +1,137 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-<style>
-    .bank-field, .momo-field {
-        transition: opacity 0.3s;
-    }
-</style>
-{% endblock %}
-
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:bank_account_list' %}">{% trans 'Bank Accounts' %}</a></li>
-        <li class="breadcrumb-item active">{{ title }}</li>
-    </ol>
-</nav>
+<main class="bf-page">
+    <nav class="bf-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:bank_account_list' %}">{% trans 'Bank accounts' %}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-university"></i> {{ title }}</div>
-<br>
+    <header class="bf-heading">
+        <div>
+            <p class="bf-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-university" aria-hidden="true"></i>{{ title }}</h1>
+            <p class="bf-intro">{% trans 'Configure a bank or mobile money account for payment collection.' %}</p>
+        </div>
+    </header>
 
-
-<div class="card-clean">
-    <div class="card-body-clean">
-        <form method="post" class="form-clean">
-            {% csrf_token %}
-            
-            <div class="form-group">
-                <label>{% trans 'Account Type' %}</label>
-                {{ form.account_type }}
+    <section class="bf-panel">
+        <div class="bf-panel-header">
+            <div>
+                <p class="bf-panel-eyebrow">{% trans 'Account details' %}</p>
+                <h2>{% trans 'Collection account' %}</h2>
             </div>
-            
-            <div class="form-group">
-                <label>{% trans 'Account Holder Name' %} *</label>
-                {{ form.account_name }}
-            </div>
-            
-            <!-- Bank Fields -->
-            <div id="bank-fields">
-                <h5 class="mt-3">{% trans 'Bank Account Details' %}</h5>
-                <div class="row">
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'Bank Name' %}</label>
-                        {{ form.bank_name }}
+        </div>
+        <div class="bf-panel-body">
+            <form method="post" class="bf-form">
+                {% csrf_token %}
+                <div class="bf-grid">
+                    <div class="bf-field">
+                        <label class="bf-label">{% trans 'Account type' %}</label>
+                        {{ form.account_type }}
                     </div>
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'Account Number' %}</label>
-                        {{ form.account_number }}
+                    <div class="bf-field">
+                        <label class="bf-label">{% trans 'Account holder name' %} <span class="bf-req">*</span></label>
+                        {{ form.account_name }}
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'Branch' %}</label>
-                        {{ form.branch }}
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'SWIFT Code' %}</label>
-                        {{ form.swift_code }}
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Mobile Money Fields -->
-            <div id="momo-fields" style="display: none;">
-                <h5 class="mt-3">{% trans 'Mobile Money Details' %}</h5>
-                <div class="row">
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'Mobile Money Number' %}</label>
-                        {{ form.mobile_money_number }}
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <label>{% trans 'Network' %}</label>
-                        {{ form.mobile_money_network }}
+
+                <div id="bank-fields" class="bf-group">
+                    <h3 class="bf-group-title">{% trans 'Bank account details' %}</h3>
+                    <div class="bf-grid">
+                        <div class="bf-field"><label class="bf-label">{% trans 'Bank name' %}</label>{{ form.bank_name }}</div>
+                        <div class="bf-field"><label class="bf-label">{% trans 'Account number' %}</label>{{ form.account_number }}</div>
+                        <div class="bf-field"><label class="bf-label">{% trans 'Branch' %}</label>{{ form.branch }}</div>
+                        <div class="bf-field"><label class="bf-label">{% trans 'SWIFT code' %}</label>{{ form.swift_code }}</div>
                     </div>
                 </div>
-            </div>
-            
-            <div class="row mt-3">
-                <div class="col-md-6 form-group">
-                    <div class="form-check">
+
+                <div id="momo-fields" class="bf-group" style="display:none;">
+                    <h3 class="bf-group-title">{% trans 'Mobile money details' %}</h3>
+                    <div class="bf-grid">
+                        <div class="bf-field"><label class="bf-label">{% trans 'Mobile money number' %}</label>{{ form.mobile_money_number }}</div>
+                        <div class="bf-field"><label class="bf-label">{% trans 'Network' %}</label>{{ form.mobile_money_network }}</div>
+                    </div>
+                </div>
+
+                <div class="bf-grid bf-grid-checks">
+                    <div class="bf-check">
                         {{ form.is_active }}
-                        <label class="form-check-label">{% trans 'Active' %}</label>
+                        <label for="{{ form.is_active.id_for_label }}">{% trans 'Active' %}</label>
                     </div>
-                </div>
-                <div class="col-md-6 form-group">
-                    <div class="form-check">
+                    <div class="bf-check">
                         {{ form.is_default }}
-                        <label class="form-check-label">{% trans 'Set as Default' %}</label>
+                        <label for="{{ form.is_default.id_for_label }}">{% trans 'Set as default' %}</label>
                     </div>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label>{% trans 'Instructions for Students' %}</label>
-                {{ form.notes }}
-            </div>
-            
-            <div style="margin-top: 24px; display: flex; gap: 12px;">
-                <button type="submit" class="btn-success-clean">
-                    <i class="fas fa-save"></i> {% trans 'Save Account' %}
-                </button>
-                <a href="{% url 'fees:bank_account_list' %}" class="btn-outline-clean" style="text-decoration: none;">
-                    {% trans 'Cancel' %}
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
+
+                <div class="bf-field">
+                    <label class="bf-label">{% trans 'Instructions for students' %}</label>
+                    {{ form.notes }}
+                </div>
+
+                <div class="bf-actions">
+                    <button type="submit" class="bf-btn bf-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save account' %}</button>
+                    <a href="{% url 'fees:bank_account_list' %}" class="bf-btn bf-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .bf-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color:#0f172a; }
+    .bf-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .bf-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .bf-heading { margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .bf-eyebrow,.bf-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .bf-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.7rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; }
+    .bf-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .bf-intro { margin:9px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; }
+    .bf-panel { border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .bf-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .bf-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .bf-panel-body { padding:22px; }
+    .bf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .bf-group { margin-top:22px; padding-top:22px; border-top:1px solid #edf2f7; }
+    .bf-group-title { margin:0 0 14px; color:#172554; font-size:.95rem; font-weight:700; }
+    .bf-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+    .bf-req { color:#dc2626; }
+    .bf-form input[type="text"], .bf-form input[type="number"], .bf-form select, .bf-form textarea { width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem; }
+    .bf-form textarea { min-height:110px; resize:vertical; }
+    .bf-form input:focus, .bf-form select:focus, .bf-form textarea:focus { border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0; }
+    .bf-grid-checks { margin:22px 0; padding:18px 0; border-top:1px solid #edf2f7; border-bottom:1px solid #edf2f7; }
+    .bf-check { display:flex; gap:10px; align-items:center; color:#334155; font-size:.86rem; }
+    .bf-check input { width:16px; height:16px; }
+    .bf-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+    .bf-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .bf-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .bf-btn-primary:hover { background:#1d4ed8; color:#fff; }
+    .bf-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+    .bf-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    @media (max-width: 767.98px) { .bf-page { padding:10px 0 40px; } .bf-grid { grid-template-columns:1fr; } .bf-actions { flex-direction:column; } .bf-btn { width:100%; } }
+</style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const accountTypeSelect = document.getElementById('account-type-select');
     const bankFields = document.getElementById('bank-fields');
     const momoFields = document.getElementById('momo-fields');
-    
     function toggleFields() {
+        if (!accountTypeSelect) return;
         const accountType = accountTypeSelect.value;
-        
-        if (accountType === 'BANK') {
-            bankFields.style.display = 'block';
-            momoFields.style.display = 'none';
-        } else {
-            bankFields.style.display = 'none';
-            momoFields.style.display = 'block';
-        }
+        bankFields.style.display = accountType === 'BANK' ? 'block' : 'none';
+        momoFields.style.display = accountType === 'BANK' ? 'none' : 'block';
     }
-    
-    accountTypeSelect.addEventListener('change', toggleFields);
-    toggleFields(); // Initialize on page load
+    if (accountTypeSelect) {
+        accountTypeSelect.addEventListener('change', toggleFields);
+        toggleFields();
+    }
 });
 </script>
 {% endblock %}

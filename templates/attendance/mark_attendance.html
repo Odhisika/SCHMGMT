@@ -1,179 +1,86 @@
 {% extends 'base.html' %}
 {% load i18n static custom_filters %}
 
-{% block header %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-<style>
-    .marking-container {
-        max-width: 900px;
-        margin: 0 auto;
-    }
-    
-    .progress-bar-container {
-        background: #f1f3f4;
-        border-radius: 10px;
-        height: 10px;
-        margin: 20px 0;
-        overflow: hidden;
-    }
-    
-    .progress-bar-fill {
-        background: #1a73e8;
-        height: 100%;
-        width: {% widthratio marked_count total_count 100 %}%;
-        transition: width 0.5s ease;
-    }
-    
-    .student-card {
-        background: white;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 16px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-        border-left: 4px solid #dadce0;
-    }
-    
-    .student-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    
-    .student-info {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
-    
-    .student-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: #f1f3f4;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        color: #5f6368;
-    }
-    
-    .status-group {
-        display: flex;
-        gap: 8px;
-    }
-    
-    .status-btn {
-        border: 2px solid #dadce0;
-        background: white;
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 13px;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .status-btn.present:hover, .status-btn.present.active { border-color: #34a853; color: #1e8e3e; background: #e6f4ea; }
-    .status-btn.absent:hover, .status-btn.absent.active { border-color: #ea4335; color: #d93025; background: #fce8e6; }
-    .status-btn.late:hover, .status-btn.late.active { border-color: #fbbc04; color: #b06000; background: #fef7e0; }
-    .status-btn.excused:hover, .status-btn.excused.active { border-color: #1a73e8; color: #174ea6; background: #e8f0fe; }
-    
-    .remarks-input {
-        border: 1px solid #dadce0;
-        border-radius: 8px;
-        padding: 8px 12px;
-        font-size: 13px;
-        width: 100%;
-        margin-top: 10px;
-        display: none; /* Hidden by default, shown when needed */
-    }
-    
-    .student-card.removing {
-        transform: translateX(50px);
-        opacity: 0;
-        pointer-events: none;
-    }
-    
-    .toast-container {
-        position: fixed;
-        bottom: 24px;
-        right: 24px;
-        z-index: 1000;
-    }
-    
-    .toast-pill {
-        background: #323232;
-        color: white;
-        padding: 12px 24px;
-        border-radius: 50px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        margin-top: 10px;
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        animation: slideUp 0.3s ease;
-    }
-    
-    @keyframes slideUp {
-        from { transform: translateY(20px); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
-    }
-</style>
-{% endblock %}
-
 {% block title %}{{ title }} - {{ level_name }} | {% trans 'Attendance' %}{% endblock %}
 
 {% block content %}
-<div class="marking-container">
-    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'attendance:dashboard' %}">{% trans 'Attendance' %}</a></li>
-            <li class="breadcrumb-item active">{{ level_name }}</li>
-        </ol>
+<main class="am-page">
+    <nav class="am-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'attendance:dashboard' %}">{% trans 'Attendance' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ level_name }}</span>
     </nav>
 
-    <div class="d-flex justify-content-between align-items-end mb-2">
+    <header class="am-heading">
         <div>
-            <div class="title-1 mb-0"><i class="fas fa-check-double text-primary"></i> {% trans 'Daily Attendance' %}</div>
-            <p class="text-muted mb-0">{{ level_name }} &bull; {{ attendance_date|date:"F d, Y" }}</p>
+            <p class="am-eyebrow">{% trans 'Attendance' %}</p>
+            <h1><i class="fas fa-clipboard-check" aria-hidden="true"></i>{% trans 'Daily attendance' %}</h1>
+            <p class="am-intro">{{ level_name }} <span class="am-sep" aria-hidden="true">&bull;</span> {{ attendance_date|date:"F d, Y" }}</p>
         </div>
-        <div class="text-end">
-            <span class="badge bg-primary rounded-pill mb-1" id="counter-badge">{{ marked_count }}/{{ total_count }}</span>
-            <div class="small text-muted">{% trans 'Marked Students' %}</div>
+        <div class="am-counter">
+            <span class="am-counter-label">{% trans 'Marked students' %}</span>
+            <span class="am-counter-value" id="counter-badge">{{ marked_count }}/{{ total_count }}</span>
         </div>
-    </div>
+    </header>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <form method="get" class="d-flex align-items-center gap-2">
-            <label for="attendance-date" class="small text-muted mb-0">{% trans 'Change date' %}</label>
-            <input id="attendance-date" type="date" name="date"
-                   value="{{ attendance_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
-                   class="form-control form-control-sm" style="max-width: 180px;">
-            <button class="btn btn-sm btn-outline-primary" type="submit">{% trans 'Go' %}</button>
-        </form>
-        <div class="small text-muted">
-            {% if attendance_term %}{% trans 'Term' %}: <strong>{{ attendance_term }}</strong>{% endif %}
+    <section class="am-panel am-controls">
+        <div class="am-controls-row">
+            <form method="get" class="am-date-form">
+                <label for="attendance-date" class="am-label">{% trans 'Attendance date' %}</label>
+                <div class="am-date-inline">
+                    <input id="attendance-date" type="date" name="date"
+                           value="{{ attendance_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                           class="am-input">
+                    <button class="am-btn am-btn-secondary" type="submit">{% trans 'Go' %}</button>
+                </div>
+            </form>
+            <div class="am-term-note">
+                {% if attendance_term %}<span class="am-muted">{% trans 'Term' %}:</span> <strong>{{ attendance_term }}</strong>{% endif %}
+            </div>
         </div>
-    </div>
+
+        <div class="am-progress" aria-hidden="true">
+            <div class="am-progress-fill" id="marking-progress"></div>
+        </div>
+
+        <div class="am-controls-row am-controls-row-meta">
+            <div id="status-msg" class="am-status-msg">
+                {% if not can_mark %}
+                    <span class="am-muted"><i class="fas fa-eye" aria-hidden="true"></i> {% trans 'Read-only view.' %}</span>
+                {% elif total_count == marked_count %}
+                    <span class="am-success"><i class="fas fa-check-circle" aria-hidden="true"></i> {% trans 'All students marked!' %}</span>
+                {% else %}
+                    {% trans 'Click a status to mark attendance for each student.' %}
+                {% endif %}
+            </div>
+            {% if can_mark %}
+            <div>
+                {% if not show_all %}
+                    <a href="?date={{ attendance_date|date:'Y-m-d' }}&show_all=true" class="am-btn am-btn-ghost">
+                        <i class="fas fa-eye" aria-hidden="true"></i>{% trans 'Show already marked' %}
+                    </a>
+                {% else %}
+                    <a href="?date={{ attendance_date|date:'Y-m-d' }}" class="am-btn am-btn-secondary">
+                        <i class="fas fa-filter" aria-hidden="true"></i>{% trans 'Show only remaining' %}
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
 
     {% if not can_mark and read_only_reason %}
-    <div class="alert alert-secondary d-flex align-items-start gap-2">
-        <i class="fas fa-lock mt-1"></i>
+    <div class="am-notice am-notice-muted" role="status">
+        <i class="fas fa-lock" aria-hidden="true"></i>
         <div>{{ read_only_reason }}</div>
     </div>
     {% endif %}
 
     {% if is_late %}
-    <div class="alert alert-warning d-flex align-items-start gap-2">
-        <i class="fas fa-clock mt-1"></i>
+    <div class="am-notice am-notice-warn" role="status">
+        <i class="fas fa-clock" aria-hidden="true"></i>
         <div>
             <strong>{% trans 'Late entry' %}</strong> &mdash;
             {% trans 'This register is being marked' %} {{ late_days }}
@@ -185,8 +92,8 @@
     {% endif %}
 
     {% if existing_session %}
-    <div class="alert alert-info d-flex align-items-start gap-2">
-        <i class="fas fa-circle-info mt-1"></i>
+    <div class="am-notice" role="status">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
         <div>
             {% trans 'This register was originally opened by' %}
             <strong>{{ existing_session.marked_by.get_full_name|default:"—" }}</strong>
@@ -196,219 +103,279 @@
     </div>
     {% endif %}
 
-    <div class="progress-bar-container">
-        <div class="progress-bar-fill" id="marking-progress"></div>
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div id="status-msg" class="text-muted small">
-            {% if not can_mark %}
-                <span class="text-muted"><i class="fas fa-eye"></i> {% trans 'Read-only view.' %}</span>
-            {% elif total_count == marked_count %}
-                <span class="text-success"><i class="fas fa-check-circle"></i> {% trans 'All students marked!' %}</span>
-            {% else %}
-                {% trans 'Click a button to mark attendance for each student.' %}
-            {% endif %}
-        </div>
-        {% if can_mark %}
-        <div>
-            {% if not show_all %}
-                <a href="?date={{ attendance_date|date:'Y-m-d' }}&show_all=true" class="btn btn-sm btn-light border">
-                    <i class="fas fa-eye"></i> {% trans 'Show Already Marked' %}
-                </a>
-            {% else %}
-                <a href="?date={{ attendance_date|date:'Y-m-d' }}" class="btn btn-sm btn-primary">
-                    <i class="fas fa-filter"></i> {% trans 'Show Only Remaining' %}
-                </a>
-            {% endif %}
-        </div>
-        {% endif %}
-    </div>
-
-    <div id="student-list">
-        {% for student in students %}
-        {% with record=existing_attendance|get_item:student.id %}
-        <div class="student-card" id="student-row-{{ student.id }}" data-student-id="{{ student.id }}">
-            <div class="student-info">
-                <div class="student-avatar">
-                   {{ student.student.first_name|first }}{{ student.student.last_name|first }}
-                </div>
-                <div>
-                    <div class="fw-bold fs-5">{{ student.student.get_full_name }}</div>
-                    <div class="text-muted small">{{ student.student.username }}</div>
-                    {% if can_mark %}
-                    <input type="text" id="remarks-{{ student.id }}" class="remarks-input" placeholder="{% trans 'Optional remarks (e.g. Sick, Late 10min)' %}">
-                    {% elif record.remarks %}
-                    <div class="text-muted small mt-1"><i class="fas fa-comment-dots"></i> {{ record.remarks }}</div>
-                    {% endif %}
-                </div>
+    <section class="am-panel">
+        <div class="am-panel-header">
+            <div>
+                <p class="am-panel-eyebrow">{% trans 'Register' %}</p>
+                <h2>{% trans 'Students' %}</h2>
             </div>
-            
-            {% if can_mark %}
-            <div class="status-group">
-                <button class="status-btn present {% if record.status == 'Present' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Present', this)">
-                    <i class="fas fa-check"></i> {% trans 'Present' %}
-                </button>
-                <button class="status-btn absent {% if record.status == 'Absent' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Absent', this)">
-                    <i class="fas fa-times"></i> {% trans 'Absent' %}
-                </button>
-                <button class="status-btn late {% if record.status == 'Late' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Late', this)">
-                    <i class="fas fa-clock"></i> {% trans 'Late' %}
-                </button>
-                <button class="status-btn excused {% if record.status == 'Excused' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Excused', this)">
-                    <i class="fas fa-calendar-check"></i> {% trans 'Excused' %}
-                </button>
-                <button class="btn btn-sm btn-light border-0 ms-2" onclick="toggleRemarks({{ student.id }})" title="{% trans 'Add Remarks' %}">
-                    <i class="fas fa-comment-dots"></i>
-                </button>
-            </div>
-            {% else %}
-            <div class="status-group">
-                {% if record %}
-                    <span class="badge {% if record.status == 'Present' %}bg-success{% elif record.status == 'Absent' %}bg-danger{% elif record.status == 'Late' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
-                        {{ record.get_status_display }}
-                    </span>
-                    {% if record.recorded_by %}
-                    <span class="small text-muted ms-2">
-                        {{ record.recorded_by.get_full_name }} &bull; {{ record.created_at|date:"M d, H:i" }}
-                    </span>
-                    {% endif %}
+        </div>
+        <div class="am-list" id="student-list">
+            {% for student in students %}
+            {% with record=existing_attendance|get_item:student.id %}
+            <div class="student-card am-student" id="student-row-{{ student.id }}" data-student-id="{{ student.id }}">
+                <div class="am-student-main">
+                    <div class="am-avatar" aria-hidden="true">{{ student.student.first_name|first }}{{ student.student.last_name|first }}</div>
+                    <div class="am-student-info">
+                        <div class="am-student-name">{{ student.student.get_full_name }}</div>
+                        <div class="am-student-id">{{ student.student.username }}</div>
+                        {% if can_mark %}
+                        <input type="text" id="remarks-{{ student.id }}" class="remarks-input am-remarks" placeholder="{% trans 'Optional remarks (e.g. Sick, Late 10min)' %}" value="{{ record.remarks|default:'' }}">
+                        {% elif record.remarks %}
+                        <div class="am-remark-note"><i class="fas fa-comment-dots" aria-hidden="true"></i> {{ record.remarks }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if can_mark %}
+                <div class="status-group am-status-group">
+                    <button class="status-btn present am-status-btn {% if record.status == 'Present' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Present', this)" type="button">
+                        <i class="fas fa-check" aria-hidden="true"></i> {% trans 'Present' %}
+                    </button>
+                    <button class="status-btn absent am-status-btn {% if record.status == 'Absent' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Absent', this)" type="button">
+                        <i class="fas fa-times" aria-hidden="true"></i> {% trans 'Absent' %}
+                    </button>
+                    <button class="status-btn late am-status-btn {% if record.status == 'Late' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Late', this)" type="button">
+                        <i class="fas fa-clock" aria-hidden="true"></i> {% trans 'Late' %}
+                    </button>
+                    <button class="status-btn excused am-status-btn {% if record.status == 'Excused' %}active{% endif %}" onclick="markStudent({{ student.id }}, 'Excused', this)" type="button">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i> {% trans 'Excused' %}
+                    </button>
+                    <button class="am-note-btn" onclick="toggleRemarks({{ student.id }})" title="{% trans 'Add remarks' %}" type="button">
+                        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                        <span class="visually-hidden">{% trans 'Add remarks' %}</span>
+                    </button>
+                </div>
                 {% else %}
-                    <span class="small text-muted">{% trans 'Not marked' %}</span>
+                <div class="am-readonly-status">
+                    {% if record %}
+                        <span class="am-pill {% if record.status == 'Present' %}am-pill-good{% elif record.status == 'Absent' %}am-pill-bad{% elif record.status == 'Late' %}am-pill-warn{% else %}am-pill-info{% endif %}">
+                            {{ record.get_status_display }}
+                        </span>
+                        {% if record.recorded_by %}
+                        <span class="am-muted">
+                            {{ record.recorded_by.get_full_name }} &bull; {{ record.created_at|date:"M d, H:i" }}
+                        </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="am-muted">{% trans 'Not marked' %}</span>
+                    {% endif %}
+                </div>
                 {% endif %}
             </div>
-            {% endif %}
+            {% endwith %}
+            {% empty %}
+            <div class="am-empty">
+                <div class="am-empty-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div>
+                <h3>{% trans 'All done' %}</h3>
+                <p>{% trans 'All students in this class have been marked for this date.' %}</p>
+                <a href="{% url 'attendance:dashboard' %}" class="am-btn am-btn-primary">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Go to dashboard' %}
+                </a>
+            </div>
+            {% endfor %}
         </div>
-        {% endwith %}
-        {% empty %}
-        <div class="empty-state text-center py-5 bg-white rounded-3 shadow-sm">
-            <i class="fas fa-check-circle text-success mb-3" style="font-size: 50px;"></i>
-            <h3>{% trans 'All Done!' %}</h3>
-            <p class="text-muted">{% trans 'All students in this class have been marked for this date.' %}</p>
-            <a href="{% url 'attendance:dashboard' %}" class="btn btn-primary">
-                <i class="fas fa-arrow-left"></i> {% trans 'Go to Dashboard' %}
-            </a>
-        </div>
-        {% endfor %}
-    </div>
-</div>
+    </section>
+</main>
 
 <div class="toast-container" id="toast-container"></div>
 
+<style>
+    .am-page { max-width: 1100px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .am-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .am-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .am-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .am-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .am-eyebrow, .am-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .am-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .am-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .am-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.6; }
+    .am-sep { margin: 0 6px; color: #94a3b8; }
+    .am-counter { padding: 14px 18px; border: 1px solid #dbe5f1; border-radius: 10px; background: #fbfdff; min-width: 160px; }
+    .am-counter-label { display: block; margin-bottom: 5px; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .am-counter-value { display: block; color: var(--ds-brand, #172554); font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+    .am-panel { margin-bottom: 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .am-controls { padding: 20px 22px; }
+    .am-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .am-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .am-controls-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .am-controls-row-meta { align-items: center; margin-top: 14px; }
+    .am-date-form { min-width: min(100%, 360px); }
+    .am-date-inline { display: flex; gap: 10px; align-items: center; }
+    .am-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .am-input { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; }
+    .am-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .am-term-note { color: #475569; font-size: .86rem; padding-bottom: 10px; }
+    .am-progress { height: 10px; margin-top: 18px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
+    .am-progress-fill { height: 100%; width: {% widthratio marked_count total_count 100 %}%; background: #2563eb; border-radius: 999px; transition: width .35s ease; }
+    .am-status-msg { color: #64748b; font-size: .84rem; line-height: 1.6; }
+    .am-success { color: #166534; font-weight: 600; }
+    .am-muted { color: #64748b; font-size: .82rem; }
+    .am-notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 13px 15px; border: 1px solid #dbe8fb; border-radius: 8px; background: #f7faff; color: #475569; font-size: .84rem; line-height: 1.65; }
+    .am-notice i { color: #4b7dc2; margin-top: 2px; flex-shrink: 0; }
+    .am-notice-warn { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+    .am-notice-warn i { color: #b45309; }
+    .am-notice-muted { border-color: #e2e8f0; background: #f8fafc; }
+    .am-notice-muted i { color: #64748b; }
+    .am-list { padding: 10px 14px; }
+    .am-student { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 16px 8px; border-bottom: 1px solid #edf2f7; transition: opacity .3s ease, transform .3s ease; }
+    .am-student:last-child { border-bottom: 0; }
+    .am-student.removing { transform: translateX(24px); opacity: 0; pointer-events: none; }
+    .am-student-main { display: flex; gap: 14px; align-items: flex-start; min-width: 0; flex: 1; }
+    .am-avatar { width: 44px; height: 44px; border-radius: 12px; background: #eff5fb; color: #4b6b93; border: 1px solid #dbe7f5; display: flex; align-items: center; justify-content: center; font-size: .82rem; font-weight: 800; flex-shrink: 0; }
+    .am-student-info { min-width: 0; flex: 1; }
+    .am-student-name { color: var(--ds-brand, #172554); font-size: .95rem; font-weight: 700; line-height: 1.35; }
+    .am-student-id { margin-top: 2px; color: #64748b; font-size: .78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .am-remarks { display: none; width: 100%; max-width: 420px; margin-top: 10px; min-height: 38px; padding: 8px 12px; border: 1px solid #cfd9e5; border-radius: 8px; font-size: .82rem; color: #334155; }
+    .am-remarks:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .am-remark-note { margin-top: 8px; color: #64748b; font-size: .8rem; line-height: 1.55; }
+    .am-status-group { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+    .am-status-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid #d5e1ef; border-radius: 8px; background: #fff; color: #475569; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .am-status-btn:hover { background: #f8fbff; }
+    .am-status-btn.present:hover, .am-status-btn.present.active { border-color: #b7dfc6; background: #f0fdf4; color: #166534; }
+    .am-status-btn.absent:hover, .am-status-btn.absent.active { border-color: #f2caca; background: #fff7f7; color: #b42318; }
+    .am-status-btn.late:hover, .am-status-btn.late.active { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+    .am-status-btn.excused:hover, .am-status-btn.excused.active { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    .am-note-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
+    .am-note-btn:hover { background: #f3f6f9; color: #334155; }
+    .am-readonly-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: flex-end; }
+    .am-pill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: .74rem; font-weight: 700; border: 1px solid transparent; }
+    .am-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .am-pill-bad { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+    .am-pill-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .am-pill-info { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .am-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; background: #fff; }
+    .am-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .am-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .am-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .am-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .am-btn-ghost { background: transparent; border-color: #dbe5f1; color: #475569; }
+    .am-btn-ghost:hover { background: #f8fbff; border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .am-empty { padding: 44px 24px; text-align: center; }
+    .am-empty-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px; background: #ecfdf3; color: #15803d; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .am-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .am-empty p { margin: 8px 0 18px; color: #64748b; font-size: .88rem; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; }
+    .toast-pill { background: #1e293b; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(15,23,42,.18); margin-top: 10px; font-size: .84rem; display: flex; align-items: center; gap: 10px; animation: amSlideUp .25s ease; }
+    @keyframes amSlideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @media (max-width: 991.98px) { .am-student { flex-direction: column; align-items: stretch; } .am-status-group, .am-readonly-status { justify-content: flex-start; } }
+    @media (max-width: 767.98px) { .am-page { padding: 10px 0 40px; } .am-date-inline { flex-direction: column; align-items: stretch; } .am-btn { width: 100%; } .am-counter { width: 100%; } }
+</style>
 
-    <script>
-        let markedCount = {{ marked_count }};
-        const totalCount = {{ total_count }};
+<script>
+    let markedCount = {{ marked_count }};
+    const totalCount = {{ total_count }};
 
-        function toggleRemarks(studentId) {
-            const input = document.getElementById(`remarks-${studentId}`);
-            input.style.display = input.style.display === 'block' ? 'none' : 'block';
-            if (input.style.display === 'block') input.focus();
-        }
+    function toggleRemarks(studentId) {
+        const input = document.getElementById(`remarks-${studentId}`);
+        input.style.display = input.style.display === 'block' ? 'none' : 'block';
+        if (input.style.display === 'block') input.focus();
+    }
 
-        function markStudent(studentId, status, button) {
-            if (button && window.AppButtons) window.AppButtons.load(button);
-            const remarks = document.getElementById(`remarks-${studentId}`).value;
-            const card = document.getElementById(`student-row-${studentId}`);
-            
-            // Disable buttons to prevent double-click
-            const buttons = card.querySelectorAll('.status-btn');
-            buttons.forEach(btn => btn.disabled = true);
-            
-            const formData = new FormData();
-            formData.append('student_id', studentId);
-            formData.append('status', status);
-            formData.append('remarks', remarks);
-            formData.append('date', '{{ attendance_date|date:"Y-m-d" }}');
-            formData.append('level', '{{ level }}');
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    function markStudent(studentId, status, button) {
+        if (button && window.AppButtons) window.AppButtons.load(button);
+        const remarks = document.getElementById(`remarks-${studentId}`).value;
+        const card = document.getElementById(`student-row-${studentId}`);
 
-            fetch("{% url 'attendance:save_attendance_ajax' %}", {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    showToast(data.message, 'success');
-                    
-                    {% if not show_all %}
-                    // Animate and remove
-                    card.classList.add('removing');
-                    setTimeout(() => {
-                        card.remove();
-                        updateProgress();
-                        checkEmpty();
-                    }, 400);
-                    {% else %}
-                    if (button && window.AppButtons) window.AppButtons.reset(button);
-                    // Just update buttons
-                    buttons.forEach(btn => {
-                        btn.disabled = false;
-                        btn.classList.remove('active');
-                        if (btn.classList.contains(status.toLowerCase())) {
-                            btn.classList.add('active');
-                        }
-                    });
-                    {% endif %}
-                } else {
-                    showToast(data.message, 'error');
-                    if (button && window.AppButtons) window.AppButtons.reset(button);
-                    buttons.forEach(btn => btn.disabled = false);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showToast('{% trans "An error occurred while saving." %}', 'error');
+        // Disable buttons to prevent double-click
+        const buttons = card.querySelectorAll('.status-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        const formData = new FormData();
+        formData.append('student_id', studentId);
+        formData.append('status', status);
+        formData.append('remarks', remarks);
+        formData.append('date', '{{ attendance_date|date:"Y-m-d" }}');
+        formData.append('level', '{{ level }}');
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch("{% url 'attendance:save_attendance_ajax' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast(data.message, 'success');
+
+                {% if not show_all %}
+                // Animate and remove
+                card.classList.add('removing');
+                setTimeout(() => {
+                    card.remove();
+                    updateProgress();
+                    checkEmpty();
+                }, 400);
+                {% else %}
+                if (button && window.AppButtons) window.AppButtons.reset(button);
+                // Just update buttons
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('active');
+                    if (btn.classList.contains(status.toLowerCase())) {
+                        btn.classList.add('active');
+                    }
+                });
+                {% endif %}
+            } else {
+                showToast(data.message, 'error');
                 if (button && window.AppButtons) window.AppButtons.reset(button);
                 buttons.forEach(btn => btn.disabled = false);
-            });
-        }
-
-        function updateProgress() {
-            markedCount++;
-            const percent = Math.min((markedCount / totalCount) * 100, 100);
-            document.getElementById('marking-progress').style.width = percent + '%';
-            document.getElementById('counter-badge').innerText = markedCount + '/' + totalCount;
-            
-            if (markedCount >= totalCount) {
-                 document.getElementById('status-msg').innerHTML = '<span class="text-success"><i class="fas fa-check-circle"></i> {% trans "All students marked!" %}</span>';
             }
-        }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('{% trans "An error occurred while saving." %}', 'error');
+            if (button && window.AppButtons) window.AppButtons.reset(button);
+            buttons.forEach(btn => btn.disabled = false);
+        });
+    }
 
-        function checkEmpty() {
-            const list = document.getElementById('student-list');
-            if (list.children.length === 0) {
-                list.innerHTML = `
-                    <div class="empty-state text-center py-5 bg-white rounded-3 shadow-sm">
-                        <i class="fas fa-check-circle text-success mb-3" style="font-size: 50px;"></i>
-                        <h3>{% trans "All Done!" %}</h3>
-                        <p class="text-muted">{% trans "All students in this class have been marked for this date." %}</p>
-                        <a href="{% url 'attendance:dashboard' %}" class="btn btn-primary">
-                            <i class="fas fa-arrow-left"></i> {% trans "Go to Dashboard" %}
-                        </a>
-                    </div>
-                `;
-            }
-        }
+    function updateProgress() {
+        markedCount++;
+        const percent = Math.min((markedCount / totalCount) * 100, 100);
+        document.getElementById('marking-progress').style.width = percent + '%';
+        document.getElementById('counter-badge').innerText = markedCount + '/' + totalCount;
 
-        function showToast(message, type) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast-pill';
-            
-            const icon = type === 'success' ? 'fa-check-circle text-success' : 'fa-exclamation-triangle text-danger';
-            toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
-            
-            container.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+        if (markedCount >= totalCount) {
+             document.getElementById('status-msg').innerHTML = '<span class="am-success"><i class="fas fa-check-circle" aria-hidden="true"></i> {% trans "All students marked!" %}</span>';
         }
-    </script>
+    }
+
+    function checkEmpty() {
+        const list = document.getElementById('student-list');
+        if (list.children.length === 0) {
+            list.innerHTML = `
+                <div class="am-empty">
+                    <div class="am-empty-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div>
+                    <h3>{% trans "All done" %}</h3>
+                    <p>{% trans "All students in this class have been marked for this date." %}</p>
+                    <a href="{% url 'attendance:dashboard' %}" class="am-btn am-btn-primary">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Go to dashboard" %}
+                    </a>
+                </div>
+            `;
+        }
+    }
+
+    function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast-pill';
+
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        const color = type === 'success' ? '#86efac' : '#fca5a5';
+        toast.innerHTML = `<i class="fas ${icon}" style="color:${color}" aria-hidden="true"></i> <span>${message}</span>`;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
 {% endblock %}

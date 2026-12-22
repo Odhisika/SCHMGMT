@@ -1,190 +1,317 @@
 {% extends 'base.html' %}
-{% load i18n custom_filters %}
+{% load i18n custom_filters static %}
+
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load static %}
 
 {% block content %}
-
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Home' %}</li>
-    </ol>
-</nav>
-
-{% if request.user.is_superuser or request.user.is_school_admin %}
-<div class="manage-wrap">
-    <a class="btn btn-primary" href="{% url 'add_item' %}"><i class="fas fa-plus"></i>{% trans 'Add New Post' %}</a>
-</div>
-{% endif %}
-
-
-{% if current_term and current_week %}
-<div class="card mb-4 current-week-card">
-    <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+<main class="home-page">
+    <header class="home-heading">
         <div>
-            <i class="fas fa-calendar-alt me-2"></i>
-            <strong>{{ current_term }} — {% trans 'Current Week' %}</strong>
+            <p class="home-eyebrow">{% trans 'School updates' %}</p>
+            <h1>{% trans 'News & Events' %}</h1>
+            <p class="home-intro">{% trans 'Stay up to date with what is happening across your school.' %}</p>
         </div>
-        <a href="{% if show_all %}?{% else %}?show_all=1{% endif %}" class="btn btn-sm btn-light">
-            {% if show_all %}<i class="fas fa-compress me-1"></i>{% trans 'Show Less' %}{% else %}<i class="fas fa-expand me-1"></i>{% trans 'View All Weeks' %}{% endif %}
+        {% if request.user.is_superuser or request.user.is_school_admin %}
+        <a class="home-add-button" href="{% url 'add_item' %}">
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            {% trans 'Add announcement' %}
         </a>
-    </div>
-    <div class="card-body p-3">
+        {% endif %}
+    </header>
+
+    {% if current_term and current_week %}
+    <section class="home-week" aria-labelledby="home-week-heading">
+        <div class="home-section-heading">
+            <div>
+                <p class="home-eyebrow">{% trans 'Academic calendar' %}</p>
+                <h2 id="home-week-heading">{{ current_term }}</h2>
+            </div>
+            <a class="home-text-link" href="{% if show_all %}?{% else %}?show_all=1{% endif %}">
+                {% if show_all %}
+                    {% trans 'Show current week' %}<i class="fas fa-arrow-up ms-2" aria-hidden="true"></i>
+                {% else %}
+                    {% trans 'View all weeks' %}<i class="fas fa-arrow-right ms-2" aria-hidden="true"></i>
+                {% endif %}
+            </a>
+        </div>
+
         {% if show_all %}
-        <div class="row g-3">
+        <div class="home-weeks-grid">
             {% for week in term_weeks %}
             {% with dates=week_ranges|get_item:week.pk %}
-            <div class="col-6 col-md-3 col-lg-2">
-                <div class="card h-100 text-center shadow-sm {% if week.pk == current_week.pk %}border border-primary border-2{% else %}border-0{% endif %}" style="border-radius: 12px;">
-                    <div class="card-body py-3 px-2">
-                        <div class="mb-2">
-                            {% if week.activity_type == "normal_lesson" %}
-                                <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.2rem;"><i class="fas fa-book text-white"></i></span>
-                            {% elif week.activity_type == "sports" %}
-                                <span class="badge bg-success rounded-circle p-3" style="font-size: 1.2rem;"><i class="fas fa-running text-white"></i></span>
-                            {% elif week.activity_type == "src" %}
-                                <span class="badge bg-warning rounded-circle p-3" style="font-size: 1.2rem;"><i class="fas fa-users text-dark"></i></span>
-                            {% elif week.activity_type == "mid_term" %}
-                                <span class="badge bg-info rounded-circle p-3" style="font-size: 1.2rem;"><i class="fas fa-pause-circle text-dark"></i></span>
-                            {% elif week.activity_type == "holiday" %}
-                                <span class="badge bg-secondary rounded-circle p-3" style="font-size: 1.2rem;"><i class="fas fa-sun text-white"></i></span>
-                            {% endif %}
-                        </div>
-                        <h6 class="fw-bold mb-0 small">{% trans 'Week' %} {{ week.week_number }}</h6>
-                        {% if week.pk == current_week.pk %}
-                        <span class="badge bg-primary mt-1">{% trans 'Current' %}</span>
-                        {% endif %}
-                        <small class="text-muted d-block">
-                            {% if week.title %}{{ week.title }}{% else %}{{ week.get_activity_type_display }}{% endif %}
-                        </small>
-                        {% if dates %}
-                        <small class="d-block text-muted mt-1" style="font-size: 10px;">
-                            {{ dates.0|date:"j M" }} – {{ dates.1|date:"j M" }}
-                        </small>
-                        {% endif %}
-                    </div>
+            <article class="home-week-tile{% if week.pk == current_week.pk %} is-current{% endif %}">
+                <div class="home-week-tile-top">
+                    <span class="home-week-number">{% trans 'Week' %} {{ week.week_number }}</span>
+                    {% if week.pk == current_week.pk %}<span class="home-current-label">{% trans 'Current' %}</span>{% endif %}
                 </div>
-            </div>
+                <h3>{% if week.title %}{{ week.title }}{% else %}{{ week.get_activity_type_display }}{% endif %}</h3>
+                {% if dates %}<p>{{ dates.0|date:"j M" }} – {{ dates.1|date:"j M" }}</p>{% endif %}
+            </article>
             {% endwith %}
             {% endfor %}
         </div>
         {% else %}
-        <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
-            <div class="flex-shrink-0">
-                {% if current_week.activity_type == "normal_lesson" %}
-                    <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.7rem;"><i class="fas fa-book text-white"></i></span>
-                {% elif current_week.activity_type == "sports" %}
-                    <span class="badge bg-success rounded-circle p-3" style="font-size: 1.7rem;"><i class="fas fa-running text-white"></i></span>
-                {% elif current_week.activity_type == "src" %}
-                    <span class="badge bg-warning rounded-circle p-3" style="font-size: 1.7rem;"><i class="fas fa-users text-dark"></i></span>
-                {% elif current_week.activity_type == "mid_term" %}
-                    <span class="badge bg-info rounded-circle p-3" style="font-size: 1.7rem;"><i class="fas fa-pause-circle text-dark"></i></span>
-                {% elif current_week.activity_type == "holiday" %}
-                    <span class="badge bg-secondary rounded-circle p-3" style="font-size: 1.7rem;"><i class="fas fa-sun text-white"></i></span>
-                {% endif %}
+        <div class="home-week-current">
+            <div class="home-week-mark" aria-hidden="true">
+                {% if current_week.activity_type == "normal_lesson" %}<i class="fas fa-book-open"></i>
+                {% elif current_week.activity_type == "sports" %}<i class="fas fa-person-running"></i>
+                {% elif current_week.activity_type == "src" %}<i class="fas fa-people-group"></i>
+                {% elif current_week.activity_type == "mid_term" %}<i class="fas fa-pause"></i>
+                {% elif current_week.activity_type == "holiday" %}<i class="fas fa-sun"></i>
+                {% else %}<i class="fas fa-calendar-week"></i>{% endif %}
             </div>
-            <div class="flex-grow-1">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <h5 class="fw-bold mb-0">{% trans 'Week' %} {{ current_week.week_number }}</h5>
-                    <span class="badge bg-primary">{% trans 'Current week' %}</span>
+            <div class="home-week-details">
+                <div class="home-week-title-line">
+                    <h3>{% trans 'Week' %} {{ current_week.week_number }}</h3>
+                    <span class="home-current-label">{% trans 'Current week' %}</span>
                 </div>
-                <div class="text-muted small mt-1">
-                    <i class="fas fa-calendar-day me-1"></i>
-                    {% if week_start and week_end %}
-                        {{ week_start|date:"D, M j" }} – {{ week_end|date:"D, M j" }}
-                    {% endif %}
-                </div>
-                <div class="mt-2 fw-semibold">
-                    {% if current_week.title %}{{ current_week.title }}{% else %}{{ current_week.get_activity_type_display }}{% endif %}
-                </div>
-                {% if current_week.description %}
-                <p class="text-muted small mb-0 mt-1">{{ current_week.description }}</p>
-                {% endif %}
+                <p class="home-week-activity">{% if current_week.title %}{{ current_week.title }}{% else %}{{ current_week.get_activity_type_display }}{% endif %}</p>
+                {% if current_week.description %}<p class="home-week-description">{{ current_week.description }}</p>{% endif %}
             </div>
+            {% if week_start and week_end %}
+            <p class="home-week-dates"><i class="far fa-calendar" aria-hidden="true"></i>{{ week_start|date:"D, M j" }} – {{ week_end|date:"D, M j" }}</p>
+            {% endif %}
         </div>
         {% endif %}
-    </div>
-</div>
-{% endif %}
+    </section>
+    {% endif %}
 
-<div>
-    <div class="title-1">{% trans 'News' %} &amp; {% trans 'Events' %}</div>
-</div>
+    <section class="home-announcements" aria-labelledby="home-announcements-heading">
+        <div class="home-section-heading home-announcements-heading">
+            <div>
+                <p class="home-eyebrow">{% trans 'From your school' %}</p>
+                <h2 id="home-announcements-heading">{% trans 'Latest updates' %}</h2>
+            </div>
+            {% if items %}
+            <div class="home-category-key" aria-label="{% trans 'Announcement categories' %}">
+                <span><i class="home-key-dot is-news" aria-hidden="true"></i>{% trans 'News' %}</span>
+                <span><i class="home-key-dot is-event" aria-hidden="true"></i>{% trans 'Events' %}</span>
+            </div>
+            {% endif %}
+        </div>
 
-<div class="col-md-2 ms-auto d-flex">
-    <div class="me-3">
-        <span class="color-indicator bg-primary"></span> {% trans 'News' %}
-    </div>
-    <div>
-        <span class="color-indicator bg-purple"></span> {% trans 'Events' %}
-    </div>
-</div>
-
-<div class="container-fluid">
-    {% if items %}
-    <div class="row g-4">
-        {% for item in items %}
-        <div class="col-md-6 col-xl-4">
-            <div class="card h-100 border-0 shadow-sm news-card">
-                <div class="card-header-ne {% if item.posted_as == 'News' %}{% trans 'news' %}{% else %}{% trans 'events' %}{% endif %} p-2 d-flex align-items-center justify-content-between">
-                    <span class="badge {% if item.posted_as == 'News' %}bg-primary{% else %}bg-purple{% endif %}">
-                        <i class="fas {% if item.posted_as == 'News' %}fa-newspaper{% else %}fa-calendar-day{% endif %} me-1"></i>
+        {% if items %}
+        <div class="home-feed">
+            {% for item in items %}
+            <article class="home-feed-item">
+                <div class="home-feed-topline">
+                    <span class="home-category{% if item.posted_as == 'News' %} is-news{% else %} is-event{% endif %}">
+                        <i class="fas {% if item.posted_as == 'News' %}fa-newspaper{% else %}fa-calendar-day{% endif %}" aria-hidden="true"></i>
                         {{ item.get_posted_as_display }}
                     </span>
                     {% if request.user.is_superuser or request.user.is_school_admin %}
-                    <div class="dropstart">
-                        <button class="btn btn-sm text-white" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Post actions' %}">
-                            <i class="fas fa-ellipsis-v"></i>
+                    <div class="dropdown">
+                        <button class="home-more-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Actions for' %} {{ item.title }}">
+                            <i class="fas fa-ellipsis" aria-hidden="true"></i>
                         </button>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="{% url 'edit_post' pk=item.id %}"><i
-                                    class="unstyled me-2 fas fa-pencil-alt"></i>{% trans 'Edit' %}</a>
-                            <a class="dropdown-item" href="{% url 'delete_post' pk=item.id %}"><i
-                                    class="unstyled me-2 fas fa-trash-alt"></i>{% trans 'Delete' %}</a>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="{% url 'edit_post' pk=item.id %}"><i class="fas fa-pen me-2" aria-hidden="true"></i>{% trans 'Edit' %}</a>
+                            <a class="dropdown-item" href="{% url 'delete_post' pk=item.id %}"><i class="fas fa-trash-can me-2" aria-hidden="true"></i>{% trans 'Delete' %}</a>
                         </div>
                     </div>
                     {% endif %}
                 </div>
-
-                <a href="{% url 'post_detail' item.id %}" class="news-card-link text-reset text-decoration-none d-flex flex-column flex-grow-1">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="fw-bold mb-2">{{ item.title|title }}</h5>
-                        <p class="text-muted mb-3 flex-grow-1">
-                            {% if item.summary %}
-                                {{ item.summary|striptags|truncatewords:30 }}
-                            {% else %}
-                                <em>{% trans 'Open to read this announcement.' %}</em>
-                            {% endif %}
-                        </p>
-                        <span class="news-read-more fw-semibold">
-                            {% trans 'Read full post' %} <i class="fas fa-arrow-right ms-1"></i>
-                        </span>
-                    </div>
-                    <div class="bg-light p-2 small text-secondary d-flex justify-content-between px-3">
-                        <span><i class="fa fa-calendar small unstyled me-1"></i>{{ item.updated_date|date:"M d, Y" }}</span>
-                        <span>{{ item.updated_date|timesince }} {% trans 'ago' %}</span>
-                    </div>
-                </a>
-            </div>
+                <h3><a href="{% url 'post_detail' item.id %}">{{ item.title }}</a></h3>
+                <p class="home-feed-summary">
+                    {% if item.summary %}{{ item.summary|striptags|truncatewords:30 }}
+                    {% else %}<span class="home-summary-empty">{% trans 'Open this update for more details.' %}</span>{% endif %}
+                </p>
+                <div class="home-feed-footer">
+                    <time datetime="{{ item.updated_date|date:'c' }}">{{ item.updated_date|date:"M d, Y" }}</time>
+                    <a href="{% url 'post_detail' item.id %}">{% trans 'Read update' %}<i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></a>
+                </div>
+            </article>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
-
-    {% else %}
-    <h4 class="text-center mt-5 py-5 text-muted">
-        <i class="fa-regular fa-folder-open me-2"></i>{% trans 'School news and events will appear here.' %}
-    </h4>
-
-    {% endif %}
-
-</div>
+        {% else %}
+        <div class="home-empty-state">
+            <div class="home-empty-mark" aria-hidden="true"><i class="far fa-clipboard"></i></div>
+            <h3>{% trans 'No updates yet' %}</h3>
+            <p>{% trans 'School news and events will appear here when they are shared.' %}</p>
+            {% if request.user.is_superuser or request.user.is_school_admin %}
+            <a class="home-text-link" href="{% url 'add_item' %}">{% trans 'Write the first update' %}<i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</main>
 
 <style>
-    .news-card { border-radius: 14px; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
-    .news-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(15, 23, 42, .12) !important; }
-    .news-card-link { outline-offset: -3px; }
-    .news-card .news-read-more { color: var(--bs-primary); }
-    .news-card:hover .news-read-more { text-decoration: underline; }
-</style>
+    .home-page {
+        --home-navy: var(--ds-brand, #172554);
+        --home-blue: var(--ds-accent, #2563eb);
+        --home-muted: var(--ds-muted, #64748b);
+        --home-border: var(--ds-border, #e2e8f0);
+        --home-paper: var(--ds-surface, #fff);
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 24px 8px 56px;
+    }
 
+    .home-heading,
+    .home-section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .home-heading { margin-bottom: 32px; }
+    .home-heading h1,
+    .home-section-heading h2 {
+        margin: 0;
+        color: var(--home-navy);
+        font-weight: 700;
+        letter-spacing: -.035em;
+    }
+    .home-heading h1 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+    .home-section-heading h2 { font-size: 1.45rem; }
+    .home-eyebrow {
+        margin: 0 0 5px;
+        color: var(--home-muted);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+    .home-intro { margin: 8px 0 0; color: var(--home-muted); font-size: .98rem; }
+    .home-add-button {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 15px;
+        border: 1px solid var(--home-blue);
+        border-radius: 8px;
+        background: var(--home-blue);
+        color: #fff;
+        font-size: .875rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .16s ease, border-color .16s ease;
+    }
+    .home-add-button:hover { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+
+    .home-week {
+        margin-bottom: 38px;
+        padding: 22px 24px 20px;
+        border: 1px solid var(--home-border);
+        border-top: 3px solid var(--home-navy);
+        border-radius: 10px;
+        background: var(--home-paper);
+    }
+    .home-section-heading { margin-bottom: 18px; }
+    .home-text-link {
+        color: var(--home-blue);
+        font-size: .875rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .home-text-link:hover { color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; }
+    .home-week-current {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 88px;
+        padding: 16px 0 0;
+        border-top: 1px solid var(--home-border);
+    }
+    .home-week-mark {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        place-items: center;
+        border-radius: 10px;
+        background: #eff4fb;
+        color: var(--home-navy);
+        font-size: 1.15rem;
+    }
+    .home-week-details { flex: 1; min-width: 0; }
+    .home-week-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .home-week-title-line h3 { margin: 0; color: var(--home-navy); font-size: 1.05rem; font-weight: 700; }
+    .home-current-label {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: #edf4ff;
+        color: #1d4ed8;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .025em;
+        text-transform: uppercase;
+    }
+    .home-week-activity { margin: 4px 0 0; color: var(--home-ink, #334155); font-weight: 500; }
+    .home-week-description { max-width: 720px; margin: 4px 0 0; color: var(--home-muted); font-size: .85rem; }
+    .home-week-dates { display: inline-flex; align-items: center; gap: 9px; margin: 0; color: var(--home-muted); font-size: .85rem; white-space: nowrap; }
+    .home-weeks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    .home-week-tile { min-width: 0; padding: 13px 14px; border: 1px solid var(--home-border); border-radius: 7px; background: #fff; }
+    .home-week-tile.is-current { border-color: #91b4ec; background: #f6f9ff; }
+    .home-week-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+    .home-week-number { color: var(--home-muted); font-size: .73rem; font-weight: 600; }
+    .home-week-tile h3 { margin: 10px 0 5px; color: var(--home-navy); font-size: .87rem; font-weight: 600; line-height: 1.4; }
+    .home-week-tile p { margin: 0; color: var(--home-muted); font-size: .75rem; }
+
+    .home-announcements-heading { margin-bottom: 16px; }
+    .home-category-key { display: flex; align-items: center; gap: 18px; color: var(--home-muted); font-size: .8rem; }
+    .home-category-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .home-key-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .home-key-dot.is-news { background: #2563eb; }
+    .home-key-dot.is-event { background: #8b5cf6; }
+    .home-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .home-feed-item {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        padding: 18px 20px 0;
+        border: 1px solid var(--home-border);
+        border-radius: 9px;
+        background: var(--home-paper);
+        transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .home-feed-item:hover { border-color: #c4d2e4; box-shadow: 0 5px 16px rgba(15, 23, 42, .055); }
+    .home-feed-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .home-category { display: inline-flex; align-items: center; gap: 7px; color: #1d4ed8; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .home-category.is-event { color: #7042c2; }
+    .home-more-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--home-muted); }
+    .home-more-button:hover, .home-more-button[aria-expanded="true"] { background: #f1f5f9; color: var(--home-navy); }
+    .home-feed-item h3 { margin: 5px 0 7px; color: var(--home-navy); font-size: 1.08rem; font-weight: 650; line-height: 1.4; }
+    .home-feed-item h3 a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+    .home-feed-item h3 a:hover { color: var(--home-blue); text-decoration: underline; }
+    .home-feed-summary { flex: 1; margin: 0 0 17px; color: #475569; font-size: .875rem; line-height: 1.65; }
+    .home-summary-empty { color: var(--home-muted); font-style: italic; }
+    .home-feed-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-top: 1px solid #edf0f4; color: var(--home-muted); font-size: .75rem; }
+    .home-feed-footer time { white-space: nowrap; }
+    .home-feed-footer a { color: var(--home-blue); font-size: .8rem; font-weight: 600; text-decoration: none; }
+    .home-feed-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .home-empty-state { padding: 42px 20px; border: 1px dashed #cbd5e1; border-radius: 9px; background: rgba(255, 255, 255, .55); text-align: center; }
+    .home-empty-mark { display: grid; width: 44px; height: 44px; margin: 0 auto 13px; place-items: center; border-radius: 9px; background: #edf4ff; color: var(--home-blue); font-size: 1.05rem; }
+    .home-empty-state h3 { margin: 0; color: var(--home-navy); font-size: 1.05rem; font-weight: 650; }
+    .home-empty-state p { margin: 6px 0 15px; color: var(--home-muted); font-size: .875rem; }
+
+    @media (max-width: 767.98px) {
+        .home-page { padding: 16px 0 40px; }
+        .home-heading { align-items: flex-start; flex-direction: column; gap: 17px; margin-bottom: 25px; }
+        .home-week { margin-bottom: 29px; padding: 18px 16px; }
+        .home-week-current { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+        .home-week-mark { width: 42px; height: 42px; flex-basis: 42px; }
+        .home-week-details { flex-basis: calc(100% - 58px); }
+        .home-week-dates { flex-basis: 100%; margin: 2px 0 0 54px; }
+        .home-weeks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .home-section-heading { align-items: flex-start; }
+        .home-announcements-heading { flex-direction: column; gap: 10px; }
+        .home-feed { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 420px) {
+        .home-week-dates { margin-left: 0; }
+        .home-week-tile { padding: 11px; }
+        .home-feed-item { padding-right: 15px; padding-left: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .home-add-button, .home-feed-item { transition: none; }
+    }
+</style>
 {% endblock content %}

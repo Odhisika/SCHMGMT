@@ -3,181 +3,268 @@
 {% block title %} {% trans 'Promotions' %} | {{ block.super }}{% endblock title %}
 
 {% block content %}
+<main class="pm-page">
+    <nav class="pm-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Promote Students' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Promote Students' %}</li>
-    </ol>
-</nav>
+    <header class="pm-heading">
+        <div>
+            <p class="pm-eyebrow">{% trans 'Exams & Results' %}</p>
+            <h1><i class="fas fa-user-graduate" aria-hidden="true"></i>{% trans 'Student Promotion' %}</h1>
+            <p class="pm-intro">{% trans 'Review class averages and promote, graduate, hold, or repeat students by level.' %}</p>
+        </div>
+    </header>
 
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-user-graduate"></i> {% trans 'Student Promotion' %}</h3>
-    </div>
-    <div class="card-body">
-        
-        <!-- Division Tabs -->
-        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-            {% for division_code, division_name in divisions %}
-            <li class="nav-item" role="presentation">
-                <a class="nav-link {% if current_division == division_code %}active{% endif %}" 
-                   href="?division={{ division_code }}" role="tab">
-                    {{ division_name }}
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
+    <nav class="pm-tabs" id="pills-tab" role="tablist" aria-label="{% trans 'Filter promotions by division' %}">
+        {% for division_code, division_name in divisions %}
+        <a class="pm-tab {% if current_division == division_code %}is-active{% endif %}"
+           href="?division={{ division_code }}" role="tab"
+           aria-selected="{% if current_division == division_code %}true{% else %}false{% endif %}">{{ division_name }}</a>
+        {% endfor %}
+    </nav>
 
-        {% if not can_process %}
-        <div class="alert alert-warning">
-            <i class="fas fa-exclamation-triangle"></i>
+    {% if not can_process %}
+    <div class="pm-notice pm-notice-warn" role="alert">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        <div>
             {% if selected_is_final %}
                 {% trans 'The final class can only be completed from' %} <strong>{{ final_class_completion_term }} Term</strong>.
             {% else %}
                 {% trans 'Non-final classes can only be processed in the <strong>Third Term</strong>.' %}
             {% endif %}
-            <br>
-            {% trans 'Current Term:' %} <strong>{{ current_term.term }}</strong>
+            <div class="pm-notice-meta">{% trans 'Current Term:' %} <strong>{{ current_term.term }}</strong></div>
         </div>
-        {% endif %}
+    </div>
+    {% endif %}
 
-        {% if selected_is_final %}
-        <div class="alert alert-info">
-            <i class="fas fa-graduation-cap"></i>
+    {% if selected_is_final %}
+    <div class="pm-notice pm-notice-info" role="status">
+        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+        <div>
             <strong>{% trans 'Final class completion' %}: {{ selected_level }}</strong> &mdash;
             {% trans 'There is no academic repeat in the final class. Learners with a valid record are completed/graduated, and the final-term requirement follows the school promotion policy.' %}
             {% trans 'Use "Hold" only if a learner cannot complete the final class due to illness, fees, or a school decision (they remain active in the final class, not repeating).' %}
         </div>
-        {% endif %}
-
-        <form method="get" class="row g-3 mb-4">
-            <input type="hidden" name="division" value="{{ current_division }}">
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text bg-white"><i class="fas fa-filter"></i></span>
-                    <select name="level" id="level" class="form-select" onchange="this.form.submit()">
-                        <option value="">{% trans 'Choose a level to promote from...' %}</option>
-                        {% for key, value in levels %}
-                            <option value="{{ key }}" {% if selected_level == key %}selected{% endif %}>{{ value }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-        </form>
-
-        {% if students %}
-        <hr>
-        <h4 class="mt-4">{% trans 'Candidates from' %} {{ selected_level }}</h4>
-        <p class="text-muted">
-            {% if selected_is_final %}
-                {% trans 'Completion is based on the terms recorded. The average is stored for the transcript.' %}
-            {% else %}
-                {% trans 'Pass Mark for Promotion:' %} <strong>{{ pass_mark }}%</strong>
-                &middot;
-                {% trans 'Review band:' %} <strong>{{ failure_mark }}% &ndash; {{ pass_mark }}%</strong>
-            {% endif %}
-        </p>
-        
-        <form method="post"
-              data-confirm="{% if selected_is_final %}{% trans 'Graduate these final-class learners? Their records will be closed but kept.' %}{% else %}{% trans 'Are you sure you want to promote these students? This action will update their class levels.' %}{% endif %}"
-              data-confirm-title="{% if selected_is_final %}{% trans 'Complete final class?' %}{% else %}{% trans 'Process student promotion?' %}{% endif %}"
-              data-confirm-ok="{% if selected_is_final %}{% trans 'Yes, graduate learners' %}{% else %}{% trans 'Yes, promote students' %}{% endif %}"
-              data-confirm-cancel="{% trans 'Cancel' %}"
-              data-confirm-variant="primary"
-              data-confirm-icon="graduation-cap">
-            {% csrf_token %}
-            <input type="hidden" name="level" value="{{ selected_level }}">
-            
-            <div class="table-responsive">
-                <table class="table table-hover table-striped">
-                    <thead>
-                        <tr>
-                            <th>{% trans 'Student' %}</th>
-                            <th>{% trans 'ID' %}</th>
-                            <th>{% trans 'Term 1' %}</th>
-                            <th>{% trans 'Term 2' %}</th>
-                            <th>{% trans 'Term 3' %}</th>
-                            <th>{% trans 'Terms Used' %}</th>
-                            <th>{% trans 'Average' %}</th>
-                            <th>{% trans 'Status' %}</th>
-                            <th>{% trans 'Action' %}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in promotion_list %}
-                        <tr class="{% if item.promoted %}table-success{% elif item.status == 'INCOMPLETE' %}table-warning{% else %}table-danger{% endif %}">
-                            <td>{{ item.student.student.get_full_name }}</td>
-                            <td>{{ item.student.student.username }}</td>
-                            <td>{{ item.term1|default_if_none:"-" }}</td>
-                            <td>{{ item.term2|default_if_none:"-" }}</td>
-                            <td>{{ item.term3_display }}</td>
-                            <td>{{ item.terms_used }} ({{ item.terms_label }})</td>
-                            <td><strong>{{ item.average_display }}%</strong></td>
-                            <td><span class="badge bg-{{ item.status_color }}">{{ item.status_label }}</span></td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    {% if item.is_final_class %}
-                                    <button type="submit" name="student_action" value="{{ item.student.pk }}:graduate"
-                                            class="btn btn-sm btn-success"
-                                            title="{% trans 'Graduate/complete this learner' %}">
-                                        <i class="fas fa-graduation-cap"></i> {% trans 'Graduate' %}
-                                    </button>
-                                    <button type="submit" name="student_action" value="{{ item.student.pk }}:hold"
-                                            class="btn btn-sm btn-outline-warning"
-                                            title="{% trans 'Keep in the final class on hold. Not a repeat.' %}">
-                                        <i class="fas fa-pause-circle"></i> {% trans 'Hold' %}
-                                    </button>
-                                    {% else %}
-                                    <button type="submit" name="student_action" value="{{ item.student.pk }}:promote"
-                                            class="btn btn-sm btn-success"
-                                            title="{% trans 'Promote this student now' %}">
-                                        <i class="fas fa-arrow-up"></i> {% trans 'Promote' %}
-                                    </button>
-                                    <button type="submit" name="student_action" value="{{ item.student.pk }}:repeat"
-                                            class="btn btn-sm btn-outline-warning"
-                                            title="{% trans 'Keep this student in the same class' %}">
-                                        <i class="fas fa-rotate-left"></i> {% trans 'Repeat' %}
-                                    </button>
-                                    {% endif %}
-                                </div>
-                                {% if item.promoted %}
-                                <small class="text-success d-block mt-1">
-                                    {% if item.is_graduating %}{% trans 'Will graduate/complete' %} {{ selected_level }}{% else %}{% trans 'Next:' %} {{ item.next_level }}{% endif %}
-                                </small>
-                                {% elif item.status == 'INCOMPLETE' %}
-                                <small class="text-warning d-block mt-1">
-                                    {% if item.is_final_class %}
-                                        {% trans 'On hold / needs review (not a repeat).' %}
-                                    {% else %}
-                                        {% trans 'Missing terms — review before deciding.' %}
-                                    {% endif %}
-                                </small>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            {% if can_process %}
-            <div class="mt-3">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-check-circle"></i>
-                    {% if selected_is_final %}{% trans 'Process Final Class Completion' %}{% else %}{% trans 'Process Promotion' %}{% endif %}
-                </button>
-            </div>
-            {% endif %}
-
-        </form>
-        {% elif selected_level %}
-        <div class="alert alert-info mt-3">
-            {% trans 'No students found in' %} {{ selected_level }}.
-        </div>
-        {% endif %}
-
     </div>
-</div>
+    {% endif %}
 
+    <section class="pm-panel pm-filter-panel">
+        <div class="pm-panel-header">
+            <div>
+                <p class="pm-panel-eyebrow">{% trans 'Class selection' %}</p>
+                <h2>{% trans 'Promote from level' %}</h2>
+            </div>
+        </div>
+        <div class="pm-panel-body">
+            <form method="get" class="pm-filter-form">
+                <input type="hidden" name="division" value="{{ current_division }}">
+                <label class="pm-field" for="level">
+                    <span>{% trans 'Level / class' %}</span>
+                    <div class="pm-select-wrap">
+                        <i class="fas fa-filter" aria-hidden="true"></i>
+                        <select name="level" id="level" class="pm-select" onchange="this.form.submit()">
+                            <option value="">{% trans 'Choose a level to promote from...' %}</option>
+                            {% for key, value in levels %}
+                                <option value="{{ key }}" {% if selected_level == key %}selected{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </label>
+            </form>
+        </div>
+    </section>
+
+    {% if students %}
+    <section class="pm-panel">
+        <div class="pm-panel-header pm-panel-header-row">
+            <div>
+                <p class="pm-panel-eyebrow">{% trans 'Candidates' %}</p>
+                <h2>{% trans 'Candidates from' %} {{ selected_level }}</h2>
+                <p class="pm-meta">
+                    {% if selected_is_final %}
+                        {% trans 'Completion is based on the terms recorded. The average is stored for the transcript.' %}
+                    {% else %}
+                        {% trans 'Pass Mark for Promotion:' %} <strong>{{ pass_mark }}%</strong>
+                        &middot;
+                        {% trans 'Review band:' %} <strong>{{ failure_mark }}% &ndash; {{ pass_mark }}%</strong>
+                    {% endif %}
+                </p>
+            </div>
+            <span class="pm-count">{{ promotion_list|length }}</span>
+        </div>
+        <div class="pm-panel-body">
+            <form method="post"
+                  data-confirm="{% if selected_is_final %}{% trans 'Graduate these final-class learners? Their records will be closed but kept.' %}{% else %}{% trans 'Are you sure you want to promote these students? This action will update their class levels.' %}{% endif %}"
+                  data-confirm-title="{% if selected_is_final %}{% trans 'Complete final class?' %}{% else %}{% trans 'Process student promotion?' %}{% endif %}"
+                  data-confirm-ok="{% if selected_is_final %}{% trans 'Yes, graduate learners' %}{% else %}{% trans 'Yes, promote students' %}{% endif %}"
+                  data-confirm-cancel="{% trans 'Cancel' %}"
+                  data-confirm-variant="primary"
+                  data-confirm-icon="graduation-cap">
+                {% csrf_token %}
+                <input type="hidden" name="level" value="{{ selected_level }}">
+
+                <div class="pm-table-wrap">
+                    <table class="pm-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{% trans 'Student' %}</th>
+                                <th scope="col">{% trans 'ID' %}</th>
+                                <th scope="col" class="pm-col-center">{% trans 'Term 1' %}</th>
+                                <th scope="col" class="pm-col-center">{% trans 'Term 2' %}</th>
+                                <th scope="col" class="pm-col-center">{% trans 'Term 3' %}</th>
+                                <th scope="col" class="pm-col-center">{% trans 'Terms Used' %}</th>
+                                <th scope="col" class="pm-col-center">{% trans 'Average' %}</th>
+                                <th scope="col">{% trans 'Status' %}</th>
+                                <th scope="col">{% trans 'Action' %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in promotion_list %}
+                            <tr class="{% if item.promoted %}pm-row-success{% elif item.status == 'INCOMPLETE' %}pm-row-warning{% else %}pm-row-danger{% endif %}">
+                                <td class="pm-strong">{{ item.student.student.get_full_name }}</td>
+                                <td class="pm-id">{{ item.student.student.username }}</td>
+                                <td class="pm-col-center">{{ item.term1|default_if_none:"-" }}</td>
+                                <td class="pm-col-center">{{ item.term2|default_if_none:"-" }}</td>
+                                <td class="pm-col-center">{{ item.term3_display }}</td>
+                                <td class="pm-col-center pm-muted">{{ item.terms_used }} ({{ item.terms_label }})</td>
+                                <td class="pm-col-center"><span class="pm-average">{{ item.average_display }}%</span></td>
+                                <td><span class="pm-badge pm-badge-{{ item.status_color }}">{{ item.status_label }}</span></td>
+                                <td>
+                                    <div class="pm-actions">
+                                        {% if item.is_final_class %}
+                                        <button type="submit" name="student_action" value="{{ item.student.pk }}:graduate"
+                                                class="pm-btn pm-btn-success"
+                                                title="{% trans 'Graduate/complete this learner' %}">
+                                            <i class="fas fa-graduation-cap" aria-hidden="true"></i> {% trans 'Graduate' %}
+                                        </button>
+                                        <button type="submit" name="student_action" value="{{ item.student.pk }}:hold"
+                                                class="pm-btn pm-btn-warn"
+                                                title="{% trans 'Keep in the final class on hold. Not a repeat.' %}">
+                                            <i class="fas fa-pause-circle" aria-hidden="true"></i> {% trans 'Hold' %}
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" name="student_action" value="{{ item.student.pk }}:promote"
+                                                class="pm-btn pm-btn-success"
+                                                title="{% trans 'Promote this student now' %}">
+                                            <i class="fas fa-arrow-up" aria-hidden="true"></i> {% trans 'Promote' %}
+                                        </button>
+                                        <button type="submit" name="student_action" value="{{ item.student.pk }}:repeat"
+                                                class="pm-btn pm-btn-warn"
+                                                title="{% trans 'Keep this student in the same class' %}">
+                                            <i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans 'Repeat' %}
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    {% if item.promoted %}
+                                    <small class="pm-note pm-note-success">
+                                        {% if item.is_graduating %}{% trans 'Will graduate/complete' %} {{ selected_level }}{% else %}{% trans 'Next:' %} {{ item.next_level }}{% endif %}
+                                    </small>
+                                    {% elif item.status == 'INCOMPLETE' %}
+                                    <small class="pm-note pm-note-warn">
+                                        {% if item.is_final_class %}
+                                            {% trans 'On hold / needs review (not a repeat).' %}
+                                        {% else %}
+                                            {% trans 'Missing terms — review before deciding.' %}
+                                        {% endif %}
+                                    </small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if can_process %}
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        {% if selected_is_final %}{% trans 'Process Final Class Completion' %}{% else %}{% trans 'Process Promotion' %}{% endif %}
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+    {% elif selected_level %}
+    <div class="pm-empty">
+        <div class="pm-empty-icon" aria-hidden="true"><i class="fas fa-user-graduate"></i></div>
+        <div>
+            <h2>{% trans 'No students found in' %} {{ selected_level }}.</h2>
+        </div>
+    </div>
+    {% endif %}
+</main>
+
+<style>
+    .pm-page { max-width: 1320px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .pm-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .pm-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .pm-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .pm-heading { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .pm-eyebrow, .pm-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .pm-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .pm-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .pm-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; line-height: 1.65; }
+    .pm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; padding: 5px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 9px; background: #f8fafc; }
+    .pm-tab { padding: 8px 14px; border-radius: 6px; color: #475569; font-size: .82rem; font-weight: 600; text-decoration: none; }
+    .pm-tab:hover { color: var(--ds-accent, #2563eb); background: #fff; }
+    .pm-tab.is-active { color: #fff; background: var(--ds-accent, #2563eb); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+    .pm-notice { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 13px 15px; border-radius: 8px; font-size: .84rem; line-height: 1.65; }
+    .pm-notice i { margin-top: 2px; }
+    .pm-notice-warn { border: 1px solid #f3dfb5; background: #fffaf0; color: #9a6700; }
+    .pm-notice-info { border: 1px solid #d7e7fb; background: #f4f8ff; color: #334e68; }
+    .pm-notice-meta { margin-top: 4px; }
+    .pm-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 20px; }
+    .pm-panel:last-child { margin-bottom: 0; }
+    .pm-panel-header { padding: 18px 22px 0; }
+    .pm-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .pm-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .pm-meta { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .84rem; line-height: 1.6; }
+    .pm-count { flex-shrink: 0; min-width: 38px; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; text-align: center; }
+    .pm-panel-body { padding: 18px 22px 22px; }
+    .pm-filter-form { max-width: 560px; }
+    .pm-field { display: flex; flex-direction: column; gap: 7px; }
+    .pm-field > span { color: #334155; font-size: .84rem; font-weight: 600; }
+    .pm-select-wrap { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #64748b; }
+    .pm-select { width: 100%; min-height: 42px; border: 0; outline: 0; background: transparent; color: #334155; font-size: .88rem; }
+    .pm-select-wrap:focus-within { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .pm-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pm-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1060px; font-size: .84rem; }
+    .pm-table th, .pm-table td { padding: 12px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #edf2f7; }
+    .pm-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; vertical-align: middle; }
+    .pm-table tbody tr:hover { background: #fafcff; }
+    .pm-table tbody tr:last-child td { border-bottom: 0; }
+    .pm-row-success { background: #fbfefc; }
+    .pm-row-warning { background: #fffdf7; }
+    .pm-row-danger { background: #fffafa; }
+    .pm-col-center { text-align: center !important; }
+    .pm-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .pm-id, .pm-muted { color: #64748b; font-size: .8rem; }
+    .pm-average { color: var(--ds-accent, #2563eb); font-weight: 700; }
+    .pm-badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; background: #f1f5f9; color: #475569; }
+    .pm-badge-success { background: #f0faf4; color: #166534; }
+    .pm-badge-warning { background: #fffaf0; color: #9a6700; }
+    .pm-badge-danger { background: #fff7f7; color: #b42318; }
+    .pm-badge-secondary { background: #f1f5f9; color: #475569; }
+    .pm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 7px 11px; border-radius: 7px; border: 1px solid transparent; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .pm-btn-primary { min-height: 42px; padding: 10px 18px; background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .pm-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .pm-btn-success { background: #fff; border-color: #cfe7d6; color: #166534; }
+    .pm-btn-success:hover { background: #f0faf4; border-color: #a8d3b6; }
+    .pm-btn-warn { background: #fff; border-color: #f3dfb5; color: #9a6700; }
+    .pm-btn-warn:hover { background: #fffaf0; border-color: #eccf8a; }
+    .pm-note { display: block; margin-top: 6px; font-size: .74rem; line-height: 1.45; }
+    .pm-note-success { color: #166534; }
+    .pm-note-warn { color: #9a6700; }
+    .pm-form-actions { margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .pm-empty { display: flex; align-items: flex-start; gap: 16px; padding: 36px 32px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .pm-empty-icon { width: 50px; height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; font-size: 1.2rem; }
+    .pm-empty h2 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    @media (max-width: 767.98px) { .pm-page { padding: 10px 0 40px; } .pm-panel-header-row { flex-direction: column; } .pm-btn-primary { width: 100%; } }
+</style>
 {% endblock content %}

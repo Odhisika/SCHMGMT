@@ -160,8 +160,31 @@ class Quiz(models.Model):
             self.exam_paper = True
             self.max_attempts = 1
 
+        if self.max_attempts < 1:
+            raise ValidationError(_("Maximum attempts must be at least one."))
+
+        if self.time_limit_minutes is not None and self.time_limit_minutes <= 0:
+            raise ValidationError(_("Time limit must be greater than zero minutes."))
+
         if not (0 <= self.pass_mark <= 100):
             raise ValidationError(_("Pass mark must be between 0 and 100."))
+
+        if self.available_from and self.available_until and self.available_until <= self.available_from:
+            raise ValidationError(_("Close date must be after the open date."))
+
+        if (
+            self.show_correct_answers_after
+            and self.available_until
+            and self.show_correct_answers_after < self.available_until
+        ):
+            raise ValidationError(
+                _("Correct answers cannot be revealed before the quiz closes.")
+            )
+
+        if self.single_attempt and kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {
+                "single_attempt", "exam_paper", "max_attempts"
+            }
 
         super().save(*args, **kwargs)
 
@@ -172,7 +195,7 @@ class Quiz(models.Model):
         """Return the best scoring completed sitting for this user."""
         sittings = Sitting.objects.filter(
             user=user, quiz=self, complete=True
-        ).order_by('-current_score')
+        ).order_by("-current_score", "-end", "-pk")
         return sittings.first()
 
     def get_questions(self):
@@ -194,7 +217,7 @@ class Quiz(models.Model):
             return False
         
         # Check if expired
-        if self.available_until and current_time > self.available_until:
+        if self.available_until and current_time >= self.available_until:
             return False
         
         return True
@@ -202,8 +225,15 @@ class Quiz(models.Model):
     def is_expired(self):
         """Check if quiz has expired"""
         if self.available_until:
-            return now() > self.available_until
+            return now() >= self.available_until
         return False
+
+    def can_show_correct_answers(self, at=None):
+        """Whether students may see the answer key at the supplied time."""
+        current_time = at or now()
+        if self.show_correct_answers_after:
+            return current_time >= self.show_correct_answers_after
+        return self.allow_review_after_submission
     
     def time_until_available(self):
         """Get time until quiz becomes available"""
@@ -323,23 +353,26 @@ class SittingManager(models.Manager):
         return new_sitting
 
     def user_sitting(self, user, quiz, course):
+        if not user.is_student:
+            return False
+
+        # Resume an in-progress attempt before enforcing the completed-attempt
+        # limit. Starting an attempt does not consume an attempt until it ends.
+        open_sitting = self.filter(
+            user=user, quiz=quiz, course=course, complete=False
+        ).order_by("start", "pk").first()
+        if open_sitting:
+            return open_sitting
+
         completed_count = self.filter(
             user=user, quiz=quiz, course=course, complete=True
         ).count()
 
-        # Single attempt or max attempts reached
-        if quiz.single_attempt or completed_count >= quiz.max_attempts:
+        attempt_limit = 1 if quiz.single_attempt else quiz.max_attempts
+        if completed_count >= attempt_limit:
             return False
 
-        try:
-            sitting = self.get(user=user, quiz=quiz, course=course, complete=False)
-        except Sitting.DoesNotExist:
-            sitting = self.new_sitting(user, quiz, course)
-        except Sitting.MultipleObjectsReturned:
-            sitting = self.filter(
-                user=user, quiz=quiz, course=course, complete=False
-            ).first()
-        return sitting
+        return self.new_sitting(user, quiz, course)
 
 
 class Sitting(models.Model):
@@ -470,6 +503,8 @@ class Sitting(models.Model):
         return min(max(int(round(percent)), 0), 100)
 
     def mark_quiz_complete(self):
+        if self.complete:
+            return
         self.complete = True
         self.end = now()
         self.save()
@@ -506,6 +541,8 @@ class Sitting(models.Model):
 
     def add_incorrect_question(self, question):
         incorrect_ids = self.get_incorrect_questions
+        if question.id in incorrect_ids:
+            return
         incorrect_ids.append(question.id)
         self.incorrect_questions = ",".join(map(str, incorrect_ids)) + ","
         if self.complete:
@@ -549,8 +586,22 @@ class Sitting(models.Model):
         )
         if with_answers:
             user_answers = json.loads(self.user_answers)
+            incorrect_ids = set(self.get_incorrect_questions)
             for question in questions:
                 question.user_answer = user_answers.get(str(question.id))
+                question.has_user_answer = str(question.id) in user_answers
+                question.is_answer_correct = (
+                    question.has_user_answer and question.id not in incorrect_ids
+                )
+                if isinstance(question, MCQuestion):
+                    correct_choice = question.get_choices().filter(correct=True).first()
+                    question.correct_choice = (
+                        str(correct_choice.id) if correct_choice else None
+                    )
+                elif isinstance(question, TrueFalseQuestion):
+                    question.correct_choice = "1" if question.correct_answer else "0"
+                else:
+                    question.correct_choice = None
         return questions
 
     @property

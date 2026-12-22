@@ -1,107 +1,107 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Edit Payment' %}</li>
-    </ol>
-</nav>
+<main class="pe-page">
+    <nav class="pe-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Edit payment' %}</span>
+    </nav>
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card-clean">
-            <div class="card-header-clean d-flex justify-content-between align-items-center">
-                <h3><i class="fas fa-edit me-2 text-primary"></i> {% trans 'Edit Payment Record' %}</h3>
-                <span class="badge-clean badge-info">{{ payment.get_status_display }}</span>
-            </div>
-            <div class="card-body-clean">
-                <div class="alert alert-info-clean mb-4">
-                    <i class="fas fa-info-circle me-2"></i>
-                    {% blocktrans with student_name=student.student.get_full_name %}You are editing a payment for <strong>{{ student_name }}</strong>.{% endblocktrans %}
-                </div>
+    <header class="pe-heading">
+        <div>
+            <p class="pe-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-edit" aria-hidden="true"></i>{% trans 'Edit payment record' %}</h1>
+            <p class="pe-intro">{% blocktrans with student_name=student.student.get_full_name %}Update the payment record for <strong>{{ student_name }}</strong>.{% endblocktrans %}</p>
+        </div>
+        <span class="pe-status">{{ payment.get_status_display }}</span>
+    </header>
 
-                <form method="post" class="form-clean">
-                    {% csrf_token %}
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group mb-4">
-                                <label>{{ form.payment_date.label }}</label>
-                                {{ form.payment_date }}
-                                {% if form.payment_date.errors %}
-                                <div class="text-danger small mt-1">{{ form.payment_date.errors }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-4">
-                                <label>{{ form.amount.label }} ({{ settings.CURRENCY_SYMBOL }})</label>
-                                {{ form.amount }}
-                                {% if form.amount.errors %}
-                                <div class="text-danger small mt-1">{{ form.amount.errors }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group mb-4">
-                                <label>{{ form.payment_method.label }}</label>
-                                {{ form.payment_method }}
-                                {% if form.payment_method.errors %}
-                                <div class="text-danger small mt-1">{{ form.payment_method.errors }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-4">
-                                <label>{{ form.receipt_number.label }}</label>
-                                {{ form.receipt_number }}
-                                {% if form.receipt_number.errors %}
-                                <div class="text-danger small mt-1">{{ form.receipt_number.errors }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group mb-4">
-                        <label>{{ form.assignment.label }}</label>
-                        {{ form.assignment }}
-                        <small class="text-muted">{% trans "Link this payment to a specific fee assignment if applicable." %}</small>
-                        {% if form.assignment.errors %}
-                        <div class="text-danger small mt-1">{{ form.assignment.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="form-group mb-4">
-                        <label>{{ form.notes.label }}</label>
-                        {{ form.notes }}
-                        {% if form.notes.errors %}
-                        <div class="text-danger small mt-1">{{ form.notes.errors }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                        <a href="{% url 'fees:dashboard' %}" class="btn-secondary-clean">
-                            <i class="fas fa-times me-1"></i> {% trans 'Cancel' %}
-                        </a>
-                        <button type="submit" class="btn-primary-clean">
-                            <i class="fas fa-save me-1"></i> {% trans 'Update Payment' %}
-                        </button>
-                    </div>
-                </form>
+    <section class="pe-panel">
+        <div class="pe-panel-header">
+            <div>
+                <p class="pe-panel-eyebrow">{% trans 'Payment details' %}</p>
+                <h2>{% trans 'Record information' %}</h2>
             </div>
         </div>
-    </div>
-</div>
+        <div class="pe-panel-body">
+            <form method="post" class="pe-form">
+                {% csrf_token %}
+                <div class="pe-grid">
+                    <div class="pe-field">
+                        <label class="pe-label" for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>
+                        {{ form.payment_date }}
+                        {% if form.payment_date.errors %}<div class="pe-error">{{ form.payment_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="pe-field">
+                        <label class="pe-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }} ({{ settings.CURRENCY_SYMBOL }})</label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}<div class="pe-error">{{ form.amount.errors }}</div>{% endif %}
+                    </div>
+                    <div class="pe-field">
+                        <label class="pe-label" for="{{ form.payment_method.id_for_label }}">{{ form.payment_method.label }}</label>
+                        {{ form.payment_method }}
+                        {% if form.payment_method.errors %}<div class="pe-error">{{ form.payment_method.errors }}</div>{% endif %}
+                    </div>
+                    <div class="pe-field">
+                        <label class="pe-label" for="{{ form.receipt_number.id_for_label }}">{{ form.receipt_number.label }}</label>
+                        {{ form.receipt_number }}
+                        {% if form.receipt_number.errors %}<div class="pe-error">{{ form.receipt_number.errors }}</div>{% endif %}
+                    </div>
+                    <div class="pe-field pe-span-2">
+                        <label class="pe-label" for="{{ form.assignment.id_for_label }}">{{ form.assignment.label }}</label>
+                        {{ form.assignment }}
+                        <p class="pe-help">{% trans "Link this payment to a specific fee assignment if applicable." %}</p>
+                        {% if form.assignment.errors %}<div class="pe-error">{{ form.assignment.errors }}</div>{% endif %}
+                    </div>
+                    <div class="pe-field pe-span-2">
+                        <label class="pe-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}<div class="pe-error">{{ form.notes.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="pe-actions">
+                    <button type="submit" class="pe-btn pe-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Update payment' %}</button>
+                    <a href="{% url 'fees:dashboard' %}" class="pe-btn pe-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .pe-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: #0f172a; }
+    .pe-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .pe-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .pe-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .pe-eyebrow,.pe-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .pe-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.7rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; }
+    .pe-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .pe-intro { margin:9px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; }
+    .pe-status { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-size:.74rem; font-weight:700; }
+    .pe-panel { border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .pe-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .pe-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .pe-panel-body { padding:22px; }
+    .pe-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .pe-span-2 { grid-column:span 2; }
+    .pe-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+    .pe-form input[type="text"], .pe-form input[type="number"], .pe-form input[type="date"], .pe-form input[type="datetime-local"], .pe-form select, .pe-form textarea {
+        width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem;
+    }
+    .pe-form textarea { min-height:110px; resize:vertical; }
+    .pe-form input:focus, .pe-form select:focus, .pe-form textarea:focus { border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0; }
+    .pe-help { margin:7px 0 0; color:#64748b; font-size:.78rem; line-height:1.6; }
+    .pe-error { margin-top:6px; color:#b42318; font-size:.8rem; }
+    .pe-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; padding-top:22px; border-top:1px solid #edf2f7; }
+    .pe-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .pe-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .pe-btn-primary:hover { background:#1d4ed8; color:#fff; }
+    .pe-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+    .pe-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    @media (max-width: 767.98px) { .pe-page { padding:10px 0 40px; } .pe-grid { grid-template-columns:1fr; } .pe-span-2 { grid-column:auto; } .pe-actions { flex-direction:column; } .pe-btn { width:100%; } }
+</style>
 {% endblock %}

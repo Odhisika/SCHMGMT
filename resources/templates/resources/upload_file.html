@@ -1,91 +1,129 @@
 {% extends 'base.html' %}
-{% load i18n %}
-
-{% block title %}{{ title }} | {% trans 'Learning Management System' %}{% endblock title %}
+{% load i18n static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="res-page">
+    <nav class="res-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'resources:overview' %}">{% trans 'Learning Resources' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'resources:resource_list' course.slug %}">{{ course.title }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% if file_obj %}{% trans 'Edit file' %}{% else %}{% trans 'Upload file' %}{% endif %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'course_detail' course.slug %}">{{ course }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'resources:resource_list' course.slug %}">{% trans 'Resources' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% if file_obj %}{% trans 'Edit' %}{% else %}{% trans 'Upload' %}{% endif %} {% trans 'File' %}</li>
-    </ol>
-</nav>
+    <header class="res-heading">
+        <div>
+            <p class="res-eyebrow">{% trans 'Learning Resources' %}</p>
+            <h1>{% if file_obj %}{% trans 'Edit file' %}{% else %}{% trans 'Upload file' %}{% endif %}</h1>
+            <p class="res-intro">{% blocktrans with course_title=course.title %}Add a document for {{ course_title }}. Students and staff with access can view or download it.{% endblocktrans %}</p>
+        </div>
+    </header>
 
-<div class="card">
-    <div class="card-header bg-success text-white">
-        <h5 class="mb-0">
-            <i class="fas fa-file-upload"></i>
-            {% if file_obj %}
-            {% trans 'Edit File' %} - {{ file_obj.title }}
-            {% else %}
-            {% trans 'Upload New File' %} - {{ course.title }}
-            {% endif %}
-        </h5>
-    </div>
-    <div class="card-body">
-        {% include 'snippets/messages.html' %}
-        
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <div class="mb-3">
-                <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
-                {{ form.title }}
-                {% if form.title.errors %}
-                <div class="invalid-feedback d-block">
-                    {{ form.title.errors }}
-                </div>
-                {% endif %}
+    {% include 'snippets/messages.html' %}
+
+    <div class="form-layout">
+        <section class="form-panel">
+            <div class="form-panel-header">
+                <p class="form-panel-eyebrow">{% trans 'Document' %}</p>
+                <h2>{% if file_obj %}{{ file_obj.title }}{% else %}{% trans 'File details' %}{% endif %}</h2>
             </div>
-            
-            <div class="mb-3">
-                <label for="{{ form.file.id_for_label }}" class="form-label">{{ form.file.label }}</label>
-                {{ form.file }}
-                <div class="form-text">{{ form.file.help_text }}</div>
-                {% if form.file.errors %}
-                <div class="invalid-feedback d-block">
-                    {{ form.file.errors }}
-                </div>
-                {% endif %}
-                {% if file_obj %}
-                <div class="mt-2">
-                    <small class="text-muted">{% trans 'Current file:' %} 
-                        <a href="{{ file_obj.file.url }}" target="_blank">{{ file_obj.file.name }}</a>
-                    </small>
-                </div>
-                {% endif %}
-            </div>
-            
-            <div class="mb-3">
-                <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
-                {{ form.description }}
-                {% if form.description.errors %}
-                <div class="invalid-feedback d-block">
-                    {{ form.description.errors }}
-                </div>
-                {% endif %}
-            </div>
-            
-            <div class="d-flex justify-content-between">
-                <a href="{% url 'resources:resource_list' course.slug %}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> {% trans 'Cancel' %}
-                </a>
-                <button type="submit" class="btn btn-success">
-                    <i class="fas fa-save"></i>
-                    {% if file_obj %}
-                    {% trans 'Update File' %}
-                    {% else %}
-                    {% trans 'Upload File' %}
+            <div class="form-panel-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="form-errors">{{ form.non_field_errors }}</div>
                     {% endif %}
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 
+                    <div class="form-field">
+                        <label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}{% if form.title.field.required %} <span class="form-required">*</span>{% endif %}</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<div class="form-field-error">{{ form.title.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label" for="{{ form.file.id_for_label }}">{{ form.file.label }}{% if form.file.field.required %} <span class="form-required">*</span>{% endif %}</label>
+                        {{ form.file }}
+                        {% if form.file.help_text %}<p class="form-help">{{ form.file.help_text }}</p>{% endif %}
+                        {% if form.file.errors %}<div class="form-field-error">{{ form.file.errors }}</div>{% endif %}
+                        {% if file_obj and file_obj.file %}
+                        <p class="form-current">{% trans 'Current file:' %} <a href="{{ file_obj.file.url }}" target="_blank" rel="noopener">{{ file_obj.file.name }}</a></p>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}{% if form.description.field.required %} <span class="form-required">*</span>{% endif %}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="form-field-error">{{ form.description.errors }}</div>{% endif %}
+                        <p class="form-help">{% trans 'Optional. A short note helps students know what this file contains.' %}</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <a class="form-btn form-btn-ghost" href="{% url 'resources:resource_list' course.slug %}">{% trans 'Cancel' %}</a>
+                        <button type="submit" class="form-btn form-btn-primary">
+                            <i class="fas fa-check" aria-hidden="true"></i>{% if file_obj %}{% trans 'Save changes' %}{% else %}{% trans 'Upload file' %}{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="form-side">
+            <div class="form-note">
+                <h3>{% trans 'Good to know' %}</h3>
+                <ul>
+                    <li>{% trans 'Use a clear title so students can find the file quickly.' %}</li>
+                    <li>{% trans 'Supported files include common document and archive formats.' %}</li>
+                    <li>{% trans 'You can replace the file later by editing this resource.' %}</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<style>
+    .res-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .res-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .res-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .res-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .res-eyebrow, .form-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .res-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .res-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+
+    .form-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .form-panel-header { padding: 22px 24px 0; }
+    .form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .form-panel-body { padding: 22px 24px 24px; }
+    .form-field { margin-bottom: 20px; }
+    .form-label { display: inline-block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .form-required { color: #b42318; }
+    .form-panel input[type="text"], .form-panel input[type="url"], .form-panel input[type="file"], .form-panel select, .form-panel textarea {
+        display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: var(--ds-ink, #0f172a); font-size: .9rem; line-height: 1.5;
+    }
+    .form-panel textarea { min-height: 130px; resize: vertical; }
+    .form-panel input:focus, .form-panel select:focus, .form-panel textarea:focus { outline: none; border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .form-panel input[type="file"] { padding: 8px 10px; background: #fbfdff; }
+    .form-help { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.6; }
+    .form-current { margin: 10px 0 0; font-size: .82rem; color: #475569; }
+    .form-current a { color: var(--ds-accent, #2563eb); word-break: break-word; }
+    .form-field-error, .form-field-error ul { margin: 6px 0 0; padding: 0; list-style: none; color: #b42318; font-size: .8rem; line-height: 1.5; }
+    .form-errors { margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; background: #fff5f5; border: 1px solid #f2d6d6; color: #b42318; font-size: .86rem; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .form-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .form-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .form-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .form-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .form-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .form-note { padding: 22px; border: 1px solid #e6edf6; border-radius: 10px; background: #f8fbff; }
+    .form-note h3 { margin: 0 0 12px; color: var(--ds-brand, #172554); font-size: .96rem; font-weight: 700; }
+    .form-note ul { margin: 0; padding-left: 18px; color: #475569; font-size: .84rem; line-height: 1.7; }
+    .form-note li + li { margin-top: 8px; }
+    @media (max-width: 991.98px) { .form-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .res-page { padding: 10px 0 40px; } .form-actions { flex-direction: column-reverse; } .form-btn { justify-content: center; } }
+</style>
 {% endblock content %}

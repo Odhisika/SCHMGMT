@@ -1,121 +1,179 @@
 {% extends 'base.html' %}
-{% load i18n %}
-
-{% block title %}{% trans 'Admin Review' %} | {{ block.super }}{% endblock title %}
+{% load i18n static %}
+{% block title %}{% trans 'Review Lesson Notes' %} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">{% trans 'Lesson Note Review' %}</h1>
-    </div>
+<main class="ln-page">
+    <nav class="ln-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Review Lesson Notes' %}</span>
+    </nav>
 
-    <!-- Division Tabs -->
-    <ul class="nav nav-tabs mb-4">
-        {% for div_code, div_name in divisions %}
-        <li class="nav-item">
-            <a class="nav-link {% if current_division == div_code %}active{% endif %}" 
-               href="?division={{ div_code }}&status={{ selected_status }}">
-                {{ div_name }}
-            </a>
-        </li>
-        {% endfor %}
-    </ul>
+    <header class="ln-heading">
+        <div>
+            <p class="ln-eyebrow">{% trans 'Academics' %}</p>
+            <h1>{% trans 'Review lesson notes' %}</h1>
+            <p class="ln-intro">{% trans 'Review submitted lesson notes by division, class level, teacher, and term.' %}</p>
+        </div>
+    </header>
 
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-3 align-items-end">
+    {% include 'snippets/messages.html' %}
+
+    <section class="ln-panel">
+        <div class="ln-panel-header">
+            <div>
+                <p class="ln-panel-eyebrow">{% trans 'Submissions' %}</p>
+                <h2>{% trans 'Lesson notes for review' %}</h2>
+            </div>
+        </div>
+        <div class="ln-panel-body">
+            <div class="ln-tabs" aria-label="{% trans 'Divisions' %}">
+                {% for div_code, div_name in divisions %}
+                <a class="ln-tab-pill {% if current_division == div_code %}is-active{% endif %}" href="?division={{ div_code }}&status={{ selected_status }}">
+                    {{ div_name }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <form method="get" class="ln-filters ln-filters-admin" aria-label="{% trans 'Filter lesson notes' %}">
                 <input type="hidden" name="division" value="{{ current_division }}">
-                
-                <div class="col-md-2">
-                    <label class="form-label">{% trans 'Level' %}</label>
-                    <select name="level" class="form-select">
-                        <option value="">{% trans 'All Levels' %}</option>
+                <div class="ln-filter-field">
+                    <label class="ln-label" for="ln-level">{% trans 'Level' %}</label>
+                    <select name="level" id="ln-level" class="form-select ln-select">
+                        <option value="">{% trans 'All levels' %}</option>
                         {% for lvl_code, lvl_name in current_division_levels %}
                         <option value="{{ lvl_code }}" {% if selected_level == lvl_code %}selected{% endif %}>{{ lvl_name }}</option>
                         {% endfor %}
                     </select>
                 </div>
-
-                <div class="col-md-2">
-                    <label class="form-label">{% trans 'Status' %}</label>
-                    <select name="status" class="form-select">
-                        <option value="SUBMITTED" {% if selected_status == 'SUBMITTED' %}selected{% endif %}>{% trans 'Pending Review' %}</option>
+                <div class="ln-filter-field">
+                    <label class="ln-label" for="ln-status">{% trans 'Status' %}</label>
+                    <select name="status" id="ln-status" class="form-select ln-select">
+                        <option value="SUBMITTED" {% if selected_status == 'SUBMITTED' %}selected{% endif %}>{% trans 'Pending review' %}</option>
                         <option value="APPROVED" {% if selected_status == 'APPROVED' %}selected{% endif %}>{% trans 'Approved' %}</option>
-                        <option value="REJECTED" {% if selected_status == 'REJECTED' %}selected{% endif %}>{% trans 'Needs Revision' %}</option>
-                        <option value="">{% trans 'All Statuses' %}</option>
+                        <option value="REJECTED" {% if selected_status == 'REJECTED' %}selected{% endif %}>{% trans 'Needs revision' %}</option>
+                        <option value="" {% if not selected_status %}selected{% endif %}>{% trans 'All statuses' %}</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">{% trans 'Teacher' %}</label>
-                    <select name="teacher" class="form-select">
-                        <option value="">{% trans 'All Teachers' %}</option>
+                <div class="ln-filter-field">
+                    <label class="ln-label" for="ln-teacher">{% trans 'Teacher' %}</label>
+                    <select name="teacher" id="ln-teacher" class="form-select ln-select">
+                        <option value="">{% trans 'All teachers' %}</option>
                         {% for teacher in teachers %}
                         <option value="{{ teacher.id }}" {% if selected_teacher == teacher.id|stringformat:"s" %}selected{% endif %}>{{ teacher.get_full_name }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">{% trans 'Term' %}</label>
-                    <select name="term" class="form-select">
-                        <option value="">{% trans 'All Terms' %}</option>
+                <div class="ln-filter-field">
+                    <label class="ln-label" for="ln-term">{% trans 'Term' %}</label>
+                    <select name="term" id="ln-term" class="form-select ln-select">
+                        <option value="">{% trans 'All terms' %}</option>
                         {% for term in terms %}
                         <option value="{{ term.id }}" {% if selected_term == term.id|stringformat:"s" %}selected{% endif %}>{{ term }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-secondary w-100">{% trans 'Filter' %}</button>
+                <div class="ln-filter-actions">
+                    <button type="submit" class="ln-btn ln-btn-secondary">{% trans 'Filter' %}</button>
                 </div>
             </form>
-        </div>
-    </div>
 
-    <div class="card shadow mb-4">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-striped" width="100%" cellspacing="0">
+            {% if lesson_notes %}
+            <div class="ln-table-wrap">
+                <table class="ln-table">
                     <thead>
                         <tr>
-                            <th>{% trans 'Teacher' %}</th>
-                            <th>{% trans 'Week' %}</th>
-                            <th>{% trans 'Course' %}</th>
-                            <th>{% trans 'Title' %}</th>
-                            <th>{% trans 'Status' %}</th>
-                            <th>{% trans 'Submitted' %}</th>
-                            <th>{% trans 'Actions' %}</th>
+                            <th scope="col">{% trans 'Teacher' %}</th>
+                            <th scope="col">{% trans 'Week' %}</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col">{% trans 'Title' %}</th>
+                            <th scope="col">{% trans 'Status' %}</th>
+                            <th scope="col">{% trans 'Submitted' %}</th>
+                            <th scope="col" class="ln-col-action">{% trans 'Action' %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for note in lesson_notes %}
                         <tr>
-                            <td>{{ note.teacher.get_full_name }}</td>
-                            <td>{{ note.week_number }}</td>
+                            <td class="ln-title-cell">
+                                <span class="ln-link-strong">{{ note.teacher.get_full_name }}</span>
+                            </td>
+                            <td>{% trans 'Week' %} {{ note.week_number }}</td>
                             <td>{{ note.course }}</td>
-                            <td>
-                                <a href="{% url 'lesson_note_admin_review' note.pk %}">{{ note.title }}</a>
+                            <td class="ln-title-cell">
+                                <a class="ln-link-strong" href="{% url 'lesson_note_admin_review' note.pk %}">{{ note.title }}</a>
                             </td>
-                            <td>
-                                <span class="badge bg-{{ note.get_status_display_class }}">
-                                    {{ note.get_status_display }}
-                                </span>
+                            <td><span class="ln-badge ln-badge-{{ note.status|lower }}">{{ note.get_status_display }}</span></td>
+                            <td>{% if note.submitted_at %}{{ note.submitted_at|date:"M d, Y H:i" }}{% else %}<span class="ln-muted">—</span>{% endif %}</td>
+                            <td class="ln-col-action">
+                                <a class="ln-btn ln-btn-secondary ln-btn-sm" href="{% url 'lesson_note_admin_review' note.pk %}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>{% trans 'Review' %}</a>
                             </td>
-                            <td>{{ note.submitted_at|date:"M d, Y H:i" }}</td>
-                            <td>
-                                <a href="{% url 'lesson_note_admin_review' note.pk %}" class="btn btn-sm btn-primary">
-                                    <i class="fas fa-search"></i> {% trans 'Review' %}
-                                </a>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="7" class="text-center">{% trans 'No lesson notes found matching your filters.' %}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+            {% else %}
+            <div class="ln-empty">
+                <div class="ln-empty-icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></div>
+                <div>
+                    <h3>{% trans 'No lesson notes found' %}</h3>
+                    <p>{% trans 'No lesson notes match the selected filters.' %}</p>
+                </div>
+            </div>
+            {% endif %}
         </div>
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .ln-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ln-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ln-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ln-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ln-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ln-eyebrow, .ln-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ln-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ln-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ln-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ln-panel-header { padding: 22px 24px 0; }
+    .ln-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ln-panel-body { padding: 20px 24px 24px; }
+    .ln-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid #edf2f7; }
+    .ln-tab-pill { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; color: #475569; font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .ln-tab-pill:hover { background: #f6f9fc; color: var(--ds-brand, #172554); }
+    .ln-tab-pill.is-active { background: #edf4ff; border-color: #d7e7fb; color: #1d4ed8; }
+    .ln-filters { display: grid; gap: 14px; align-items: end; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #edf2f7; }
+    .ln-filters-admin { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+    .ln-label { display: inline-block; margin-bottom: 6px; color: #334155; font-size: .8rem; font-weight: 600; }
+    .ln-select { min-height: 42px; border-radius: 8px; border-color: #cfd9e5; font-size: .86rem; }
+    .ln-filter-actions { padding-bottom: 1px; }
+    .ln-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ln-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; }
+    .ln-table th, .ln-table td { padding: 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .ln-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ln-table tbody tr:hover { background: #fafcff; }
+    .ln-table tbody tr:last-child td { border-bottom: 0; }
+    .ln-col-action { white-space: nowrap; text-align: right; }
+    .ln-title-cell { min-width: 180px; }
+    .ln-link-strong { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .ln-link-strong:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .ln-badge { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; background: #f3f7fb; color: #475569; border: 1px solid #e2e8f0; }
+    .ln-badge-draft { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+    .ln-badge-submitted, .ln-badge-pending { background: #fffaf0; color: #9a6700; border-color: #f2e3b8; }
+    .ln-badge-approved { background: #f0faf4; color: #166534; border-color: #cfe7d6; }
+    .ln-badge-rejected { background: #fff7f7; color: #b42318; border-color: #f2d6d6; }
+    .ln-muted { color: #94a3b8; }
+    .ln-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .ln-btn-sm { min-height: 36px; padding: 7px 12px; font-size: .8rem; }
+    .ln-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .ln-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ln-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .ln-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .ln-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ln-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    @media (max-width: 1100px) { .ln-filters-admin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 767.98px) { .ln-page { padding: 10px 0 40px; } .ln-filters-admin { grid-template-columns: 1fr; } .ln-btn { justify-content: center; } }
+</style>
 {% endblock content %}

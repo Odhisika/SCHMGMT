@@ -1,176 +1,218 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load crispy_forms_tags %}
-{% load static %}
+{% load i18n crispy_forms_tags static %}
+{% block title %}{% trans 'Account Settings' %} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="settings-page">
+    <nav class="settings-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'profile' %}">{% trans 'Profile' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Account settings' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Account Settings' %}</li>
-    </ol>
-</nav>
-
-<div class="row justify-content-center">
-    <div class="col-lg-10">
-        <div class="d-flex align-items-center mb-4">
-            <div class="bg-primary text-white p-3 rounded-circle me-3 shadow-sm">
-                <i class="fas fa-user-gear fa-2x"></i>
-            </div>
-            <div>
-                <h1 class="h3 mb-1 fw-bold">{% trans 'Account Settings' %}</h1>
-                <p class="text-muted mb-0">{% trans 'Manage your personal information and profile preferences' %}</p>
-            </div>
+    <header class="settings-heading">
+        <div>
+            <p class="settings-eyebrow">{% trans 'Home & Profile' %}</p>
+            <h1>{% trans 'Account settings' %}</h1>
+            <p class="settings-intro">{% trans 'Keep your personal details and profile photo up to date.' %}</p>
         </div>
+    </header>
 
+    <div class="settings-layout">
+        <aside class="settings-nav" aria-label="{% trans 'Settings sections' %}">
+            <a href="{% url 'edit_profile' %}" class="settings-nav-link is-active" aria-current="page">
+                <i class="fas fa-user-pen" aria-hidden="true"></i>
+                <span>{% trans 'General information' %}</span>
+            </a>
+            <a href="{% url 'change_password' %}" class="settings-nav-link">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+                <span>{% trans 'Security & password' %}</span>
+            </a>
+            <a href="{% url 'profile' %}" class="settings-nav-link settings-nav-link-muted">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>{% trans 'Back to profile' %}</span>
+            </a>
+        </aside>
 
-        <form action="" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
-            {% csrf_token %}
-            
-            <div class="row g-4">
-                <!-- Sidebar / Navigation -->
-                <div class="col-md-3">
-                    <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 2rem;">
-                        <div class="card-body p-1">
-                            <div class="list-group list-group-flush rounded-4">
-                                <a href="{% url 'edit_profile' %}" class="list-group-item list-group-item-action active border-0 py-3 rounded-4 mb-1">
-                                    <i class="fas fa-user-edit me-2"></i> {% trans 'General Information' %}
-                                </a>
-                                <a href="{% url 'change_password' %}" class="list-group-item list-group-item-action border-0 py-3 rounded-4 mb-1">
-                                    <i class="fas fa-lock me-2"></i> {% trans 'Security & Password' %}
-                                </a>
-                                <!-- Add more links as needed -->
-                            </div>
-                        </div>
+        <div class="settings-content">
+            <form action="" method="POST" enctype="multipart/form-data" class="settings-form" novalidate>
+                {% csrf_token %}
+
+                <section class="settings-panel">
+                    <div class="settings-panel-header">
+                        <p class="settings-panel-eyebrow">{% trans 'Profile' %}</p>
+                        <h2>{% trans 'Profile photo' %}</h2>
+                        <p class="settings-panel-lead">{% trans 'A clear photo helps staff and students recognise you.' %}</p>
                     </div>
-                </div>
-
-                <!-- Main Content Area -->
-                <div class="col-md-9">
-                    <!-- Profile Picture Card -->
-                    <div class="card border-0 shadow-sm rounded-4 mb-4">
-                        <div class="card-header bg-white border-0 py-3">
-                            <h5 class="card-title mb-0 fw-bold">{% trans 'Profile Photo' %}</h5>
-                        </div>
-                        <div class="card-body py-4">
-                            <div class="d-flex align-items-center">
-                                <div class="position-relative me-4">
-                                    {% if request.user.picture %}
-                                        <img src="{{ request.user.picture.url }}" alt="Profile" class="rounded-circle shadow-sm" style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #fff;">
-                                    {% else %}
-                                        <div class="rounded-circle shadow-sm bg-light d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; border: 4px solid #fff;">
-                                            <i class="fas fa-user fa-3x text-secondary"></i>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div class="flex-grow-1">
-                                    <p class="text-muted small mb-3">{% trans 'Upload a professional photo to help others recognize you. JPG, PNG or GIF. Max 5MB.' %}</p>
-                                    <div class="custom-file-upload">
-                                        {{ form.picture|as_crispy_field }}
+                    <div class="settings-panel-body">
+                        <div class="settings-photo-row">
+                            <div class="settings-photo-preview">
+                                {% if request.user.picture %}
+                                    <img src="{{ request.user.picture.url }}" alt="{% blocktrans with name=request.user.get_full_name|default:request.user.username %}Current profile photo of {{ name }}{% endblocktrans %}">
+                                {% else %}
+                                    <div class="settings-photo-placeholder" aria-hidden="true">
+                                        <i class="fas fa-user"></i>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Personal Information Card -->
-                    <div class="card border-0 shadow-sm rounded-4 mb-4">
-                        <div class="card-header bg-white border-0 py-3">
-                            <h5 class="card-title mb-0 fw-bold">{% trans 'Personal Information' %}</h5>
-                        </div>
-                        <div class="card-body py-4">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    {{ form.first_name|as_crispy_field }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.last_name|as_crispy_field }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.email|as_crispy_field }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.phone|as_crispy_field }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.gender|as_crispy_field }}
-                                </div>
-                                {% if form.department %}
-                                <div class="col-md-6">
-                                    {{ form.department|as_crispy_field }}
-                                </div>
                                 {% endif %}
-                                <div class="col-12">
-                                    {{ form.address|as_crispy_field }}
-                                </div>
+                            </div>
+                            <div class="settings-photo-field">
+                                <label class="settings-field-label" for="{{ form.picture.id_for_label }}">{% trans 'Upload a new photo' %}</label>
+                                {{ form.picture }}
+                                {% if form.picture.errors %}
+                                    <div class="settings-field-error">{{ form.picture.errors }}</div>
+                                {% endif %}
+                                <p class="settings-help">{% trans 'JPG or PNG. Use a square image for the best result.' %}</p>
                             </div>
                         </div>
-                        <div class="card-footer bg-light border-0 py-3 text-end rounded-bottom-4">
-                            <button class="btn btn-primary px-5 py-2 fw-bold shadow-sm" type="submit">
-                                <i class="fas fa-check-circle me-1"></i> {% trans 'Save Changes' %}
-                            </button>
-                        </div>
                     </div>
-                </div>
-            </div>
-        </form>
+                </section>
+
+                <section class="settings-panel">
+                    <div class="settings-panel-header">
+                        <p class="settings-panel-eyebrow">{% trans 'Details' %}</p>
+                        <h2>{% trans 'Personal information' %}</h2>
+                        <p class="settings-panel-lead">{% trans 'Your name and contact details as they appear across the system.' %}</p>
+                    </div>
+                    <div class="settings-panel-body">
+                        <div class="settings-field-grid">
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}{% if form.first_name.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="settings-field-error">{{ form.first_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}{% if form.last_name.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="settings-field-error">{{ form.last_name.errors }}</div>{% endif %}
+                            </div>
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}{% if form.email.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="settings-field-error">{{ form.email.errors }}</div>{% endif %}
+                            </div>
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}{% if form.phone.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}<div class="settings-field-error">{{ form.phone.errors }}</div>{% endif %}
+                            </div>
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.gender.id_for_label }}">{{ form.gender.label }}{% if form.gender.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.gender }}
+                                {% if form.gender.errors %}<div class="settings-field-error">{{ form.gender.errors }}</div>{% endif %}
+                            </div>
+                            {% if form.department %}
+                            <div class="settings-field">
+                                <label class="settings-field-label" for="{{ form.department.id_for_label }}">{{ form.department.label }}{% if form.department.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.department }}
+                                {% if form.department.errors %}<div class="settings-field-error">{{ form.department.errors }}</div>{% endif %}
+                            </div>
+                            {% endif %}
+                            <div class="settings-field settings-field-full">
+                                <label class="settings-field-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}{% if form.address.field.required %} <span class="settings-required">*</span>{% endif %}</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}<div class="settings-field-error">{{ form.address.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="settings-form-errors">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="settings-panel-footer">
+                        <a class="settings-btn settings-btn-ghost" href="{% url 'profile' %}">{% trans 'Cancel' %}</a>
+                        <button class="settings-btn settings-btn-primary" type="submit">
+                            <i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save changes' %}
+                        </button>
+                    </div>
+                </section>
+            </form>
+        </div>
     </div>
-</div>
+</main>
 
 <style>
-    body {
-        background-color: #f8f9fa;
+    .settings-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .settings-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .settings-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .settings-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .settings-heading { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .settings-eyebrow, .settings-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .settings-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .settings-intro { max-width: 640px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+
+    .settings-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .settings-nav { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; position: sticky; top: 84px; }
+    .settings-nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 8px; color: #475569; font-size: .88rem; font-weight: 600; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
+    .settings-nav-link i { width: 16px; text-align: center; color: #64748b; }
+    .settings-nav-link:hover { background: #f6f9fc; color: var(--ds-brand, #172554); }
+    .settings-nav-link.is-active { background: #edf4ff; color: #1d4ed8; }
+    .settings-nav-link.is-active i { color: #1d4ed8; }
+    .settings-nav-link-muted { margin-top: 10px; border-top: 1px solid #edf2f7; padding-top: 16px; color: var(--ds-muted, #64748b); font-weight: 500; }
+
+    .settings-content { min-width: 0; }
+    .settings-form { display: flex; flex-direction: column; gap: 20px; }
+    .settings-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .settings-panel-header { padding: 22px 24px 0; }
+    .settings-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .settings-panel-lead { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .88rem; line-height: 1.65; }
+    .settings-panel-body { padding: 22px 24px 24px; }
+    .settings-panel-footer { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--ds-border, #e2e8f0); background: #fafbfd; }
+
+    .settings-photo-row { display: flex; align-items: flex-start; gap: 24px; }
+    .settings-photo-preview { flex-shrink: 0; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; border: 1px solid #dbe5f1; background: #f1f5f9; }
+    .settings-photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .settings-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #7b93b0; font-size: 2rem; background: #eef4fb; }
+    .settings-photo-field { flex: 1; min-width: 0; }
+    .settings-help { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.6; }
+
+    .settings-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+    .settings-field { min-width: 0; }
+    .settings-field-full { grid-column: 1 / -1; }
+    .settings-field-label { display: inline-block; margin-bottom: 6px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .settings-required { color: #b42318; }
+    .settings-page input[type="text"],
+    .settings-page input[type="email"],
+    .settings-page input[type="tel"],
+    .settings-page input[type="password"],
+    .settings-page input[type="file"],
+    .settings-page select,
+    .settings-page textarea {
+        display: block; width: 100%; min-height: 44px; padding: 10px 12px;
+        border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: var(--ds-ink, #0f172a);
+        font-size: .9rem; line-height: 1.5; transition: border-color .15s ease, box-shadow .15s ease;
     }
-    .card {
-        transition: all 0.3s ease;
+    .settings-page textarea { min-height: 110px; resize: vertical; }
+    .settings-page input:focus,
+    .settings-page select:focus,
+    .settings-page textarea:focus {
+        outline: none; border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
     }
-    .list-group-item {
-        color: #5f6368;
-        font-weight: 500;
-        transition: all 0.2s ease;
+    .settings-page input[type="file"] { padding: 8px 10px; background: #fbfdff; }
+    .settings-field-error, .settings-field-error ul { margin: 6px 0 0; padding: 0; list-style: none; color: #b42318; font-size: .8rem; line-height: 1.5; }
+    .settings-form-errors { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: #fff5f5; border: 1px solid #f2d6d6; color: #b42318; font-size: .86rem; }
+
+    .settings-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    .settings-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .settings-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .settings-btn-ghost { background: transparent; border-color: transparent; color: var(--ds-muted, #64748b); }
+    .settings-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+
+    @media (max-width: 991.98px) {
+        .settings-layout { grid-template-columns: 1fr; }
+        .settings-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+        .settings-nav-link-muted { margin-top: 0; border-top: 0; padding-top: 11px; margin-left: auto; }
     }
-    .list-group-item:hover {
-        background-color: #f1f3f4;
-        color: #1a73e8;
-    }
-    .list-group-item.active {
-        background-color: #e8f0fe !important;
-        color: #1a73e8 !important;
-        border-left: 4px solid #1a73e8 !important;
-    }
-    .form-control, .form-select {
-        border: 1px solid #dadce0;
-        border-radius: 8px;
-        padding: 0.6rem 1rem;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .form-control:focus, .form-select:focus {
-        border-color: #1a73e8;
-        box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
-    }
-    .form-label {
-        font-weight: 600;
-        color: #3c4043;
-        margin-bottom: 0.5rem;
-    }
-    .btn-primary {
-        background-color: #1a73e8;
-        border-color: #1a73e8;
-        border-radius: 8px;
-    }
-    .btn-primary:hover {
-        background-color: #1765cc;
-        border-color: #1765cc;
-    }
-    /* Hide the ugly default crispy photo input labels/help text if needed or just refine it */
-    #div_id_picture label {
-        display: none;
-    }
-    #div_id_picture .invalid-feedback {
-        display: block;
+    @media (max-width: 767.98px) {
+        .settings-page { padding: 10px 0 40px; }
+        .settings-field-grid { grid-template-columns: 1fr; gap: 14px; }
+        .settings-field-full { grid-column: auto; }
+        .settings-photo-row { flex-direction: column; }
+        .settings-panel-footer { flex-direction: column-reverse; align-items: stretch; }
+        .settings-btn { justify-content: center; }
+        .settings-nav { flex-direction: column; }
+        .settings-nav-link-muted { margin-left: 0; margin-top: 10px; border-top: 1px solid #edf2f7; padding-top: 16px; }
     }
 </style>
-
 {% endblock content %}

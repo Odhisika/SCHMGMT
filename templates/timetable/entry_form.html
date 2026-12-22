@@ -1,51 +1,89 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load crispy_forms_tags %}
+{% load i18n crispy_forms_tags static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block js %}
 <script>
     function filterPeriodsByLevel(level) {
-        // Implement AJAX or simpler filtering logic
-        // Since we are server-side filtering on load, a reload might be simplest for now
-        // OR fetch compatible periods/subjects
-        
         const url = new URL(window.location.href);
         url.searchParams.set('level', level);
         window.location.href = url.toString();
     }
 </script>
 {% endblock js %}
-{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="tt-page">
+    <nav class="tt-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Timetable' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
-    </ol>
-</nav>
+    <header class="tt-heading">
+        <div>
+            <p class="tt-eyebrow">{% trans 'Class timetable' %}</p>
+            <h1>{{ title }}</h1>
+            <p class="tt-intro">{% trans 'Assign a subject, teacher, and room to a class period.' %}</p>
+        </div>
+    </header>
 
-
-<div class="row">
-    <div class="col-md-6 mx-auto">
-        <div class="card">
-            <p class="form-title">{{ title }}</p>
-            <div class="p-3">
-                <form method="POST">
+    <div class="tt-form-layout">
+        <section class="tt-form-panel">
+            <div class="tt-form-panel-header">
+                <p class="tt-panel-eyebrow">{% trans 'Entry details' %}</p>
+                <h2>{% trans 'Timetable entry' %}</h2>
+            </div>
+            <div class="tt-form-panel-body">
+                <form method="POST" novalidate>
                     {% csrf_token %}
                     {{ form|crispy }}
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> {% trans 'Save Entry' %}
-                    </button>
-                    <a href="{% url 'timetable:timetable_dashboard' %}" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> {% trans 'Cancel' %}
-                    </a>
+                    <div class="tt-form-actions">
+                        <a class="tt-btn tt-btn-ghost" href="{% url 'timetable:timetable_dashboard' %}">{% trans 'Cancel' %}</a>
+                        <button type="submit" class="tt-btn tt-btn-primary"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save entry' %}</button>
+                    </div>
                 </form>
             </div>
-        </div>
+        </section>
+        <aside class="tt-note">
+            <h3>{% trans 'Tips' %}</h3>
+            <ul>
+                <li>{% trans 'Choose the class and day first, then pick an available period.' %}</li>
+                <li>{% trans 'Changing the level reloads the form to show matching periods/subjects.' %}</li>
+                <li>{% trans 'Leave room blank if the location is not fixed.' %}</li>
+            </ul>
+        </aside>
     </div>
-</div>
+</main>
 
-{% endblock %}
+<style>
+    .tt-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .tt-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .tt-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .tt-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tt-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .tt-eyebrow, .tt-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tt-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .tt-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .tt-form-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .tt-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .tt-form-panel-header { padding: 22px 24px 0; }
+    .tt-form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .tt-form-panel-body { padding: 22px 24px 24px; }
+    .tt-form-panel-body .asteriskField { color: #b42318; }
+    .tt-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .tt-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .tt-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .tt-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .tt-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .tt-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .tt-note { padding: 22px; border: 1px solid #e6edf6; border-radius: 10px; background: #f8fbff; }
+    .tt-note h3 { margin: 0 0 12px; color: var(--ds-brand, #172554); font-size: .96rem; font-weight: 700; }
+    .tt-note ul { margin: 0; padding-left: 18px; color: #475569; font-size: .84rem; line-height: 1.7; }
+    .tt-note li + li { margin-top: 8px; }
+    @media (max-width: 991.98px) { .tt-form-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .tt-page { padding: 10px 0 40px; } .tt-form-actions { flex-direction: column-reverse; } .tt-btn { justify-content: center; } }
+</style>
+{% endblock content %}

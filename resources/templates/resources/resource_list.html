@@ -1,236 +1,242 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load static %}
-
-{% block title %}{{ title }} | {% trans 'Learning Management System' %}{% endblock title %}
+{% load i18n static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="res-page">
+    <nav class="res-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'resources:overview' %}">{% trans 'Learning Resources' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'course_detail' course.slug %}">{{ course.title }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Materials' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'course_detail' course.slug %}">{{ course }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Resources' %}</li>
-    </ol>
-</nav>
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1">{{ course.title }} - {% trans 'Learning Resources' %}</h2>
-        <p class="text-muted mb-0">{{ course.summary }}</p>
-    </div>
-    {% if can_manage %}
-    <div>
-        <a class="btn btn-primary me-2" href="{% url 'resources:file_upload' course.slug %}">
-            <i class="fas fa-file-upload"></i> {% trans 'Upload File' %}
-        </a>
-        <a class="btn btn-primary" href="{% url 'resources:video_upload' course.slug %}">
-            <i class="fas fa-video"></i> {% trans 'Upload Video' %}
-        </a>
-    </div>
-    {% endif %}
-</div>
-
-{% include 'snippets/messages.html' %}
-
-<!-- Videos Section -->
-<div class="card mb-4">
-    <div class="card-header bg-primary text-white">
-        <h5 class="mb-0"><i class="fas fa-play-circle"></i> {% trans 'Video Tutorials' %}</h5>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th width="5%">#</th>
-                        <th width="10%">{% trans 'Thumbnail' %}</th>
-                        <th width="35%">{% trans 'Title' %}</th>
-                        <th width="15%">{% trans 'Uploaded' %}</th>
-                        <th width="10%">{% trans 'Views' %}</th>
-                        <th width="10%">{% trans 'Actions' %}</th>
-                        {% if can_manage %}
-                        <th width="15%">{% trans 'Manage' %}</th>
-                        {% endif %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for video in videos %}
-                    <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>
-                            {% if video.thumbnail %}
-                            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="img-thumbnail" style="width: 60px; height: 40px; object-fit: cover;">
-                            {% elif video.is_youtube %}
-                            <img src="{{ video.youtube_thumbnail_url }}" alt="{{ video.title }}" class="img-thumbnail" style="width: 60px; height: 40px; object-fit: cover;">
-                            {% else %}
-                            <div class="bg bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 60px; height: 40px;">
-                                <i class="fas fa-video"></i>
-                            </div>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="{% url 'resources:video_detail' course.slug video.slug %}" class="text-decoration-none">
-                                <strong>{{ video.title }}</strong>
-                            </a>
-                            {% if video.is_youtube %}
-                            <span class="badge bg-danger ms-1"><i class="fab fa-youtube"></i></span>
-                            {% endif %}
-                            {% if video.description %}
-                            <br><small class="text-muted">{{ video.description|truncatewords:15 }}</small>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <small>{{ video.timestamp|date:"M d, Y" }}</small>
-                            {% if video.uploaded_by %}
-                            <br><small class="text-muted">by {{ video.uploaded_by.get_full_name }}</small>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="badge bg-info">
-                                <i class="fas fa-eye"></i> {{ video.views }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{% url 'resources:video_detail' course.slug video.slug %}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-play"></i> {% trans 'Watch' %}
-                            </a>
-                        </td>
-                        {% if can_manage %}
-                        <td>
-                            <a href="{% url 'resources:video_edit' course.slug video.slug %}" class="btn btn-sm btn-warning" title="{% trans 'Edit' %}">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <form method="post" action="{% url 'resources:video_delete' course.slug video.slug %}" class="d-inline"
-                                  data-confirm="{% trans 'This video will be permanently deleted.' %}"
-                                  data-confirm-title="{% trans 'Delete this video?' %}"
-                                  data-confirm-ok="{% trans 'Delete video' %}"
-                                  data-confirm-variant="danger" data-confirm-icon="trash">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-danger" title="{% trans 'Delete' %}">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                        {% endif %}
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="{% if can_manage %}7{% else %}6{% endif %}" class="text-center py-4">
-                            <i class="fas fa-video fa-3x text-muted mb-3"></i>
-                            <p class="text-muted mb-0">{% trans 'No videos uploaded yet.' %}</p>
-                            {% if can_manage %}
-                            <a href="{% url 'resources:video_upload' course.slug %}" class="btn btn-primary mt-3">
-                                <i class="fas fa-upload"></i> {% trans 'Upload First Video' %}
-                            </a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <header class="res-heading res-heading-row">
+        <div>
+            <p class="res-eyebrow">{% trans 'Learning Resources' %}</p>
+            <h1>{{ course.title }}</h1>
+            <p class="res-intro">{% if course.summary %}{{ course.summary }}{% else %}{% trans 'Files and videos shared for this subject.' %}{% endif %}</p>
         </div>
-    </div>
-</div>
-
-<!-- Files Section -->
-<div class="card">
-    <div class="card-header bg-success text-white">
-        <h5 class="mb-0"><i class="fas fa-folder-open"></i> {% trans 'Course Documents' %}</h5>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th width="5%">#</th>
-                        <th width="5%">{% trans 'Type' %}</th>
-                        <th width="40%">{% trans 'File Name' %}</th>
-                        <th width="15%">{% trans 'Uploaded' %}</th>
-                        <th width="10%">{% trans 'Downloads' %}</th>
-                        <th width="10%">{% trans 'Actions' %}</th>
-                        {% if can_manage %}
-                        <th width="15%">{% trans 'Manage' %}</th>
-                        {% endif %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for file in files %}
-                    <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>
-                            <i class="fas fa-file-{{ file.get_extension_short }} fa-2x text-primary"></i>
-                        </td>
-                        <td>
-                            <strong>{{ file.title }}</strong>
-                            {% if file.description %}
-                            <br><small class="text-muted">{{ file.description|truncatewords:15 }}</small>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <small>{{ file.upload_time|date:"M d, Y" }}</small>
-                            {% if file.uploaded_by %}
-                            <br><small class="text-muted">by {{ file.uploaded_by.get_full_name }}</small>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="badge bg-secondary">
-                                <i class="fas fa-download"></i> {{ file.downloads }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <a href="{% url 'resources:file_download' course.slug file.pk %}?view=true" target="_blank" class="btn btn-sm btn-info text-white">
-                                    <i class="fas fa-eye"></i> {% trans 'View' %}
-                                </a>
-                                <a href="{% url 'resources:file_download' course.slug file.pk %}" class="btn btn-sm btn-success">
-                                    <i class="fas fa-download"></i> {% trans 'Download' %}
-                                </a>
-                            </div>
-                        </td>
-                        {% if can_manage %}
-                        <td>
-                            <a href="{% url 'resources:file_edit' course.slug file.pk %}" class="btn btn-sm btn-warning" title="{% trans 'Edit' %}">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <form method="post" action="{% url 'resources:file_delete' course.slug file.pk %}" class="d-inline"
-                                  data-confirm="{% trans 'This file will be permanently deleted.' %}"
-                                  data-confirm-title="{% trans 'Delete this file?' %}"
-                                  data-confirm-ok="{% trans 'Delete file' %}"
-                                  data-confirm-variant="danger" data-confirm-icon="trash">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-danger" title="{% trans 'Delete' %}">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                        {% endif %}
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="{% if can_manage %}7{% else %}6{% endif %}" class="text-center py-4">
-                            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
-                            <p class="text-muted mb-0">{% trans 'No files uploaded yet.' %}</p>
-                            {% if can_manage %}
-                            <a href="{% url 'resources:file_upload' course.slug %}" class="btn btn-success mt-3">
-                                <i class="fas fa-upload"></i> {% trans 'Upload First File' %}
-                            </a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        {% if can_manage %}
+        <div class="res-actions">
+            <a class="res-btn res-btn-primary" href="{% url 'resources:file_upload' course.slug %}"><i class="fas fa-file-arrow-up" aria-hidden="true"></i>{% trans 'Upload file' %}</a>
+            <a class="res-btn res-btn-secondary" href="{% url 'resources:video_upload' course.slug %}"><i class="fas fa-video" aria-hidden="true"></i>{% trans 'Add video' %}</a>
         </div>
+        {% endif %}
+    </header>
+
+    {% include 'snippets/messages.html' %}
+
+    <section class="res-panel">
+        <div class="res-panel-header">
+            <div>
+                <p class="res-panel-eyebrow">{% trans 'Videos' %}</p>
+                <h2>{% trans 'Video tutorials' %}</h2>
+            </div>
+            <span class="res-count">{{ videos|length }}</span>
+        </div>
+        <div class="res-panel-body">
+            {% if videos %}
+            <div class="res-table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="res-col-num">#</th>
+                            <th scope="col">{% trans 'Video' %}</th>
+                            <th scope="col">{% trans 'Uploaded' %}</th>
+                            <th scope="col">{% trans 'Views' %}</th>
+                            <th scope="col" class="res-col-action">{% trans 'Action' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr>
+                            <td class="res-col-num">{{ forloop.counter }}</td>
+                            <td class="res-title-cell">
+                                <a class="res-course-link" href="{% url 'resources:video_detail' course.slug video.slug %}">{{ video.title }}</a>
+                                <p class="res-course-summary">
+                                    {% if video.is_youtube %}<span class="res-inline-tag"><i class="fab fa-youtube" aria-hidden="true"></i>{% trans 'YouTube' %}</span>{% endif %}
+                                    {% if video.description %}{{ video.description|truncatewords:14 }}{% endif %}
+                                </p>
+                            </td>
+                            <td>
+                                <span class="res-meta-main">{{ video.timestamp|date:"M d, Y" }}</span>
+                                {% if video.uploaded_by %}<span class="res-meta-sub">{{ video.uploaded_by.get_full_name }}</span>{% endif %}
+                            </td>
+                            <td><span class="res-pill res-pill-neutral"><i class="fas fa-eye" aria-hidden="true"></i>{{ video.views }}</span></td>
+                            <td class="res-col-action">
+                                <div class="res-row-actions">
+                                    <a class="res-action-link" href="{% url 'resources:video_detail' course.slug video.slug %}">{% trans 'Watch' %}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                    {% if can_manage %}
+                                    <a class="res-icon-action" href="{% url 'resources:video_edit' course.slug video.slug %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit video' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                    <form method="post" action="{% url 'resources:video_delete' course.slug video.slug %}" class="d-inline" data-confirm="{% trans 'This video will be permanently deleted.' %}" data-confirm-title="{% trans 'Delete this video?' %}" data-confirm-ok="{% trans 'Delete video' %}" data-confirm-variant="danger" data-confirm-icon="trash">
+                                        {% csrf_token %}
+                                        <button type="submit" class="res-icon-action is-danger" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete video' %}"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="res-empty">
+                <div class="res-empty-icon" aria-hidden="true"><i class="fas fa-circle-play"></i></div>
+                <div>
+                    <h3>{% trans 'No videos yet' %}</h3>
+                    <p>{% trans 'Video lessons and tutorials for this subject will appear here.' %}</p>
+                    {% if can_manage %}<a class="res-inline-link" href="{% url 'resources:video_upload' course.slug %}">{% trans 'Add the first video' %}</a>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="res-panel">
+        <div class="res-panel-header">
+            <div>
+                <p class="res-panel-eyebrow">{% trans 'Documents' %}</p>
+                <h2>{% trans 'Course files' %}</h2>
+            </div>
+            <span class="res-count">{{ files|length }}</span>
+        </div>
+        <div class="res-panel-body">
+            {% if files %}
+            <div class="res-table-wrap">
+                <table class="res-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="res-col-num">#</th>
+                            <th scope="col">{% trans 'File' %}</th>
+                            <th scope="col">{% trans 'Uploaded' %}</th>
+                            <th scope="col">{% trans 'Downloads' %}</th>
+                            <th scope="col" class="res-col-action">{% trans 'Action' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in files %}
+                        <tr>
+                            <td class="res-col-num">{{ forloop.counter }}</td>
+                            <td class="res-title-cell">
+                                <div class="res-file-name">
+                                    <i class="fas fa-file-lines res-file-icon" aria-hidden="true"></i>
+                                    <div>
+                                        <span class="res-course-link-static">{{ file.title }}</span>
+                                        {% if file.description %}<p class="res-course-summary">{{ file.description|truncatewords:14 }}</p>{% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="res-meta-main">{{ file.upload_time|date:"M d, Y" }}</span>
+                                {% if file.uploaded_by %}<span class="res-meta-sub">{{ file.uploaded_by.get_full_name }}</span>{% endif %}
+                            </td>
+                            <td><span class="res-pill res-pill-neutral"><i class="fas fa-download" aria-hidden="true"></i>{{ file.downloads }}</span></td>
+                            <td class="res-col-action">
+                                <div class="res-row-actions">
+                                    <a class="res-action-link" href="{% url 'resources:file_download' course.slug file.pk %}?view=true" target="_blank" rel="noopener">{% trans 'View' %}</a>
+                                    <a class="res-action-link" href="{% url 'resources:file_download' course.slug file.pk %}">{% trans 'Download' %}</a>
+                                    {% if can_manage %}
+                                    <a class="res-icon-action" href="{% url 'resources:file_edit' course.slug file.pk %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit file' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                    <form method="post" action="{% url 'resources:file_delete' course.slug file.pk %}" class="d-inline" data-confirm="{% trans 'This file will be permanently deleted.' %}" data-confirm-title="{% trans 'Delete this file?' %}" data-confirm-ok="{% trans 'Delete file' %}" data-confirm-variant="danger" data-confirm-icon="trash">
+                                        {% csrf_token %}
+                                        <button type="submit" class="res-icon-action is-danger" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete file' %}"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="res-empty">
+                <div class="res-empty-icon" aria-hidden="true"><i class="fas fa-file-lines"></i></div>
+                <div>
+                    <h3>{% trans 'No files yet' %}</h3>
+                    <p>{% trans 'Documents and handouts for this subject will appear here.' %}</p>
+                    {% if can_manage %}<a class="res-inline-link" href="{% url 'resources:file_upload' course.slug %}">{% trans 'Upload the first file' %}</a>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="res-footer-link">
+        <a href="{% url 'course_detail' course.slug %}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to subject' %}</a>
     </div>
-</div>
+</main>
 
-<div class="mt-4">
-    <a href="{% url 'course_detail' course.slug %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> {% trans 'Back to Course' %}
-    </a>
-</div>
+<style>
+    .res-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .res-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .res-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .res-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .res-heading-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .res-eyebrow, .res-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .res-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .res-intro { max-width: 700px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .res-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .res-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .res-btn-primary { border: 1px solid var(--ds-accent, #2563eb); background: var(--ds-accent, #2563eb); color: #fff; }
+    .res-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .res-btn-secondary { border: 1px solid var(--ds-border, #e2e8f0); background: #fff; color: var(--ds-ink, #0f172a); }
+    .res-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
 
+    .res-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .res-panel + .res-panel { margin-top: 20px; }
+    .res-panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 0; }
+    .res-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .res-count { flex-shrink: 0; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .res-panel-body { padding: 20px 24px 24px; }
+    .res-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .res-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 720px; }
+    .res-table th, .res-table td { padding: 13px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .res-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .res-table tbody tr:hover { background: #fafcff; }
+    .res-table tbody tr:last-child td { border-bottom: 0; }
+    .res-col-num { width: 52px; color: #64748b; }
+    .res-col-action { white-space: nowrap; text-align: right; }
+    .res-title-cell { min-width: 240px; }
+    .res-course-link { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .res-course-link:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .res-course-link-static { color: var(--ds-brand, #172554); font-weight: 600; }
+    .res-course-summary { margin: 5px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.55; }
+    .res-meta-main { display: block; color: #334155; }
+    .res-meta-sub { display: block; margin-top: 3px; color: var(--ds-muted, #64748b); font-size: .78rem; }
+    .res-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 999px; background: #eef6f1; color: #166534; font-size: .76rem; font-weight: 700; }
+    .res-pill-neutral { background: #f3f7fb; color: #475569; }
+    .res-inline-tag { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; color: #b42318; font-weight: 700; font-size: .74rem; }
+    .res-row-actions { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .res-action-link { color: var(--ds-accent, #2563eb); font-size: .82rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .res-action-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-icon-action { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #dbe5f1; border-radius: 6px; background: #fff; color: #475569; cursor: pointer; }
+    .res-icon-action:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .res-icon-action.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .res-file-name { display: flex; align-items: flex-start; gap: 12px; }
+    .res-file-icon { margin-top: 2px; color: #5b7aa6; }
+
+    .res-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .res-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .res-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .res-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; max-width: 560px; }
+    .res-inline-link { display: inline-block; margin-top: 10px; color: var(--ds-accent, #2563eb); font-weight: 600; font-size: .84rem; text-decoration: none; }
+    .res-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-footer-link { margin-top: 20px; }
+    .res-footer-link a { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-size: .86rem; font-weight: 600; text-decoration: none; }
+    .res-footer-link a:hover { color: var(--ds-accent, #2563eb); }
+
+    @media (max-width: 767.98px) {
+        .res-page { padding: 10px 0 40px; }
+        .res-heading-row { flex-direction: column; align-items: stretch; }
+        .res-actions { flex-direction: column; }
+        .res-btn { justify-content: center; }
+    }
+</style>
 {% endblock content %}

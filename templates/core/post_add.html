@@ -1,251 +1,166 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n crispy_forms_tags %}
+
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load crispy_forms_tags %}
-{% load static %}
-
-{% block header %}
-<style>
-    :root {
-        --primary-color: #4a90e2; /* Example brand color */
-        --card-bg: #ffffff;
-        --border-radius: 12px;
-        --input-bg: #f8f9fa;
-    }
-
-    .form-container {
-        max-width: 800px;
-        margin: 2rem auto;
-    }
-
-    .premium-card {
-        background: var(--card-bg);
-        border: none;
-        border-radius: var(--border-radius);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        overflow: hidden;
-        transition: transform 0.2s ease;
-    }
-
-    .premium-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 2rem;
-        position: relative;
-    }
-
-    .premium-header h2 {
-        font-weight: 700;
-        margin: 0;
-        font-size: 1.75rem;
-    }
-
-    .premium-header p {
-        opacity: 0.9;
-        margin-top: 0.5rem;
-        margin-bottom: 0;
-        font-size: 0.95rem;
-    }
-
-    .form-body {
-        padding: 2.5rem;
-    }
-
-    .form-section-title {
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: #adb5bd;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-    }
-
-    .form-section-title::after {
-        content: '';
-        flex: 1;
-        height: 1px;
-        background: #e9ecef;
-        margin-left: 1rem;
-    }
-
-    .form-control, .form-select {
-        background-color: var(--input-bg);
-        border: 1px solid transparent;
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-    }
-
-    .form-control:focus, .form-select:focus {
-        background-color: #fff;
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
-    }
-    
-    .btn-action {
-        border-radius: 8px;
-        padding: 0.75rem 2rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .btn-primary-custom {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border: none;
-        color: white;
-    }
-
-    .btn-primary-custom:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
-        color: white;
-    }
-
-    .user-select-container {
-        border: 2px dashed #dee2e6;
-        border-radius: 12px;
-        padding: 1.5rem;
-        background: #fdfdfd;
-        transition: border-color 0.3s;
-    }
-    
-    .user-select-container:hover {
-        border-color: #ced4da;
-    }
-
-    .user-list-item {
-        display: flex;
-        align-items: center;
-        padding: 0.75rem;
-        border-radius: 8px;
-        transition: background-color 0.2s;
-        cursor: pointer;
-    }
-
-    .user-list-item:hover {
-        background-color: #f1f3f5;
-    }
-    
-    .user-avatar-placeholder {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: #e9ecef;
-        color: #495057;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 0.8rem;
-        margin-right: 12px;
-    }
-
-    /* Custom Checkbox */
-    .custom-control-input:checked ~ .custom-control-label::before {
-        border-color: var(--primary-color);
-        background-color: var(--primary-color);
-    }
-</style>
-{% endblock header %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12 form-container">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-4 fade-in">
-            <ol class="breadcrumb bg-transparent p-0 m-0">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>{% trans 'Home' %}</a></li>
-                <li class="breadcrumb-item active text-primary fw-bold" aria-current="page">{% trans 'New Post' %}</li>
-            </ol>
-        </nav>
+<main class="pa-page">
+    <nav class="pa-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ title }}</span>
+    </nav>
 
-
-        <div class="premium-card fade-in-up">
-            <div class="premium-header">
-                <h2><i class="fas fa-pen-nib me-2"></i>{% trans 'Create New Post' %}</h2>
-                <p>{% trans 'Share updates, news, or events with the school community.' %}</p>
-            </div>
-            
-            <div class="form-body">
-                <form action="" method="POST" id="post-form">{% csrf_token %}
-                    
-                    <!-- Content Section -->
-                    <div class="form-section-title">
-                        <i class="far fa-file-alt me-2 text-primary"></i> {% trans 'Content Details' %}
-                    </div>
-
-                    <div class="row g-4 mb-5">
-                        <div class="col-md-8">
-                            {{ form.title|as_crispy_field }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form.posted_as|as_crispy_field }}
-                        </div>
-                        <div class="col-12">
-                            {{ form.summary|as_crispy_field }}
-                        </div>
-                    </div>
-
-                    <!-- Targeting Section -->
-                    <div class="form-section-title">
-                        <i class="fas fa-bullseye me-2 text-danger"></i> {% trans 'Target Audience' %}
-                    </div>
-                    
-                    <div class="row g-4 mb-4">
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 h-100 border">
-                                {{ form.target_division|as_crispy_field }}
-                                <div class="form-text mt-2"><i class="fas fa-info-circle me-1"></i> {% trans "Leave empty to broadcast to all school divisions." %}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 h-100 border">
-                                {{ form.target_role|as_crispy_field }}
-                                <div class="form-text mt-2"><i class="fas fa-users me-1"></i> {% trans "Filter recipients by their role." %}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Specific User Selection Area -->
-                    <div id="specific-users-section" style="display: none;" class="mb-5 fade-in">
-                        <div class="user-select-container">
-                            <h6 class="fw-bold mb-3 text-dark"><i class="fas fa-user-check me-2 text-success"></i>{% trans "Select Specific Recipients" %}</h6>
-                            {{ form.specific_user_ids }} 
-                            
-                            <div class="input-group mb-3 shadow-sm">
-                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
-                                <input type="text" class="form-control border-start-0 ps-0" id="user-search" placeholder="{% trans 'Search by name...' %}">
-                            </div>
-                            
-                            <div class="border rounded-3 bg-white" style="max-height: 250px; overflow-y: auto;" id="user-list-container">
-                                <!-- Dynamic Content -->
-                                <div class="text-center text-muted py-4">
-                                    <div class="spinner-border text-primary spinner-border-sm mb-2" role="status"></div>
-                                    <div>{% trans "Loading users..." %}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <small class="text-muted fst-italic">{% trans "* Selected users will receive this message." %}</small>
-                                <span class="badge bg-light text-dark border" id="selected-count">0 selected</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-3 pt-3 border-top">
-                        <a class="btn btn-light btn-action text-muted" href="{% url 'home' %}">{% trans 'Cancel' %}</a>
-                        <button class="btn btn-primary-custom btn-action shadow-sm" type="submit">
-                            <i class="fas fa-paper-plane me-2"></i>{% trans 'Publish Post' %}
-                        </button>
-                    </div>
-                </form>
-            </div>
+    <header class="pa-heading">
+        <div>
+            <p class="pa-eyebrow">{% trans 'News and events' %}</p>
+            <h1><i class="fas fa-pen-nib" aria-hidden="true"></i>{{ title }}</h1>
+            <p class="pa-intro">{% trans 'Share updates, news, or events with the school community. Choose who should see the post before publishing.' %}</p>
         </div>
-    </div>
-</div>
+    </header>
+
+    <form action="" method="POST" id="post-form" class="pa-form">
+        {% csrf_token %}
+
+        <section class="pa-panel">
+            <div class="pa-panel-header">
+                <div>
+                    <p class="pa-panel-eyebrow">{% trans 'Content' %}</p>
+                    <h2>{% trans 'Post details' %}</h2>
+                </div>
+            </div>
+            <div class="pa-panel-body">
+                <div class="pa-grid pa-grid-content">
+                    <div class="pa-field pa-span-2">
+                        {{ form.title|as_crispy_field }}
+                    </div>
+                    <div class="pa-field">
+                        {{ form.posted_as|as_crispy_field }}
+                    </div>
+                    <div class="pa-field pa-span-3">
+                        {{ form.summary|as_crispy_field }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pa-panel">
+            <div class="pa-panel-header">
+                <div>
+                    <p class="pa-panel-eyebrow">{% trans 'Audience' %}</p>
+                    <h2>{% trans 'Target recipients' %}</h2>
+                </div>
+            </div>
+            <div class="pa-panel-body">
+                <div class="pa-grid">
+                    <div class="pa-field">
+                        {{ form.target_division|as_crispy_field }}
+                        <p class="pa-help"><i class="fas fa-info-circle" aria-hidden="true"></i> {% trans "Leave empty to broadcast to all school divisions." %}</p>
+                    </div>
+                    <div class="pa-field">
+                        {{ form.target_role|as_crispy_field }}
+                        <p class="pa-help"><i class="fas fa-users" aria-hidden="true"></i> {% trans "Filter recipients by their role, or choose specific people." %}</p>
+                    </div>
+                </div>
+
+                <div id="specific-users-section" class="pa-specific" style="display: none;">
+                    <div class="pa-specific-head">
+                        <div>
+                            <h3>{% trans "Select specific recipients" %}</h3>
+                            <p>{% trans "Search and select the people who should receive this post." %}</p>
+                        </div>
+                        <span class="pa-count" id="selected-count">0 selected</span>
+                    </div>
+
+                    {{ form.specific_user_ids }}
+
+                    <div class="pa-search-wrap">
+                        <label class="pa-label" for="user-search">{% trans 'Search users' %}</label>
+                        <div class="pa-search-input">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            <input type="text" class="pa-input" id="user-search" placeholder="{% trans 'Search by name...' %}">
+                        </div>
+                    </div>
+
+                    <div class="pa-user-list" id="user-list-container">
+                        <div class="pa-list-state">
+                            <div class="pa-spinner" aria-hidden="true"></div>
+                            <div>{% trans "Loading users..." %}</div>
+                        </div>
+                    </div>
+                    <p class="pa-help pa-help-muted">{% trans "Selected users will receive this message." %}</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="pa-actions">
+            <button class="pa-btn pa-btn-primary" type="submit">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>{% trans 'Publish post' %}
+            </button>
+            <a class="pa-btn pa-btn-secondary" href="{% url 'home' %}">{% trans 'Cancel' %}</a>
+        </div>
+    </form>
+</main>
+
+<style>
+    .pa-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: #0f172a; }
+    .pa-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .pa-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .pa-breadcrumb a:hover { text-decoration:underline; text-underline-offset:3px; }
+    .pa-heading { margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .pa-eyebrow,.pa-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .pa-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.75rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; line-height:1.15; }
+    .pa-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .pa-intro { margin:10px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; max-width:760px; }
+    .pa-panel { margin-bottom:20px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .pa-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .pa-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .pa-panel-body { padding:22px; }
+    .pa-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .pa-grid-content { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .pa-span-2 { grid-column:span 2; }
+    .pa-span-3 { grid-column:span 3; }
+    .pa-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+    .pa-help { margin:8px 0 0; color:#64748b; font-size:.78rem; line-height:1.6; }
+    .pa-help i { color:#6b8ab0; margin-right:4px; }
+    .pa-help-muted { margin-top:10px; }
+    .pa-form .form-control, .pa-form .form-select, .pa-input { width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem; box-shadow:none; }
+    .pa-form textarea.form-control { min-height:140px; resize:vertical; }
+    .pa-form .form-control:focus, .pa-form .form-select:focus, .pa-input:focus { border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0; }
+    .pa-form .form-label, .pa-form label { color:#334155; font-size:.84rem; font-weight:600; }
+    .pa-form .asteriskField { color:#dc2626; }
+    .pa-specific { margin-top:22px; padding-top:22px; border-top:1px solid #edf2f7; }
+    .pa-specific-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+    .pa-specific-head h3 { margin:0; color:#172554; font-size:.98rem; font-weight:700; }
+    .pa-specific-head p { margin:5px 0 0; color:#64748b; font-size:.82rem; line-height:1.6; }
+    .pa-count { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; background:#f3f6fa; border:1px solid #e2e8f0; color:#475569; font-size:.74rem; font-weight:700; white-space:nowrap; }
+    .pa-search-wrap { margin-bottom:12px; }
+    .pa-search-input { position:relative; }
+    .pa-search-input i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#7b8ea8; font-size:.85rem; pointer-events:none; }
+    .pa-search-input .pa-input { padding-left:36px; }
+    .pa-user-list { max-height:280px; overflow-y:auto; border:1px solid #dbe5f1; border-radius:8px; background:#fff; }
+    .pa-list-state { padding:28px 20px; text-align:center; color:#64748b; font-size:.84rem; }
+    .pa-spinner { width:20px; height:20px; margin:0 auto 10px; border:2px solid #dbe5f1; border-top-color:#2563eb; border-radius:50%; animation:pa-spin .8s linear infinite; }
+    @keyframes pa-spin { to { transform:rotate(360deg); } }
+    .user-list-item { display:flex; align-items:center; padding:12px 14px; border-bottom:1px solid #edf2f7; cursor:pointer; margin:0; }
+    .user-list-item:last-child { border-bottom:0; }
+    .user-list-item:hover { background:#fafcff; }
+    .user-avatar-placeholder { width:34px; height:34px; border-radius:10px; background:#eff5fb; color:#4b6b93; border:1px solid #dbe7f5; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.8rem; margin-right:12px; flex-shrink:0; }
+    .pa-user-meta { color:#64748b; font-size:.78rem; display:block; margin-top:2px; }
+    .pa-actions { display:flex; gap:10px; flex-wrap:wrap; padding-top:4px; }
+    .pa-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; white-space:nowrap; border:1px solid transparent; cursor:pointer; }
+    .pa-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .pa-btn-primary:hover { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+    .pa-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+    .pa-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    @media (max-width: 767.98px) {
+        .pa-page { padding:10px 0 40px; }
+        .pa-grid, .pa-grid-content { grid-template-columns:1fr; }
+        .pa-span-2, .pa-span-3 { grid-column:auto; }
+        .pa-actions { flex-direction:column; }
+        .pa-btn { width:100%; }
+    }
+</style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -256,35 +171,32 @@
         const userSearch = document.getElementById('user-search');
         const hiddenInput = document.getElementById('id_specific_user_ids');
         const selectedCountBadge = document.getElementById('selected-count');
-        
+
         let selectedUsers = new Set();
-        
-        // Initial check
+
         toggleSpecificSection();
         updateCount();
-        
-        // Listeners
+
         roleSelect.addEventListener('change', function() {
             toggleSpecificSection();
             if (this.value === 'SPECIFIC') {
                 fetchUsers();
             }
         });
-        
+
         divisionSelect.addEventListener('change', function() {
             if (roleSelect.value === 'SPECIFIC') {
                 fetchUsers();
             }
         });
-        
+
         userSearch.addEventListener('input', debounce(function() {
             fetchUsers(this.value);
         }, 300));
-        
+
         function toggleSpecificSection() {
             if (roleSelect.value === 'SPECIFIC') {
                 specificSection.style.display = 'block';
-                specificSection.classList.add('show'); 
                 if (userListContainer.children.length <= 1) {
                     fetchUsers();
                 }
@@ -292,61 +204,55 @@
                 specificSection.style.display = 'none';
             }
         }
-        
-        function fetchUsers(query = '') {
+
+        function fetchUsers(query) {
+            query = query || '';
             const division = divisionSelect.value;
-            const url = `{% url 'get_users_for_targeting' %}?division=${division}&q=${query}`;
-            
-            // Show loading state differently if it's a search update vs initial load
+            const url = `{% url 'get_users_for_targeting' %}?division=${division}&q=${encodeURIComponent(query)}`;
+
             if (!query) {
-                userListContainer.innerHTML = '<div class="text-center text-muted py-4"><div class="spinner-border text-primary spinner-border-sm mb-2"></div><div>Loading users...</div></div>';
+                userListContainer.innerHTML = '<div class="pa-list-state"><div class="pa-spinner" aria-hidden="true"></div><div>{% trans "Loading users..." %}</div></div>';
             }
-            
+
             fetch(url)
                 .then(response => response.json())
                 .then(data => {
-                    renderUserList(data.results);
+                    renderUserList(data.results || []);
                 })
                 .catch(err => {
                     console.error(err);
-                    userListContainer.innerHTML = '<div class="text-danger text-center py-4"><i class="fas fa-exclamation-circle me-1"></i> Error loading users.</div>';
+                    userListContainer.innerHTML = '<div class="pa-list-state" style="color:#b42318;"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {% trans "Error loading users." %}</div>';
                 });
         }
-        
+
         function renderUserList(users) {
             userListContainer.innerHTML = '';
             if (users.length === 0) {
-                userListContainer.innerHTML = '<div class="text-muted text-center py-4"><i class="far fa-address-book fa-2x mb-2 text-light-gray"></i><br>No matching users found.</div>';
+                userListContainer.innerHTML = '<div class="pa-list-state"><i class="far fa-address-book" aria-hidden="true" style="font-size:1.2rem;display:block;margin-bottom:8px;color:#94a3b8;"></i>{% trans "No matching users found." %}</div>';
                 return;
             }
-            
-            const listGroup = document.createElement('div');
-            listGroup.className = 'list-group list-group-flush'; // Use standard bootstrap list group
 
             users.forEach(user => {
                 const label = document.createElement('label');
-                label.className = 'list-group-item user-list-item d-flex align-items-center border-0 px-3';
-                label.style.cursor = 'pointer';
+                label.className = 'user-list-item';
                 const isChecked = selectedUsers.has(String(user.id)) ? 'checked' : '';
-                
-                // Extract initials
-                const nameParts = user.text.split(' ')[0]; // crude but works for now
-                const initial = nameParts.charAt(0).toUpperCase();
+                const raw = String(user.text || '');
+                const parts = raw.split('(');
+                const name = parts[0].trim();
+                const meta = parts.length > 1 ? parts.slice(1).join('(').replace(/\)\s*$/, '').trim() : '';
+                const initial = (name || '?').charAt(0).toUpperCase();
 
                 label.innerHTML = `
-                    <div class="form-check d-flex align-items-center w-100 m-0">
-                        <input class="form-check-input user-checkbox me-3 mt-0" type="checkbox" value="${user.id}" ${isChecked}>
-                        <div class="user-avatar-placeholder shadow-sm">${initial}</div>
-                        <div class="flex-grow-1">
-                            <span class="fw-medium text-dark">${user.text.split('(')[0]}</span>
-                            <small class="text-muted d-block" style="font-size: 0.8em;">${user.text.split('(')[1].replace(')', '')}</small>
-                        </div>
+                    <input class="form-check-input user-checkbox me-3 mt-0" type="checkbox" value="${user.id}" ${isChecked} style="margin-top:0;flex-shrink:0;">
+                    <div class="user-avatar-placeholder">${initial}</div>
+                    <div class="flex-grow-1" style="min-width:0;">
+                        <span style="font-weight:600;color:#172554;font-size:.86rem;">${escapeHtml(name)}</span>
+                        ${meta ? `<span class="pa-user-meta">${escapeHtml(meta)}</span>` : ''}
                     </div>
                 `;
-                
-                listGroup.appendChild(label);
-                
-                // Add event listener directly to this checkbox
+
+                userListContainer.appendChild(label);
+
                 const checkbox = label.querySelector('.user-checkbox');
                 checkbox.addEventListener('change', function() {
                     const id = this.value;
@@ -359,17 +265,25 @@
                     updateCount();
                 });
             });
-            userListContainer.appendChild(listGroup);
         }
-        
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function updateHiddenInput() {
             hiddenInput.value = Array.from(selectedUsers).join(',');
         }
-        
+
         function updateCount() {
-            selectedCountBadge.textContent = `${selectedUsers.size} selected`;
+            selectedCountBadge.textContent = selectedUsers.size + ' {% trans "selected" %}';
         }
-        
+
         function debounce(func, wait) {
             let timeout;
             return function() {
@@ -378,31 +292,14 @@
                 timeout = setTimeout(() => func.apply(context, args), wait);
             };
         }
-        
-        // Populate set from hidden input if editing form with data
+
         if (hiddenInput.value) {
             hiddenInput.value.split(',').forEach(id => {
-                if(id) selectedUsers.add(id);
+                const trimmed = id.trim();
+                if (trimmed) selectedUsers.add(trimmed);
             });
             updateCount();
         }
     });
-
-    // Add simple animation styles dynamically to head
-    const style = document.createElement('style');
-    style.innerHTML = `
-        .fade-in-up { animation: fadeInUp 0.5s ease-out; }
-        .fade-in { animation: fadeIn 0.4s ease-out; }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-    `;
-    document.head.appendChild(style);
 </script>
-
 {% endblock content %}

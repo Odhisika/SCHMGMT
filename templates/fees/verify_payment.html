@@ -1,74 +1,93 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Payments' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Verify Payment' %}</li>
-    </ol>
-</nav>
+<main class="vf-page">
+    <nav class="vf-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Verify payment' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-user-check"></i> {% trans 'Verify Payment' %}</div>
-<br>
+    <header class="vf-heading">
+        <div>
+            <p class="vf-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-user-check" aria-hidden="true"></i>{% trans 'Verify payment' %}</h1>
+            <p class="vf-intro">{% trans 'Review the submitted payment details before approving or rejecting it.' %}</p>
+        </div>
+    </header>
 
-<div class="card-clean" style="max-width: 700px;">
-    <div class="card-header-clean">
-        <h3>{% trans 'Payment Details' %}</h3>
-    </div>
-    <div class="card-body-clean">
-        <div class="row mb-4">
-            <div class="col-sm-4 text-secondary">{% trans 'Student' %}</div>
-            <div class="col-sm-8"><strong>{{ payment.student.student.get_full_name }}</strong></div>
+    <section class="vf-panel">
+        <div class="vf-panel-header">
+            <div>
+                <p class="vf-panel-eyebrow">{% trans 'Payment details' %}</p>
+                <h2>{% trans 'Review submission' %}</h2>
+            </div>
         </div>
-        <hr>
-        <div class="row mb-4">
-            <div class="col-sm-4 text-secondary">{% trans 'Amount' %}</div>
-            <div class="col-sm-8 text-primary h4"><strong>{{ settings.CURRENCY_SYMBOL }}{{ payment.amount }}</strong></div>
+        <div class="vf-panel-body">
+            <dl class="vf-dl">
+                <div class="vf-row"><dt>{% trans 'Student' %}</dt><dd>{{ payment.student.student.get_full_name }}</dd></div>
+                <div class="vf-row"><dt>{% trans 'Amount' %}</dt><dd class="vf-money">{{ settings.CURRENCY_SYMBOL }}{{ payment.amount }}</dd></div>
+                <div class="vf-row"><dt>{% trans 'Payment method' %}</dt><dd>{{ payment.get_payment_method_display }}</dd></div>
+                <div class="vf-row"><dt>{% trans 'Date' %}</dt><dd>{{ payment.payment_date|date:"M d, Y" }}</dd></div>
+                <div class="vf-row"><dt>{% trans 'Transaction reference' %}</dt><dd>{% if payment.transaction_reference %}<span class="vf-mono">{{ payment.transaction_reference }}</span>{% else %}<span class="vf-muted">-</span>{% endif %}</dd></div>
+                <div class="vf-row"><dt>{% trans 'Notes' %}</dt><dd>{{ payment.notes|default:"-" }}</dd></div>
+            </dl>
+
+            <form method="post" class="vf-form">
+                {% csrf_token %}
+                <div class="vf-field">
+                    <label for="admin_notes" class="vf-label">{% trans 'Admin notes (optional)' %}</label>
+                    <textarea name="admin_notes" id="admin_notes" rows="3" class="vf-input" placeholder="{% trans 'Reason for rejection or other notes...' %}"></textarea>
+                </div>
+                <div class="vf-actions">
+                    <button type="submit" name="action" value="approve" class="vf-btn vf-btn-primary"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Verify and approve' %}</button>
+                    <button type="submit" name="action" value="reject" class="vf-btn vf-btn-danger"><i class="fas fa-times" aria-hidden="true"></i>{% trans 'Reject' %}</button>
+                    <a href="{% url 'fees:dashboard' %}" class="vf-btn vf-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
         </div>
-        <hr>
-        <div class="row mb-4">
-            <div class="col-sm-4 text-secondary">{% trans 'Reason' %}</div>
-            <div class="col-sm-8">{{ payment.assignment.fee_structure.name|default:'General Payment' }}</div>
-        </div>
-        <hr>
-        <div class="row mb-4">
-            <div class="col-sm-4 text-secondary">{% trans 'Method' %}</div>
-            <div class="col-sm-8">{{ payment.get_payment_method_display }}</div>
-        </div>
-        {% if payment.receipt_number %}
-        <hr>
-        <div class="row mb-4">
-            <div class="col-sm-4 text-secondary">{% trans 'Receipt #' %}</div>
-            <div class="col-sm-8">{{ payment.receipt_number }}</div>
-        {% endif %}
-        </div>
-        
-        <div class="alert-warning-clean mb-4">
-            <i class="fas fa-exclamation-triangle"></i> {% trans 'Please ensure the funds have been physically received before verifying.' %}
-        </div>
-        
-        <form method="post" class="d-flex gap-3">
-            {% csrf_token %}
-            <button type="submit" name="action" value="verify" class="btn-primary-clean" style="display: inline-flex; align-items: center; gap: 8px;">
-                <i class="fas fa-check-circle" style="background: rgba(0,0,0,0.1); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                <span>{% trans 'Approve & Verify' %}</span>
-            </button>
-            <button type="submit" name="action" value="reject" class="btn-danger-clean" style="display: inline-flex; align-items: center; gap: 8px;">
-                <i class="fas fa-times-circle" style="background: rgba(0,0,0,0.1); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                <span>{% trans 'Reject Payment' %}</span>
-            </button>
-            <a href="{% url 'fees:dashboard' %}" class="btn-outline-clean" style="text-decoration: none;">
-                {% trans 'Back' %}
-            </a>
-        </form>
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .vf-page { max-width: 860px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .vf-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .vf-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .vf-heading { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .vf-eyebrow, .vf-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .vf-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .vf-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .vf-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.7; }
+    .vf-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .vf-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .vf-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .vf-panel-body { padding: 22px; }
+    .vf-dl { margin: 0; border: 1px solid #edf2f7; border-radius: 10px; overflow: hidden; }
+    .vf-row { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0,1fr); gap: 16px; padding: 13px 16px; border-bottom: 1px solid #edf2f7; }
+    .vf-row:last-child { border-bottom: 0; }
+    .vf-row dt { color: #64748b; font-size: .82rem; font-weight: 600; }
+    .vf-row dd { margin: 0; color: #0f172a; font-size: .88rem; line-height: 1.6; }
+    .vf-money { color: #166534; font-weight: 700; }
+    .vf-muted { color: #94a3b8; }
+    .vf-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+    .vf-form { margin-top: 22px; padding-top: 22px; border-top: 1px solid #edf2f7; }
+    .vf-field { margin-bottom: 18px; }
+    .vf-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .vf-input { width: 100%; padding: 10px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; resize: vertical; }
+    .vf-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .vf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .vf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .vf-btn-primary { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .vf-btn-primary:hover { background: #15803d; border-color: #15803d; color: #fff; }
+    .vf-btn-danger { background: #fff; border-color: #f2caca; color: #b42318; }
+    .vf-btn-danger:hover { background: #fff7f7; border-color: #e8b3b3; }
+    .vf-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .vf-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .vf-page { padding: 10px 0 40px; } .vf-row { grid-template-columns: 1fr; gap: 4px; } .vf-actions { flex-direction: column; } .vf-btn { width: 100%; } }
+</style>
 {% endblock %}

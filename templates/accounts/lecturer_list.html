@@ -3,44 +3,104 @@
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="tl-page">
+    <nav class="tl-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Teachers' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Teachers' %}</li>
-    </ol>
-</nav>
+    <header class="tl-heading">
+        <div>
+            <p class="tl-eyebrow">{% trans 'Administration' %}</p>
+            <h1><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>{% trans 'Teachers' %}</h1>
+            <p class="tl-intro">{% trans 'Manage teaching staff records, assignments, and exports by division.' %}</p>
+        </div>
+    </header>
 
-{% if request.user.is_superuser or request.user.is_school_admin %}
-<div class="manage-wrap">
-    <a class="btn btn-primary" href="{% url 'add_lecturer' %}"><i class="fas fa-plus"></i>{% trans 'Add Teacher' %}</a>
-    <a class="btn btn-primary" download="teachers_list.pdf" href="{% url 'lecturer_list_pdf' %}"><i class="fas fa-download"></i> {% trans 'Download pdf' %}</a>
-    <a class="btn btn-outline-primary" hx-boost="false" download="teachers_staff.xlsx" href="{% url 'staff_export' 'teachers' 'xlsx' %}"><i class="fas fa-file-excel"></i> {% trans 'Export Excel' %}</a>
-    <a class="btn btn-outline-primary" hx-boost="false" download="teachers_staff.docx" href="{% url 'staff_export' 'teachers' 'docx' %}"><i class="fas fa-file-word"></i> {% trans 'Export Word' %}</a>
-    <a class="btn btn-outline-secondary" hx-boost="false" href="{% url 'staff_import' %}"><i class="fas fa-file-import"></i> {% trans 'Import Excel' %}</a>
-</div>
-{% endif %}
-
-<p class="title-1"><i class="fas fa-chalkboard-teacher"></i>{% trans 'Teachers' %}</p>
-
-{% include 'snippets/filter_form.html' %}
-
-<ul class="nav nav-tabs mt-4" id="teacherTab" role="tablist">
-    {% for division in teacher_divisions %}
-    <li class="nav-item" role="presentation">
-      <button class="nav-link {% if forloop.first %}active{% endif %}" id="teacher-tab-{{ forloop.counter }}" data-bs-toggle="tab" data-bs-target="#teacher-pane-{{ forloop.counter }}" type="button" role="tab" aria-controls="teacher-pane-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-        <i class="{{ division.icon }} me-2"></i>{{ division.label }}
-      </button>
-    </li>
-    {% endfor %}
-</ul>
-
-<div class="tab-content" id="teacherTabContent">
-    {% for division in teacher_divisions %}
-    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="teacher-pane-{{ forloop.counter }}" role="tabpanel" aria-labelledby="teacher-tab-{{ forloop.counter }}">
-        {% include 'accounts/snippets/teacher_table.html' with lecturers=division.teachers %}
+    {% if request.user.is_superuser or request.user.is_school_admin %}
+    <div class="tl-actions">
+        <a class="tl-btn tl-btn-primary" href="{% url 'add_lecturer' %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add Teacher' %}</a>
+        <a class="tl-btn tl-btn-secondary" download="teachers_list.pdf" href="{% url 'lecturer_list_pdf' %}"><i class="fas fa-download" aria-hidden="true"></i> {% trans 'Download pdf' %}</a>
+        <a class="tl-btn tl-btn-secondary" hx-boost="false" download="teachers_staff.xlsx" href="{% url 'staff_export' 'teachers' 'xlsx' %}"><i class="fas fa-file-excel" aria-hidden="true"></i> {% trans 'Export Excel' %}</a>
+        <a class="tl-btn tl-btn-secondary" hx-boost="false" download="teachers_staff.docx" href="{% url 'staff_export' 'teachers' 'docx' %}"><i class="fas fa-file-word" aria-hidden="true"></i> {% trans 'Export Word' %}</a>
+        <a class="tl-btn tl-btn-ghost" hx-boost="false" href="{% url 'staff_import' %}"><i class="fas fa-file-import" aria-hidden="true"></i> {% trans 'Import Excel' %}</a>
     </div>
-    {% endfor %}
-</div>
-{% endblock content %}
+    {% endif %}
 
+    <section class="tl-panel tl-filter-panel">
+        <div class="tl-panel-header">
+            <div>
+                <p class="tl-panel-eyebrow">{% trans 'Filter' %}</p>
+                <h2>{% trans 'Find teachers' %}</h2>
+            </div>
+        </div>
+        <div class="tl-panel-body">
+            {% include 'snippets/filter_form.html' %}
+        </div>
+    </section>
+
+    <section class="tl-panel">
+        <div class="tl-panel-header tl-panel-header-tabs">
+            <div>
+                <p class="tl-panel-eyebrow">{% trans 'Staff directory' %}</p>
+                <h2>{% trans 'Teachers by division' %}</h2>
+            </div>
+        </div>
+        <div class="tl-panel-body tl-panel-body-tabs">
+            <ul class="nav nav-tabs tl-tabs" id="teacherTab" role="tablist">
+                {% for division in teacher_divisions %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if forloop.first %}active{% endif %}" id="teacher-tab-{{ forloop.counter }}" data-bs-toggle="tab" data-bs-target="#teacher-pane-{{ forloop.counter }}" type="button" role="tab" aria-controls="teacher-pane-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                        <i class="{{ division.icon }}" aria-hidden="true"></i>{{ division.label }}
+                        <span class="tl-tab-count">{{ division.teachers|length }}</span>
+                    </button>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="tab-content" id="teacherTabContent">
+                {% for division in teacher_divisions %}
+                <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="teacher-pane-{{ forloop.counter }}" role="tabpanel" aria-labelledby="teacher-tab-{{ forloop.counter }}">
+                    {% include 'accounts/snippets/teacher_table.html' with lecturers=division.teachers %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    .tl-page { max-width: 1320px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .tl-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .tl-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .tl-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tl-heading { margin-bottom: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .tl-eyebrow, .tl-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tl-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .tl-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .tl-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; line-height: 1.65; }
+    .tl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 14px; border-radius: 8px; font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .tl-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .tl-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .tl-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .tl-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .tl-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); border-color: transparent; }
+    .tl-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .tl-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 20px; }
+    .tl-panel:last-child { margin-bottom: 0; }
+    .tl-panel-header { padding: 18px 22px 0; }
+    .tl-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .tl-panel-body { padding: 18px 22px 22px; }
+    .tl-panel-header-tabs { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .tl-panel-body-tabs { padding: 0; }
+    .tl-tabs { gap: 4px; padding: 14px 22px 0; border-bottom: 1px solid #e6edf6; background: #fff; }
+    .tl-tabs .nav-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: #475569; font-size: .84rem; font-weight: 600; background: transparent; }
+    .tl-tabs .nav-link:hover { color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .tl-tabs .nav-link.active { color: var(--ds-brand, #172554); background: #fff; border-color: #e6edf6; border-bottom-color: #fff; margin-bottom: -1px; }
+    .tl-tab-count { min-width: 20px; padding: 2px 7px; border-radius: 999px; background: #edf4ff; color: #1d4ed8; font-size: .7rem; font-weight: 700; line-height: 1.4; text-align: center; }
+    .tl-tabs .nav-link.active .tl-tab-count { background: #e0edff; }
+    @media (max-width: 767.98px) { .tl-page { padding: 10px 0 40px; } .tl-btn { justify-content: center; } .tl-tabs { padding-inline: 14px; flex-wrap: nowrap; overflow-x: auto; } .tl-tabs .nav-link { white-space: nowrap; } }
+</style>
+{% endblock content %}

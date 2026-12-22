@@ -4,79 +4,122 @@
 {% block title %}{{ title }} | {{ block.super }}{% endblock title %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'class_list' %}">{% trans 'Classes' %}</a></li>
+<main class="tr-page">
+    <nav class="tr-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'class_list' %}">{% trans 'Classes' %}</a>
         {% if student.level %}
-        <li class="breadcrumb-item"><a href="{% url 'class_detail' student.level %}">{{ student.level }}</a></li>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'class_detail' student.level %}">{{ student.level }}</a>
         {% endif %}
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Transfer' %}</li>
-    </ol>
-</nav>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Transfer' %}</span>
+    </nav>
 
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-header bg-white border-0 py-3">
-                <h5 class="mb-0 fw-bold"><i class="fas fa-right-left text-primary me-2"></i>{% trans 'Transfer student' %}</h5>
-                <p class="text-muted small mb-0 mt-1">
-                    {{ student.student.get_full_name|default:student.student.username }}
-                    <span class="text-muted">({{ student.student.username }})</span>
-                </p>
-            </div>
-            <div class="card-body">
-                <div class="alert alert-light border d-flex align-items-center gap-2 mb-4">
-                    <i class="fas fa-location-dot text-primary"></i>
-                    <span>{% trans 'Current class' %}: <strong>{{ current_class }}</strong></span>
-                </div>
+    <header class="tr-heading">
+        <div>
+            <p class="tr-eyebrow">{% trans 'Administration' %}</p>
+            <h1><i class="fas fa-right-left" aria-hidden="true"></i>{% trans 'Transfer student' %}</h1>
+            <p class="tr-intro">{{ student.student.get_full_name|default:student.student.username }} <span class="tr-muted">({{ student.student.username }})</span></p>
+        </div>
+    </header>
 
-                <form method="post" novalidate>
-                    {% csrf_token %}
-
-                    {% if form.non_field_errors %}
-                    <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
-                    {% endif %}
-
-                    <div class="mb-3">
-                        <label for="{{ form.to_level.id_for_label }}" class="form-label">{% trans 'New class / level' %}</label>
-                        {{ form.to_level }}
-                        {% for error in form.to_level.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ form.to_sub_class.id_for_label }}" class="form-label">{% trans 'New sub-class / arm' %}</label>
-                        {{ form.to_sub_class }}
-                        <div class="form-text">{% trans 'Only sub-classes that belong to the selected class are shown.' %}</div>
-                        <div id="noSubClassWarning" class="alert alert-warning small mt-2 d-none">
-                            <i class="fas fa-triangle-exclamation me-1"></i>
-                            {% trans 'This class has no sub-classes yet. Create one from the class Sub-classes tab first.' %}
-                        </div>
-                        {% for error in form.to_sub_class.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="{{ form.note.id_for_label }}" class="form-label">{% trans 'Reason / note' %} <span class="text-muted small">({% trans 'optional' %})</span></label>
-                        {{ form.note }}
-                        {% for error in form.note.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
-                    </div>
-
-                    <div class="alert alert-info small">
-                        <i class="fas fa-circle-info me-1"></i>
-                        {% trans 'This move is recorded in the student profile so you can see the full transfer history.' %}
-                    </div>
-
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-right-left me-1"></i>{% trans 'Transfer student' %}
-                        </button>
-                        <a href="{% url 'class_list' %}" class="btn btn-light">{% trans 'Cancel' %}</a>
-                    </div>
-                </form>
+    <section class="tr-panel">
+        <div class="tr-panel-header">
+            <div>
+                <p class="tr-panel-eyebrow">{% trans 'Current placement' %}</p>
+                <h2>{% trans 'Move to a new class' %}</h2>
             </div>
         </div>
-    </div>
-</div>
+        <div class="tr-panel-body">
+            <div class="tr-notice">
+                <i class="fas fa-location-dot" aria-hidden="true"></i>
+                <span>{% trans 'Current class' %}: <strong>{{ current_class }}</strong></span>
+            </div>
+
+            <form method="post" novalidate class="tr-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="tr-error-box" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="tr-field">
+                    <label for="{{ form.to_level.id_for_label }}" class="tr-label">{% trans 'New class / level' %}</label>
+                    {{ form.to_level }}
+                    {% for error in form.to_level.errors %}<div class="tr-error">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="tr-field">
+                    <label for="{{ form.to_sub_class.id_for_label }}" class="tr-label">{% trans 'New sub-class / arm' %}</label>
+                    {{ form.to_sub_class }}
+                    <div class="tr-help">{% trans 'Only sub-classes that belong to the selected class are shown.' %}</div>
+                    <div id="noSubClassWarning" class="tr-warning" style="display:none;">
+                        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span>{% trans 'This class has no sub-classes yet. Create one from the class Sub-classes tab first.' %}</span>
+                    </div>
+                    {% for error in form.to_sub_class.errors %}<div class="tr-error">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="tr-field">
+                    <label for="{{ form.note.id_for_label }}" class="tr-label">{% trans 'Reason / note' %} <span class="tr-muted">({% trans 'optional' %})</span></label>
+                    {{ form.note }}
+                    {% for error in form.note.errors %}<div class="tr-error">{{ error }}</div>{% endfor %}
+                </div>
+
+                <div class="tr-info">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span>{% trans 'This move is recorded in the student profile so you can see the full transfer history.' %}</span>
+                </div>
+
+                <div class="tr-actions">
+                    <button type="submit" class="tr-btn tr-btn-primary">
+                        <i class="fas fa-right-left" aria-hidden="true"></i> {% trans 'Transfer student' %}
+                    </button>
+                    <a href="{% url 'class_list' %}" class="tr-btn tr-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .tr-page { max-width: 860px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .tr-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .tr-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .tr-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tr-heading { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .tr-eyebrow, .tr-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tr-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+    .tr-heading h1 i { color: #5b7aa6; font-size: .6em; }
+    .tr-intro { margin: 9px 0 0; color: #475569; font-size: .9rem; line-height: 1.6; }
+    .tr-muted { color: #64748b; font-weight: 400; }
+    .tr-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .tr-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .tr-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .tr-panel-body { padding: 22px; }
+    .tr-notice { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 12px 14px; border: 1px solid #e6edf6; border-radius: 8px; background: #f8fafc; color: #334155; font-size: .86rem; }
+    .tr-notice i { color: #5b7aa6; }
+    .tr-form { max-width: 640px; }
+    .tr-field { margin-bottom: 16px; }
+    .tr-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .tr-field input, .tr-field select, .tr-field textarea { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; }
+    .tr-field textarea { min-height: 96px; }
+    .tr-field input:focus, .tr-field select:focus, .tr-field textarea:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .tr-help { margin-top: 6px; color: #64748b; font-size: .78rem; line-height: 1.5; }
+    .tr-error { margin-top: 6px; color: #b42318; font-size: .78rem; }
+    .tr-error-box { margin-bottom: 16px; padding: 12px 14px; border: 1px solid #f2d6d6; border-radius: 8px; background: #fff7f7; color: #b42318; font-size: .84rem; }
+    .tr-warning { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px solid #f3dfb5; border-radius: 8px; background: #fffaf0; color: #9a6700; font-size: .8rem; line-height: 1.55; }
+    .tr-info { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0; padding: 12px 14px; border: 1px solid #d7e7fb; border-radius: 8px; background: #f4f8ff; color: #334e68; font-size: .82rem; line-height: 1.6; }
+    .tr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #edf2f7; }
+    .tr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .tr-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .tr-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .tr-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .tr-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 767.98px) { .tr-page { padding: 10px 0 40px; } .tr-btn { width: 100%; } }
+</style>
 
 <script>
     (function () {
@@ -116,7 +159,7 @@
 
             var warning = document.getElementById("noSubClassWarning");
             if (warning) {
-                warning.classList.toggle("d-none", firstVisible !== null);
+                warning.style.display = firstVisible !== null ? "none" : "flex";
             }
         }
 

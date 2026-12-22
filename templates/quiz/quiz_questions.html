@@ -1,152 +1,172 @@
 {% extends 'base.html' %}
-{% load i18n %}
-
-{% block title %}{% trans 'Manage Questions' %} | {{ quiz.title }}{% endblock %}
+{% load i18n static %}
+{% block title %}{% trans 'Manage Questions' %} | {{ quiz.title }}{% endblock title %}
 
 {% block content %}
+<main class="qz-page">
+    <nav class="qz-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Programs' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ course.get_absolute_url }}">{{ course }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Questions' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'quiz_index' course.slug %}">{% trans 'Quizzes' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Questions' %}</li>
-    </ol>
-</nav>
-
-
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div>
-        <h2 class="mb-1">{{ quiz.title }}</h2>
-        <p class="text-muted mb-0">
-            {{ questions|length }} {% trans 'question' %}{{ questions|length|pluralize }}
-            &middot; {{ course.code }}
-        </p>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'quiz_index' course.slug %}" class="btn btn-light">
-            <i class="fas fa-arrow-left me-1"></i>{% trans 'All Quizzes' %}
-        </a>
-        <a href="{% url 'quiz_update' slug=course.slug pk=quiz.pk %}" class="btn btn-outline-secondary">
-            <i class="fas fa-cog me-1"></i>{% trans 'Quiz Settings' %}
-        </a>
-        <a href="{% url 'quiz_results' slug=course.slug pk=quiz.pk %}" class="btn btn-outline-info">
-            <i class="fas fa-chart-bar me-1"></i>{% trans 'Results' %}
-        </a>
-    </div>
-</div>
-
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-white py-3">
-        <h5 class="mb-0"><i class="fas fa-plus-circle me-2 text-primary"></i>{% trans 'Add a Question' %}</h5>
-    </div>
-    <div class="card-body">
-        <p class="text-muted small">
-            {% trans 'Choose the question type. Multiple-choice questions support an unlimited number of answer options.' %}
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'mc_create' slug=course.slug quiz_id=quiz.pk %}" class="btn btn-primary">
-                <i class="fas fa-list-ul me-1"></i>{% trans 'Multiple Choice' %}
-            </a>
-            <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='truefalse' %}" class="btn btn-outline-primary">
-                <i class="fas fa-check me-1"></i>{% trans 'True/False' %}
-            </a>
-            <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='fillblank' %}" class="btn btn-outline-primary">
-                <i class="fas fa-underline me-1"></i>{% trans 'Fill in the Blank' %}
-            </a>
-            <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='essay' %}" class="btn btn-outline-primary">
-                <i class="fas fa-pen-fancy me-1"></i>{% trans 'Essay' %}
-            </a>
+    <header class="qz-heading">
+        <div>
+            <p class="qz-eyebrow">{% trans 'Question bank' %}</p>
+            <h1>{{ quiz.title }}</h1>
+            <p class="qz-intro">{{ questions|length }} {% trans 'question' %}{{ questions|length|pluralize }} &middot; {{ course.code }}</p>
         </div>
-    </div>
-</div>
+        <div class="qz-heading-actions">
+            <a href="{% url 'quiz_index' course.slug %}" class="qz-btn qz-btn-ghost"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'All Quizzes' %}</a>
+            <a href="{% url 'quiz_update' slug=course.slug pk=quiz.pk %}" class="qz-btn qz-btn-secondary"><i class="fas fa-gear" aria-hidden="true"></i>{% trans 'Quiz Settings' %}</a>
+            <a href="{% url 'quiz_results' slug=course.slug pk=quiz.pk %}" class="qz-btn qz-btn-secondary"><i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'Results' %}</a>
+        </div>
+    </header>
 
-{% if questions %}
-<div class="d-flex flex-column gap-3 mb-5">
-    {% for question in questions %}
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start gap-3">
-                <div class="flex-grow-1">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge bg-secondary">Q{{ forloop.counter }}</span>
-                        <span class="badge bg-primary-subtle text-primary border">{{ question.type_label }}</span>
-                        {% if question.is_essay %}
-                        <span class="badge bg-warning-subtle text-warning border">{% trans 'Marked manually' %}</span>
-                        {% endif %}
-                    </div>
-                    <p class="mb-2 fw-semibold">{{ question.content|linebreaksbr }}</p>
+    {% include 'snippets/messages.html' %}
 
-                    {% if question.figure %}
-                    <div class="mb-2">
-                        <img src="{{ question.figure.url }}" alt="{% trans 'Question figure' %}" class="img-fluid rounded border" style="max-height: 180px;">
-                    </div>
-                    {% endif %}
-
-                    {% if question.is_mc %}
-                    <ul class="list-group list-group-flush small mb-2">
-                        {% for choice in question.choices %}
-                        <li class="list-group-item px-0 py-1 {% if choice.correct %}text-success fw-semibold{% endif %}">
-                            <i class="fas {% if choice.correct %}fa-check-circle{% else %}fa-circle-notch text-muted{% endif %} me-2"></i>
-                            {{ choice.choice_text }}
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% elif question.is_truefalse %}
-                    <p class="small mb-2">
-                        <span class="text-muted">{% trans 'Correct answer' %}:</span>
-                        <span class="badge bg-success">{% if question.correct_answer %}{% trans 'True' %}{% else %}{% trans 'False' %}{% endif %}</span>
-                    </p>
-                    {% elif question.is_fillblank %}
-                    <p class="small mb-2">
-                        <span class="text-muted">{% trans 'Correct answer' %}:</span>
-                        <span class="badge bg-success">{{ question.correct_answer }}</span>
-                        {% if question.case_sensitive %}
-                        <span class="badge bg-light text-dark border">{% trans 'Case sensitive' %}</span>
-                        {% endif %}
-                    </p>
-                    {% endif %}
-
-                    {% if question.explanation %}
-                    <p class="text-muted small mb-0">
-                        <i class="fas fa-info-circle me-1"></i>{{ question.explanation }}
-                    </p>
-                    {% endif %}
-                </div>
-
-                <div class="d-flex flex-column gap-2">
-                    {% if question.can_edit_here %}
-                    <a href="{% url 'question_edit' slug=course.slug quiz_id=quiz.pk pk=question.pk %}"
-                       class="btn btn-sm btn-outline-secondary" title="{% trans 'Edit question' %}">
-                        <i class="fas fa-pencil-alt"></i>
-                    </a>
-                    {% endif %}
-                    <form method="post"
-                          action="{% url 'question_delete' slug=course.slug quiz_id=quiz.pk pk=question.pk %}"
-                          data-confirm="{% trans 'Delete this question? This cannot be undone.' %}"
-                          data-confirm-title="{% trans 'Delete question?' %}"
-                          data-confirm-ok="{% trans 'Delete' %}"
-                          data-confirm-variant="danger"
-                          data-confirm-icon="trash">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger w-100" title="{% trans 'Delete question' %}">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </form>
-                </div>
+    <section class="qz-panel">
+        <div class="qz-panel-header">
+            <div>
+                <p class="qz-panel-eyebrow">{% trans 'New question' %}</p>
+                <h2>{% trans 'Add a Question' %}</h2>
             </div>
         </div>
-    </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="text-center py-5 text-muted">
-    <i class="fa-regular fa-folder-open fa-3x mb-3 d-block"></i>
-    <h5>{% trans 'This quiz has no questions yet.' %}</h5>
-    <p class="mb-0">{% trans 'Add the first question using the buttons above.' %}</p>
-</div>
-{% endif %}
+        <div class="qz-panel-body">
+            <p class="qz-help">{% trans 'Choose the question type. Multiple-choice questions support an unlimited number of answer options.' %}</p>
+            <div class="qz-add-grid">
+                <a href="{% url 'mc_create' slug=course.slug quiz_id=quiz.pk %}" class="qz-add-btn qz-add-primary"><i class="fas fa-list-ul" aria-hidden="true"></i>{% trans 'Multiple Choice' %}</a>
+                <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='truefalse' %}" class="qz-add-btn"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'True/False' %}</a>
+                <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='fillblank' %}" class="qz-add-btn"><i class="fas fa-underline" aria-hidden="true"></i>{% trans 'Fill in the Blank' %}</a>
+                <a href="{% url 'question_create' slug=course.slug quiz_id=quiz.pk qtype='essay' %}" class="qz-add-btn"><i class="fas fa-pen-fancy" aria-hidden="true"></i>{% trans 'Essay' %}</a>
+            </div>
+        </div>
+    </section>
 
-{% endblock %}
+    {% if questions %}
+    <div class="qz-question-list">
+        {% for question in questions %}
+        <article class="qz-question">
+            <div class="qz-question-main">
+                <div class="qz-question-meta">
+                    <span class="qz-badge qz-badge-num">Q{{ forloop.counter }}</span>
+                    <span class="qz-badge qz-badge-type">{{ question.type_label }}</span>
+                    {% if question.is_essay %}<span class="qz-badge qz-badge-manual">{% trans 'Marked manually' %}</span>{% endif %}
+                </div>
+                <p class="qz-question-text">{{ question.content|linebreaksbr }}</p>
+
+                {% if question.figure %}
+                <img src="{{ question.figure.url }}" alt="{% trans 'Question figure' %}" class="qz-figure" loading="lazy">
+                {% endif %}
+
+                {% if question.is_mc %}
+                <ul class="qz-choices">
+                    {% for choice in question.choices %}
+                    <li class="qz-choice {% if choice.correct %}is-correct{% endif %}">
+                        <i class="fas {% if choice.correct %}fa-circle-check{% else %}fa-circle-notch{% endif %}" aria-hidden="true"></i>
+                        <span>{{ choice.choice_text }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% elif question.is_truefalse %}
+                <p class="qz-answer-line"><span class="qz-muted">{% trans 'Correct answer' %}:</span> <span class="qz-badge qz-badge-correct">{% if question.correct_answer %}{% trans 'True' %}{% else %}{% trans 'False' %}{% endif %}</span></p>
+                {% elif question.is_fillblank %}
+                <p class="qz-answer-line"><span class="qz-muted">{% trans 'Correct answer' %}:</span> <span class="qz-badge qz-badge-correct">{{ question.correct_answer }}</span> {% if question.case_sensitive %}<span class="qz-badge qz-badge-neutral">{% trans 'Case sensitive' %}</span>{% endif %}</p>
+                {% endif %}
+
+                {% if question.explanation %}
+                <p class="qz-explanation"><i class="fas fa-circle-info" aria-hidden="true"></i>{{ question.explanation }}</p>
+                {% endif %}
+            </div>
+            <div class="qz-question-actions">
+                {% if question.can_edit_here %}
+                <a href="{% url 'question_edit' slug=course.slug quiz_id=quiz.pk pk=question.pk %}" class="qz-icon-btn" title="{% trans 'Edit question' %}" aria-label="{% trans 'Edit question' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                {% endif %}
+                <form method="post" action="{% url 'question_delete' slug=course.slug quiz_id=quiz.pk pk=question.pk %}"
+                      data-confirm="{% trans 'Delete this question? This cannot be undone.' %}"
+                      data-confirm-title="{% trans 'Delete question?' %}"
+                      data-confirm-ok="{% trans 'Delete' %}"
+                      data-confirm-variant="danger"
+                      data-confirm-icon="trash">
+                    {% csrf_token %}
+                    <button type="submit" class="qz-icon-btn is-danger" title="{% trans 'Delete question' %}" aria-label="{% trans 'Delete question' %}"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="qz-empty">
+        <div class="qz-empty-icon" aria-hidden="true"><i class="far fa-folder-open"></i></div>
+        <div>
+            <h3>{% trans 'This quiz has no questions yet.' %}</h3>
+            <p>{% trans 'Add the first question using the buttons above.' %}</p>
+        </div>
+    </div>
+    {% endif %}
+</main>
+
+<style>
+    .qz-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .qz-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .qz-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .qz-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .qz-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .qz-eyebrow, .qz-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .qz-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .qz-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; }
+    .qz-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .qz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .qz-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .qz-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .qz-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .qz-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 24px; }
+    .qz-panel-header { padding: 20px 22px 0; }
+    .qz-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .qz-panel-body { padding: 18px 22px 22px; }
+    .qz-help { margin: 0 0 16px; color: var(--ds-muted, #64748b); font-size: .84rem; line-height: 1.6; }
+    .qz-add-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .qz-add-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 9px 15px; border-radius: 8px; border: 1px solid #d5e1ef; background: #fff; color: #334155; font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .qz-add-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-add-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .qz-add-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .qz-question-list { display: flex; flex-direction: column; gap: 14px; }
+    .qz-question { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 22px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; }
+    .qz-question-main { flex: 1; min-width: 0; }
+    .qz-question-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .qz-badge { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+    .qz-badge-num { background: #f1f5f9; color: #475569; }
+    .qz-badge-type { background: #edf4ff; color: #1d4ed8; }
+    .qz-badge-manual { background: #fffaf0; color: #9a6700; }
+    .qz-badge-neutral { background: #f8fafc; color: #64748b; border: 1px solid #e6edf5; }
+    .qz-badge-correct { background: #f0faf4; color: #166534; }
+    .qz-question-text { margin: 0 0 12px; color: #1e293b; font-size: .94rem; font-weight: 600; line-height: 1.6; }
+    .qz-figure { display: block; max-height: 180px; max-width: 100%; border: 1px solid #e6edf6; border-radius: 8px; margin-bottom: 12px; }
+    .qz-choices { list-style: none; margin: 0 0 12px; padding: 0; }
+    .qz-choice { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: .86rem; }
+    .qz-choice:last-child { border-bottom: 0; }
+    .qz-choice.is-correct { color: #166534; font-weight: 600; }
+    .qz-answer-line { margin: 0 0 10px; font-size: .84rem; }
+    .qz-muted { color: #94a3b8; }
+    .qz-explanation { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--ds-muted, #64748b); font-size: .82rem; line-height: 1.6; }
+    .qz-explanation i { color: #2563eb; margin-top: 2px; }
+    .qz-question-actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .qz-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 7px; border: 1px solid #dbe5f1; background: #fff; color: #475569; text-decoration: none; font-size: .8rem; cursor: pointer; }
+    .qz-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .qz-icon-btn.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .qz-empty { display: flex; align-items: flex-start; gap: 16px; padding: 32px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .qz-empty-icon { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; font-size: 1.3rem; }
+    .qz-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+    .qz-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; }
+    @media (max-width: 767.98px) { .qz-page { padding: 10px 0 40px; } .qz-heading { flex-direction: column; align-items: stretch; } .qz-btn { justify-content: center; } .qz-question { flex-direction: column; } .qz-question-actions { flex-direction: row; } }
+</style>
+{% endblock content %}

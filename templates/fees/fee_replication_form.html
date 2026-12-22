@@ -1,90 +1,114 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Fees' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:fee_list' %}">{% trans 'Fee Structures' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Replicate Fee' %}</li>
-    </ol>
-</nav>
+<main class="fr-page">
+    <nav class="fr-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a><span aria-hidden="true">/</span>
+        <a href="{% url 'fees:fee_list' %}">{% trans 'Fee structures' %}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Replicate fee' %}</span>
+    </nav>
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card-clean">
-            <div class="card-header-clean">
-                <h3 class="mb-0">{% trans 'Replicate Fee Structure' %}</h3>
-            </div>
-            <div class="card-body-clean">
-                <div class="alert alert-info">
-                    <h5><i class="fas fa-info-circle"></i> {% trans 'Source Fee Structure' %}</h5>
-                    <p class="mb-1"><strong>{% trans 'Name' %}:</strong> {{ source_fee.name }}</p>
-                    <p class="mb-1"><strong>{% trans 'Current Class' %}:</strong> {{ source_fee.get_level_display }}</p>
-                    <p class="mb-1"><strong>{% trans 'Term' %}:</strong> {{ source_fee.term }}</p>
-                    <p class="mb-0"><strong>{% trans 'Total Amount' %}:</strong> {{ settings.CURRENCY_SYMBOL }}{{ source_fee.amount }}</p>
-                    
-                    <hr>
-                    <h6>{% trans 'Components to be copied:' %}</h6>
-                    <ul class="mb-0">
-                        {% for item in source_fee.items.all %}
-                        <li>{{ item.name }} ({{ settings.CURRENCY_SYMBOL }}{{ item.amount }})</li>
-                        {% endfor %}
-                    </ul>
-                </div>
+    <header class="fr-heading">
+        <div>
+            <p class="fr-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-copy" aria-hidden="true"></i>{% trans 'Replicate fee structure' %}</h1>
+            <p class="fr-intro">{% trans 'Copy this fee structure and its components to other classes for the same term.' %}</p>
+        </div>
+    </header>
 
-                <form method="post">
-                    {% csrf_token %}
-                    
-                    <div class="mb-4">
-                        <label class="form-label" style="font-weight: 500;">{% trans 'Select Target Classes' %}</label>
-                        <div class="replication-grid">
-                            {% for checkbox in form.target_levels %}
-                            <div class="form-check">
-                                {{ checkbox.tag }}
-                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                    {{ checkbox.choice_label }}
-                                </label>
-                            </div>
-                            {% endfor %}
-                        </div>
-                        {% if form.target_levels.errors %}
-                        <div class="text-danger small mt-1">{{ form.target_levels.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="{% url 'fees:fee_list' %}" class="btn-outline-clean" style="text-decoration: none;">{% trans 'Cancel' %}</a>
-                        <button type="submit" class="btn-primary-clean" style="display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-copy" style="background: rgba(255,255,255,0.2); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                            <span>{% trans 'Replicate Selected' %}</span>
-                        </button>
-                    </div>
-                </form>
+    <section class="fr-panel fr-panel-muted">
+        <div class="fr-panel-body">
+            <p class="fr-panel-eyebrow">{% trans 'Source fee structure' %}</p>
+            <dl class="fr-dl">
+                <div><dt>{% trans 'Name' %}</dt><dd>{{ source_fee.name }}</dd></div>
+                <div><dt>{% trans 'Current class' %}</dt><dd>{{ source_fee.get_level_display }}</dd></div>
+                <div><dt>{% trans 'Term' %}</dt><dd>{{ source_fee.term }}</dd></div>
+                <div><dt>{% trans 'Total amount' %}</dt><dd class="fr-money">{{ settings.CURRENCY_SYMBOL }}{{ source_fee.amount }}</dd></div>
+            </dl>
+            <div class="fr-components">
+                <p class="fr-label">{% trans 'Components to be copied' %}</p>
+                <ul class="fr-list">
+                    {% for item in source_fee.items.all %}
+                    <li><span>{{ item.name }}</span><span class="fr-money-sm">{{ settings.CURRENCY_SYMBOL }}{{ item.amount }}</span></li>
+                    {% empty %}
+                    <li><span class="fr-muted">{% trans 'No components' %}</span></li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
-    </div>
-</div>
+    </section>
+
+    <section class="fr-panel">
+        <div class="fr-panel-header">
+            <div>
+                <p class="fr-panel-eyebrow">{% trans 'Target' %}</p>
+                <h2>{% trans 'Select target classes' %}</h2>
+            </div>
+        </div>
+        <div class="fr-panel-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="fr-field">
+                    <label class="fr-label">{% trans 'Target classes' %}</label>
+                    <div class="fr-grid">
+                        {% for checkbox in form.target_levels %}
+                        <div class="fr-check">
+                            {{ checkbox.tag }}
+                            <label for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if form.target_levels.errors %}<div class="fr-error">{{ form.target_levels.errors }}</div>{% endif %}
+                </div>
+                <div class="fr-actions">
+                    <button type="submit" class="fr-btn fr-btn-primary"><i class="fas fa-copy" aria-hidden="true"></i>{% trans 'Replicate selected' %}</button>
+                    <a href="{% url 'fees:fee_list' %}" class="fr-btn fr-btn-secondary">{% trans 'Cancel' %}</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
 
 <style>
-    .replication-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 12px;
-        background: #f8f9fa;
-        padding: 16px;
-        border-radius: 8px;
-        border: 1px solid #e0e0e0;
-    }
-    .form-check {
-        margin-bottom: 0;
-    }
+    .fr-page { max-width: 980px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink,#0f172a); }
+    .fr-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:#64748b; font-size:.82rem; flex-wrap:wrap; }
+    .fr-breadcrumb a { color:#2563eb; font-weight:600; text-decoration:none; }
+    .fr-heading { margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+    .fr-eyebrow,.fr-panel-eyebrow { margin:0 0 8px; color:#5a6d87; font-size:.73rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .fr-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.7rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; }
+    .fr-heading h1 i { color:#5b7aa6; font-size:.62em; }
+    .fr-intro { margin:9px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; }
+    .fr-panel { margin-bottom:20px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow:hidden; }
+    .fr-panel-muted { background:#fbfdff; }
+    .fr-panel-header { padding:18px 22px; border-bottom:1px solid #edf2f7; background:#fbfdff; }
+    .fr-panel-header h2 { margin:0; color:#172554; font-size:1.05rem; font-weight:700; }
+    .fr-panel-body { padding:22px; }
+    .fr-dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:0; }
+    .fr-dl dt { color:#64748b; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+    .fr-dl dd { margin:0; color:#0f172a; font-size:.9rem; font-weight:600; }
+    .fr-money { color:#166534 !important; }
+    .fr-components { margin-top:18px; padding-top:18px; border-top:1px solid #edf2f7; }
+    .fr-label { display:block; margin-bottom:10px; color:#334155; font-size:.84rem; font-weight:600; }
+    .fr-list { margin:0; padding-left:18px; color:#475569; font-size:.84rem; }
+    .fr-list li { display:flex; justify-content:space-between; gap:12px; margin-bottom:6px; max-width:420px; }
+    .fr-money-sm { color:#166534; font-weight:600; }
+    .fr-muted { color:#64748b; font-weight:400; }
+    .fr-field { margin-bottom:18px; }
+    .fr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; padding:16px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+    .fr-check { display:flex; gap:10px; align-items:flex-start; color:#334155; font-size:.86rem; }
+    .fr-check input { margin-top:3px; }
+    .fr-error { margin-top:8px; color:#b42318; font-size:.82rem; }
+    .fr-actions { display:flex; gap:10px; flex-wrap:wrap; padding-top:18px; border-top:1px solid #edf2f7; }
+    .fr-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .fr-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .fr-btn-primary:hover { background:#1d4ed8; color:#fff; }
+    .fr-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+    .fr-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+    @media (max-width: 767.98px) { .fr-page { padding:10px 0 40px; } .fr-dl { grid-template-columns:1fr 1fr; } .fr-actions { flex-direction:column; } .fr-btn { width:100%; } }
+    @media (max-width: 480px) { .fr-dl { grid-template-columns:1fr; } }
 </style>
 {% endblock %}

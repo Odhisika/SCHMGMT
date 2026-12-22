@@ -1,45 +1,275 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load static %}
 
 {% block content %}
-
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+<main class="course-page">
+    <nav class="course-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
         {% if request.user.is_student %}
-        <li class="breadcrumb-item"><a href="{% url 'user_course_list' %}">{% trans 'My courses' %}</a></li>
+        <a href="{% url 'user_course_list' %}">{% trans 'My Subjects' %}</a>
         {% else %}
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
+        <a href="{% url 'programs' %}">{% trans 'Classes & Subjects' %}</a>
         {% endif %}
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ course }}</li>
-    </ol>
-</nav>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ course.title }}</span>
+    </nav>
 
-<div class="manage-wrap">
-    <div class="d-flex align-items-center justify-content-between">
-        <div>
+    <header class="course-heading">
+        <div class="course-heading-main">
+            <p class="course-eyebrow">{% trans 'Subject' %}</p>
+            <h1>{{ course.title }}</h1>
+            <div class="course-meta">
+                <span class="course-code">{{ course.code }}</span>
+                {% if course.credit %}<span class="course-meta-item"><span class="course-meta-label">{% trans 'Credit hours' %}</span> {{ course.credit }}</span>{% endif %}
+                {% if course.year %}<span class="course-meta-item"><span class="course-meta-label">{% trans 'Year' %}</span> {{ course.year }}</span>{% endif %}
+                {% if course.semester %}<span class="course-meta-item"><span class="course-meta-label">{% trans 'Term' %}</span> {{ course.semester }}</span>{% endif %}
+                <span class="course-meta-item">
+                    <span class="course-meta-label">{% trans 'Current term' %}</span>
+                    {% if course.is_current_semester %}
+                        <span class="course-status is-yes">{% trans 'Yes' %}</span>
+                    {% else %}
+                        <span class="course-status is-no">{% trans 'No' %}</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="course-heading-actions">
+            <a class="course-btn course-btn-primary" href="{% url 'resources:resource_list' course.slug %}">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>{% trans 'Learning resources' %}
+            </a>
+            <a class="course-btn course-btn-secondary" href="{% url 'quiz_index' course.slug %}">
+                <i class="fas fa-list-check" aria-hidden="true"></i>{% trans 'Quizzes & assignments' %}
+            </a>
             {% if request.user.is_superuser or request.user.is_school_admin %}
-            <a class="btn btn-sm btn-light" href="{% url 'edit_course' course.slug %}">
-                <i class="fas fa-pencil-alt"></i> {% trans 'Edit course' %}
+            <a class="course-btn course-btn-ghost" href="{% url 'edit_course' course.slug %}">
+                <i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit subject' %}
             </a>
             {% endif %}
         </div>
-        <div>
-            <a class="btn btn-success me-2" href="{% url 'resources:resource_list' course.slug %}">
-                <i class="fas fa-folder-open"></i> {% trans 'Learning Resources' %}
-            </a>
-            <a class="btn btn-warning" href="{% url 'quiz_index' course.slug %}">
-                <i class="fas fa-tasks"></i> {% trans 'Quizzes & Assignments' %}
-            </a>
+    </header>
+
+    <div class="course-layout">
+        <div class="course-main">
+            <section class="course-panel">
+                <div class="course-panel-header">
+                    <p class="course-panel-eyebrow">{% trans 'Overview' %}</p>
+                    <h2>{% trans 'About this subject' %}</h2>
+                </div>
+                <div class="course-panel-body">
+                    {% if course.summary %}
+                        <div class="course-summary">{{ course.summary|linebreaks }}</div>
+                    {% else %}
+                        <p class="course-muted">{% trans 'No description has been added for this subject yet.' %}</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="course-panel">
+                <div class="course-panel-header">
+                    <p class="course-panel-eyebrow">{% trans 'Materials' %}</p>
+                    <h2>{% trans 'Course materials' %}</h2>
+                </div>
+                <div class="course-panel-body">
+                    <div class="course-materials-grid">
+                        <a class="course-material-card" href="{% url 'resources:resource_list' course.slug %}">
+                            <div class="course-material-icon" aria-hidden="true"><i class="fas fa-folder-open"></i></div>
+                            <div>
+                                <h3>{% trans 'Learning resources' %}</h3>
+                                <p>{% trans 'Files, notes, and materials shared for this subject.' %}</p>
+                            </div>
+                            <i class="fas fa-arrow-right course-material-arrow" aria-hidden="true"></i>
+                        </a>
+                        <a class="course-material-card" href="{% url 'quiz_index' course.slug %}">
+                            <div class="course-material-icon" aria-hidden="true"><i class="fas fa-list-check"></i></div>
+                            <div>
+                                <h3>{% trans 'Quizzes & assignments' %}</h3>
+                                <p>{% trans 'Assessments and activities for this subject.' %}</p>
+                            </div>
+                            <i class="fas fa-arrow-right course-material-arrow" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    {% if files %}
+                    <div class="course-subsection">
+                        <h3 class="course-subsection-title">{% trans 'Files' %}</h3>
+                        <ul class="course-file-list">
+                            {% for file in files %}
+                            <li class="course-file-item">
+                                <i class="fas fa-file-lines course-file-icon" aria-hidden="true"></i>
+                                <span class="course-file-name">{{ file.title }}</span>
+                                {% if file.file %}
+                                <a class="course-file-link" href="{{ file.file.url }}" target="_blank" rel="noopener">{% trans 'Open' %}</a>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if videos %}
+                    <div class="course-subsection">
+                        <h3 class="course-subsection-title">{% trans 'Videos' %}</h3>
+                        <ul class="course-file-list">
+                            {% for video in videos %}
+                            <li class="course-file-item">
+                                <i class="fas fa-circle-play course-file-icon" aria-hidden="true"></i>
+                                <span class="course-file-name">{{ video.title }}</span>
+                                {% if video.video %}
+                                <a class="course-file-link" href="{{ video.video.url }}" target="_blank" rel="noopener">{% trans 'Open' %}</a>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
         </div>
+
+        <aside class="course-side">
+            <section class="course-panel">
+                <div class="course-panel-header">
+                    <p class="course-panel-eyebrow">{% trans 'Details' %}</p>
+                    <h2>{% trans 'Subject information' %}</h2>
+                </div>
+                <div class="course-panel-body">
+                    <dl class="course-detail-list">
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Program / Class' %}</dt>
+                            <dd><a class="course-inline-link" href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></dd>
+                        </div>
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Subject code' %}</dt>
+                            <dd>{{ course.code }}</dd>
+                        </div>
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Credit hours' %}</dt>
+                            <dd>{{ course.credit|default:"—" }}</dd>
+                        </div>
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Year / Level' %}</dt>
+                            <dd>{{ course.year|default:"—" }}</dd>
+                        </div>
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Term' %}</dt>
+                            <dd>{{ course.semester|default:"—" }}</dd>
+                        </div>
+                        <div class="course-detail-row">
+                            <dt>{% trans 'Classification' %}</dt>
+                            <dd>{% if course.is_elective %}{% trans 'Elective' %}{% else %}{% trans 'Core' %}{% endif %}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            <section class="course-panel">
+                <div class="course-panel-header">
+                    <p class="course-panel-eyebrow">{% trans 'Teaching staff' %}</p>
+                    <h2>{% trans 'Assigned instructors' %}</h2>
+                </div>
+                <div class="course-panel-body">
+                    {% if lecturers %}
+                    <ul class="course-lecturer-list">
+                        {% for allocation in lecturers %}
+                        <li class="course-lecturer-item">
+                            <div class="course-lecturer-avatar" aria-hidden="true">{{ allocation.teacher.get_full_name|default:allocation.teacher.username|slice:":1" }}</div>
+                            <div class="course-lecturer-meta">
+                                <span class="course-lecturer-name">{{ allocation.teacher.get_full_name|default:allocation.teacher.username }}</span>
+                                <span class="course-lecturer-role">{% trans 'Teacher' %}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="course-muted">{% trans 'No instructor has been assigned to this subject yet.' %}</p>
+                    {% endif %}
+                </div>
+            </section>
+        </aside>
     </div>
-</div>
+</main>
 
-<div class="title-1">{{ course }}</div>
-<p class="small text-muted">{{ course.summary }}</p>
+<style>
+    .course-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .course-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .course-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .course-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .course-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .course-eyebrow, .course-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .course-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .course-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+    .course-code { display: inline-block; padding: 6px 10px; border-radius: 6px; background: #edf4ff; color: #1d4ed8; font-size: .76rem; font-weight: 700; letter-spacing: .02em; }
+    .course-meta-item { color: #475569; font-size: .84rem; }
+    .course-meta-label { color: var(--ds-muted, #64748b); margin-right: 4px; }
+    .course-status { font-weight: 700; }
+    .course-status.is-yes { color: #166534; }
+    .course-status.is-no { color: #64748b; }
+    .course-heading-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+    .course-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    .course-btn-primary { border: 1px solid var(--ds-accent, #2563eb); background: var(--ds-accent, #2563eb); color: #fff; }
+    .course-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .course-btn-secondary { border: 1px solid #bfd0ea; background: #f8fbff; color: #1d4ed8; }
+    .course-btn-secondary:hover { background: #edf4ff; border-color: #9fbcdf; }
+    .course-btn-ghost { border: 1px solid var(--ds-border, #e2e8f0); background: #fff; color: #475569; }
+    .course-btn-ghost:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
 
+    .course-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .course-main, .course-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .course-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .course-panel-header { padding: 22px 24px 0; }
+    .course-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .course-panel-body { padding: 20px 24px 24px; }
+    .course-summary { color: #334155; font-size: .94rem; line-height: 1.8; }
+    .course-summary p { margin: 0 0 1em; }
+    .course-summary p:last-child { margin-bottom: 0; }
+    .course-muted { margin: 0; color: var(--ds-muted, #64748b); font-size: .88rem; line-height: 1.7; }
 
+    .course-materials-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .course-material-card { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid #dbe5f1; border-radius: 10px; background: #fbfdff; color: inherit; text-decoration: none; transition: border-color .15s ease, background-color .15s ease; }
+    .course-material-card:hover { border-color: #bfd0ea; background: #f6faff; }
+    .course-material-icon { width: 42px; height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #4f6f96; }
+    .course-material-card h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .94rem; font-weight: 700; }
+    .course-material-card p { margin: 5px 0 0; color: var(--ds-muted, #64748b); font-size: .82rem; line-height: 1.6; }
+    .course-material-arrow { margin-left: auto; color: #94a3b8; align-self: center; }
+
+    .course-subsection { margin-top: 22px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .course-subsection-title { margin: 0 0 12px; color: #334155; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .course-file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .course-file-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .course-file-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .course-file-icon { color: #64748b; width: 16px; text-align: center; }
+    .course-file-name { flex: 1; min-width: 0; color: #334155; overflow-wrap: anywhere; }
+    .course-file-link { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; font-size: .82rem; }
+    .course-file-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .course-detail-list { margin: 0; }
+    .course-detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .course-detail-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .course-detail-row dt { margin: 0; color: var(--ds-muted, #64748b); }
+    .course-detail-row dd { margin: 0; color: var(--ds-ink, #0f172a); font-weight: 600; text-align: right; }
+    .course-inline-link { color: var(--ds-accent, #2563eb); text-decoration: none; }
+    .course-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .course-lecturer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .course-lecturer-item { display: flex; align-items: center; gap: 12px; }
+    .course-lecturer-avatar { width: 38px; height: 38px; border-radius: 10px; background: #eaf1f9; color: #3f6290; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .86rem; flex-shrink: 0; }
+    .course-lecturer-meta { min-width: 0; }
+    .course-lecturer-name { display: block; color: var(--ds-ink, #0f172a); font-size: .88rem; font-weight: 600; line-height: 1.35; }
+    .course-lecturer-role { display: block; margin-top: 2px; color: var(--ds-muted, #64748b); font-size: .76rem; }
+
+    @media (max-width: 991.98px) {
+        .course-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767.98px) {
+        .course-page { padding: 10px 0 40px; }
+        .course-heading { flex-direction: column; align-items: stretch; }
+        .course-heading-actions { flex-direction: column; }
+        .course-btn { justify-content: center; }
+        .course-materials-grid { grid-template-columns: 1fr; }
+    }
+</style>
 {% endblock content %}

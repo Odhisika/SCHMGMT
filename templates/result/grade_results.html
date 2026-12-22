@@ -3,119 +3,177 @@
 {% block title %}{% trans 'Report Card' %} | {{ student.student.get_full_name }}{% endblock title %}
 
 {% block content %}
+<main class="gr-page">
+    <nav class="gr-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Report Card' %}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-  <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{% trans 'Report Card' %}</li>
-  </ol>
-</nav>
-
-
-<div class="card p-4 shadow-sm">
-    <div class="text-center mb-4">
-        <h2 class="fw-bold">{% trans 'TERMINAL REPORT CARD' %}</h2>
-        <h4 class="text-muted">{{ student.level }} - {{ student.house }} {% trans 'House' %}</h4>
-    </div>
-
-    <div class="row mb-4 bg-light p-3 rounded">
-        <div class="col-md-6">
-            <p><b>{% trans 'Student Name:' %}</b> {{ student.student.get_full_name }}</p>
-            <p><b>{% trans 'Student ID:' %}</b> {{ student.student.username }}</p>
+    <header class="gr-heading">
+        <div>
+            <p class="gr-eyebrow">{% trans 'Exams & Results' %}</p>
+            <h1>{% trans 'TERMINAL REPORT CARD' %}</h1>
+            <p class="gr-subtitle">{{ student.level }} - {{ student.house }} {% trans 'House' %}</p>
         </div>
-        <div class="col-md-6">
-            <p><b>{% trans 'Academic Session:' %}</b> {{ results.0.session }}</p>
-            <p><b>{% trans 'Grade Level:' %}</b> {{ student.level }}</p>
+    </header>
+
+    <section class="gr-profile">
+        <div class="gr-profile-item">
+            <span class="gr-profile-label">{% trans 'Student Name:' %}</span>
+            <span class="gr-profile-value">{{ student.student.get_full_name }}</span>
         </div>
-    </div>
+        <div class="gr-profile-item">
+            <span class="gr-profile-label">{% trans 'Student ID:' %}</span>
+            <span class="gr-profile-value">{{ student.student.username }}</span>
+        </div>
+        <div class="gr-profile-item">
+            <span class="gr-profile-label">{% trans 'Academic Session:' %}</span>
+            <span class="gr-profile-value">{{ results.0.session }}</span>
+        </div>
+        <div class="gr-profile-item">
+            <span class="gr-profile-label">{% trans 'Grade Level:' %}</span>
+            <span class="gr-profile-value">{{ student.level }}</span>
+        </div>
+    </section>
 
     {% for term_name, term_res in terms_results.items %}
-    <div class="mb-5">
-        <h4 class="border-bottom pb-2 text-primary"><i class="fas fa-calendar-alt me-2"></i>{{ term_name|upper }}</h4>
-        
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped align-middle">
-                <thead class="bg-primary text-white text-center">
-                    <tr>
-                        <th style="width: 5%;">#</th>
-                        <th style="width: 30%;">{% trans 'Subject' %}</th>
-                        <th style="width: 10%;">{% trans 'Class (40%)' %}</th>
-                        <th style="width: 10%;">{% trans 'Exam (60%)' %}</th>
-                        <th style="width: 10%;">{% trans 'Total' %}</th>
-                        <th style="width: 10%;">{% trans 'Grade' %}</th>
-                        <th style="width: 10%;">{% trans 'Pos' %}</th>
-                        <th style="width: 15%;">{% trans 'Remarks' %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for course in courses %}
-                    {% if course.course.term == term_name %}
-                    <tr>
-                        <td class="text-center">{{ forloop.counter }}</td>
-                        <td><b>{{ course.course.title }}</b></td>
-                        <td class="text-center">{{ course.class_score }}</td>
-                        <td class="text-center">{{ course.exam_score }}</td>
-                        <td class="text-center fw-bold">{{ course.total }}</td>
-                        <td class="text-center bg-light">{{ course.grade }}</td>
-                        <td class="text-center">{{ course.class_position|default:"-" }}</td>
-                        <td class="small">{{ course.teacher_remark|default:"-" }}</td>
-                    </tr>
-                    {% endif %}
-                    {% endfor %}
-                </tbody>
-                <tfoot class="bg-light fw-bold">
-                    <tr>
-                        <td colspan="4" class="text-end">{% trans 'Term Average:' %}</td>
-                        <td class="text-center text-primary fs-5">{{ term_res.term_average }}</td>
-                        <td colspan="2" class="text-end">{% trans 'Overall position:' %}</td>
-                        <td class="text-center text-danger">{{ term_res.overall_position|default:"-" }}</td>
-                    </tr>
-                </tfoot>
-            </table>
+    <section class="gr-panel">
+        <div class="gr-panel-header">
+            <h2><i class="fas fa-calendar-alt" aria-hidden="true"></i>{{ term_name|upper }}</h2>
         </div>
+        <div class="gr-panel-body">
+            <div class="gr-table-wrap">
+                <table class="gr-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="gr-col-num">#</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col" class="gr-col-center">{% trans 'Class (40%)' %}</th>
+                            <th scope="col" class="gr-col-center">{% trans 'Exam (60%)' %}</th>
+                            <th scope="col" class="gr-col-center">{% trans 'Total' %}</th>
+                            <th scope="col" class="gr-col-center">{% trans 'Grade' %}</th>
+                            <th scope="col" class="gr-col-center">{% trans 'Pos' %}</th>
+                            <th scope="col">{% trans 'Remarks' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        {% if course.course.term == term_name %}
+                        <tr>
+                            <td class="gr-col-num">{{ forloop.counter }}</td>
+                            <td class="gr-strong">{{ course.course.title }}</td>
+                            <td class="gr-col-center">{{ course.class_score }}</td>
+                            <td class="gr-col-center">{{ course.exam_score }}</td>
+                            <td class="gr-col-center gr-total">{{ course.total }}</td>
+                            <td class="gr-col-center"><span class="gr-badge">{{ course.grade }}</span></td>
+                            <td class="gr-col-center">{{ course.class_position|default:"-" }}</td>
+                            <td class="gr-remark">{{ course.teacher_remark|default:"-" }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" class="gr-summary-label">{% trans 'Term Average:' %}</td>
+                            <td class="gr-col-center gr-summary-value">{{ term_res.term_average }}</td>
+                            <td colspan="2" class="gr-summary-label">{% trans 'Overall position:' %}</td>
+                            <td class="gr-col-center gr-summary-value gr-summary-alert">{{ term_res.overall_position|default:"-" }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
 
-        <div class="row mt-3">
-            <div class="col-md-6">
-                <div class="p-2 border rounded mb-2">
-                    <h6><b>{% trans 'Teacher Comments' %}</b></h6>
-                    <p class="small text-muted">{{ term_res.class_teacher_comment|default:"No comment yet." }}</p>
+            <div class="gr-comments">
+                <div class="gr-comment">
+                    <h3>{% trans 'Teacher Comments' %}</h3>
+                    <p>{{ term_res.class_teacher_comment|default:"No comment yet." }}</p>
+                </div>
+                <div class="gr-comment">
+                    <h3>{% trans 'Head Teacher Remarks' %}</h3>
+                    <p>{{ term_res.head_teacher_comment|default:"Pending review." }}</p>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="p-2 border rounded">
-                    <h6><b>{% trans 'Head Teacher Remarks' %}</b></h6>
-                    <p class="small text-muted">{{ term_res.head_teacher_comment|default:"Pending review." }}</p>
-                </div>
+
+            <div class="gr-attendance">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                {% trans 'Attendance:' %} <strong>{{ term_res.days_present }}</strong> / {{ term_res.total_attendance_days }} days
+                <span>({{ term_res.attendance_percentage }}%)</span>
             </div>
         </div>
-        
-        <div class="mt-2 p-2 bg-info bg-opacity-10 rounded border border-info">
-            <i class="fas fa-info-circle me-2"></i>
-            {% trans 'Attendance:' %} <b>{{ term_res.days_present }}</b> / {{ term_res.total_attendance_days }} days 
-            ({{ term_res.attendance_percentage }}%)
-        </div>
-    </div>
+    </section>
     {% empty %}
-    <div class="alert alert-warning">
-        {% trans 'No results found for the current academic year.' %}
+    <div class="gr-empty">
+        <div class="gr-empty-icon" aria-hidden="true"><i class="fas fa-file-circle-xmark"></i></div>
+        <div><h2>{% trans 'No results found for the current academic year.' %}</h2></div>
     </div>
     {% endfor %}
 
-    <div class="mt-5 row text-center">
-        <div class="col-4">
-            <div class="border-top pt-2">{% trans "Class Teacher's Signature" %}</div>
-        </div>
-        <div class="col-4">
-        </div>
-        <div class="col-4">
-            <div class="border-top pt-2">{% trans "Head Teacher's Signature" %}</div>
-        </div>
+    <section class="gr-signatures" aria-label="{% trans 'Signatures' %}">
+        <div class="gr-signature"><span>{% trans "Class Teacher's Signature" %}</span></div>
+        <div class="gr-signature"><span>{% trans "Head Teacher's Signature" %}</span></div>
+    </section>
+
+    <div class="gr-actions">
+        <a href="{% url 'report_card_pdf' pk=student.pk %}" class="gr-btn gr-btn-primary" target="_blank"><i class="fas fa-file-pdf" aria-hidden="true"></i>{% trans 'Download Report Card PDF' %}</a>
+        <button type="button" class="gr-btn gr-btn-secondary" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i>{% trans 'Print Report Card' %}</button>
     </div>
-</div>
+</main>
 
-<div class="mt-4 text-center d-print-none">
-    <a href="{% url 'report_card_pdf' pk=student.pk %}" class="btn btn-primary" target="_blank"><i class="fas fa-file-pdf me-2"></i>{% trans 'Download Report Card PDF' %}</a>
-    <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print me-2"></i>{% trans 'Print Report Card' %}</button>
-</div>
-
-{% endblock %}
+<style>
+    .gr-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .gr-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .gr-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .gr-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .gr-heading { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); text-align: center; }
+    .gr-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .gr-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -.035em; }
+    .gr-subtitle { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .9rem; }
+    .gr-profile { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .gr-profile-item { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border: 1px solid var(--ds-border, #e2e8f0); border-left: 3px solid var(--ds-accent, #2563eb); border-radius: 8px; background: #f8fafc; }
+    .gr-profile-label { color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .gr-profile-value { color: var(--ds-brand, #172554); font-size: .88rem; font-weight: 600; }
+    .gr-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; margin-bottom: 22px; }
+    .gr-panel-header { padding: 16px 20px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .gr-panel-header h2 { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--ds-brand, #172554); font-size: 1.02rem; font-weight: 700; }
+    .gr-panel-header h2 i { color: #5b7aa6; font-size: .85em; }
+    .gr-panel-body { padding: 18px 20px 20px; }
+    .gr-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .gr-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 780px; font-size: .84rem; }
+    .gr-table th, .gr-table td { padding: 11px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; }
+    .gr-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .gr-table tbody tr:nth-child(even) { background: #fafcff; }
+    .gr-table tbody tr:last-child td { border-bottom: 0; }
+    .gr-col-num { width: 48px; color: #64748b; }
+    .gr-col-center { text-align: center !important; }
+    .gr-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .gr-total { color: var(--ds-accent, #2563eb); font-weight: 700; }
+    .gr-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: #475569; font-size: .76rem; font-weight: 700; }
+    .gr-remark { color: #475569; font-size: .8rem; }
+    .gr-table tfoot td { border-top: 2px solid var(--ds-accent, #2563eb); background: #f8fafc; font-size: .82rem; }
+    .gr-summary-label { text-align: right !important; color: #475569; font-weight: 700; }
+    .gr-summary-value { color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; }
+    .gr-summary-alert { color: #b42318; }
+    .gr-comments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .gr-comment { padding: 14px 16px; border: 1px solid #e6edf6; border-radius: 8px; background: #fbfdff; }
+    .gr-comment h3 { margin: 0 0 6px; color: var(--ds-brand, #172554); font-size: .82rem; font-weight: 700; }
+    .gr-comment p { margin: 0; color: #64748b; font-size: .82rem; line-height: 1.6; }
+    .gr-attendance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 11px 14px; border: 1px solid #cfe2f3; border-radius: 8px; background: #f4f9ff; color: #334155; font-size: .82rem; }
+    .gr-attendance i { color: var(--ds-accent, #2563eb); }
+    .gr-attendance span { color: #64748b; }
+    .gr-empty { display: flex; align-items: flex-start; gap: 16px; padding: 36px 32px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .gr-empty-icon { width: 50px; height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; font-size: 1.2rem; }
+    .gr-empty h2 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .gr-signatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin: 28px 0 22px; text-align: center; }
+    .gr-signature { padding-top: 8px; border-top: 1px solid #64748b; color: #475569; font-size: .8rem; font-weight: 600; }
+    .gr-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .gr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .gr-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .gr-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .gr-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .gr-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    @media (max-width: 991.98px) { .gr-profile { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 767.98px) { .gr-page { padding: 10px 0 40px; } .gr-profile, .gr-comments, .gr-signatures { grid-template-columns: 1fr; } .gr-signatures { gap: 24px; } .gr-btn { justify-content: center; } }
+    @media print { .gr-breadcrumb, .gr-actions { display: none !important; } .gr-page { max-width: none; padding: 0; } .gr-panel { break-inside: avoid; } }
+</style>
+{% endblock content %}

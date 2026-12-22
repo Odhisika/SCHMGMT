@@ -1,0 +1,18 @@
+{% load i18n %}
+<nav class="app-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+    <ol class="app-breadcrumb-list">
+        <li class="app-breadcrumb-item">
+            <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        </li>
+        {% for crumb in crumbs %}
+            {% if crumb.url %}
+                <li class="app-breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.label }}</a></li>
+            {% else %}
+                <li class="app-breadcrumb-item" aria-current="page">{{ crumb.label }}</li>
+            {% endif %}
+        {% endfor %}
+        {% if current %}
+            <li class="app-breadcrumb-item" aria-current="page">{{ current }}</li>
+        {% endif %}
+    </ol>
+</nav>

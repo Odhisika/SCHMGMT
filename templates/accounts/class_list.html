@@ -1,96 +1,137 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load static %}
-{% load custom_filters %}
-{% block title %} {% trans 'Manage Classes' %} | {{ block.super }}{% endblock title %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/plain-ui.css' %}">
-{% endblock %}
+{% load i18n static custom_filters %}
+{% block title %}{% trans 'Manage Classes' %} | {{ block.super }}{% endblock title %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{% trans 'Classes' %}</li>
-    </ol>
-</nav>
+<main class="cl-page">
+    <nav class="cl-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Classes' %}</span>
+    </nav>
 
-<p class="title-1"><i class="fas fa-chalkboard"></i>{% trans 'Classes' %}</p>
+    <header class="cl-heading">
+        <div>
+            <p class="cl-eyebrow">{% trans 'Academics' %}</p>
+            <h1>{% trans 'Classes' %}</h1>
+            <p class="cl-intro">{% trans 'Browse class levels and their sub-classes. Choose a division to narrow the list.' %}</p>
+        </div>
+    </header>
 
-<!-- Pick a division first, then use the class cards below. -->
-<ul class="nav plain-division-tabs" id="classDivisionTabs" aria-label="{% trans 'Select division' %}">
-    {% for tab in division_tabs %}
-    <li class="nav-item">
-        <a class="nav-link {% if active_division == tab.key %}active{% endif %}"
+    {% include 'snippets/messages.html' %}
+
+    <nav class="cl-tabs" aria-label="{% trans 'Select division' %}">
+        {% for tab in division_tabs %}
+        <a class="cl-tab {% if active_division == tab.key %}is-active{% endif %}"
            href="{{ tab.url }}"
            {% if active_division == tab.key %}aria-current="page"{% endif %}>
-            <i class="{{ tab.icon }} me-2"></i>{% if tab.is_all %}{% trans 'All divisions' %}{% else %}{{ tab.label }}{% endif %}
+            <i class="{{ tab.icon }}" aria-hidden="true"></i>{% if tab.is_all %}{% trans 'All divisions' %}{% else %}{{ tab.label }}{% endif %}
         </a>
-    </li>
-    {% endfor %}
-</ul>
+        {% endfor %}
+    </nav>
 
-<div class="plain-card mt-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3 border-bottom">
-        <h2 class="plain-section-title mb-0">
-            {% if active_division %}{{ active_division_label }} {% trans 'classes' %}{% else %}{% trans 'All classes' %}{% endif %}
-        </h2>
-        <span class="plain-count">{{ active_levels|length }} {% trans 'classes' %}</span>
-    </div>
-    <div class="p-3">
-        {% if is_teacher %}
-        <div class="alert alert-light border small mb-3">
-            <i class="fas fa-info-circle me-1"></i> {% trans 'You are viewing only the classes where you have assigned subjects.' %}
-        </div>
-        {% endif %}
-
-        {% if active_levels %}
-        <div class="plain-level-grid">
-            {% for level_code, level_name in active_levels %}
-            <div class="plain-level-card">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                    <a href="{% url 'class_detail' level_code %}" class="plain-level-title">{{ level_name }}</a>
-                    <span class="plain-count" title="{% trans 'Active students' %}">
-                        <i class="fas fa-users me-1"></i>{{ students_counts|get_item:level_code }}
-                    </span>
-                </div>
-
-                {% with subs=sub_classes_by_level|get_item:level_code %}
-                {% if subs %}
-                <div class="d-flex flex-wrap gap-1">
-                    {% for sub in subs %}
-                    <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}"
-                       class="plain-chip"
-                       title="{% blocktrans with name=sub.name count=sub.roster_count %}{{ name }} — {{ count }} student(s){% endblocktrans %}">
-                        {{ sub.name }} <span class="text-muted">({{ sub.roster_count }})</span>
-                    </a>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted small mb-0">{% trans 'No sub-classes yet.' %}</p>
-                {% endif %}
-                {% endwith %}
-
-                {% if not is_teacher %}
-                <a href="{% url 'class_detail' level_code %}?tab=subclasses"
-                   class="btn btn-sm btn-outline-secondary w-100 mt-auto">
-                    <i class="fas fa-plus me-1"></i>{% trans 'Add sub-class' %}
-                </a>
-                {% endif %}
+    <section class="cl-panel">
+        <div class="cl-panel-header">
+            <div>
+                <p class="cl-panel-eyebrow">{% trans 'Class levels' %}</p>
+                <h2>{% if active_division %}{{ active_division_label }} {% trans 'classes' %}{% else %}{% trans 'All classes' %}{% endif %}</h2>
             </div>
-            {% endfor %}
+            <span class="cl-count">{{ active_levels|length }} {% trans 'classes' %}</span>
         </div>
-        {% else %}
-        <div class="plain-empty">
-            <i class="fas fa-layer-group"></i>
+        <div class="cl-panel-body">
             {% if is_teacher %}
-            {% trans 'You currently have no course allocations.' %}
+            <div class="cl-notice" role="status">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                <span>{% trans 'You are viewing only the classes where you have assigned subjects.' %}</span>
+            </div>
+            {% endif %}
+
+            {% if active_levels %}
+            <div class="cl-level-grid">
+                {% for level_code, level_name in active_levels %}
+                <article class="cl-level-card">
+                    <div class="cl-level-top">
+                        <a href="{% url 'class_detail' level_code %}" class="cl-level-title">{{ level_name }}</a>
+                        <span class="cl-count" title="{% trans 'Active students' %}"><i class="fas fa-users" aria-hidden="true"></i>{{ students_counts|get_item:level_code }}</span>
+                    </div>
+
+                    {% with subs=sub_classes_by_level|get_item:level_code %}
+                    {% if subs %}
+                    <div class="cl-subchips">
+                        {% for sub in subs %}
+                        <a href="{% url 'class_detail' level_code %}?sub_class={{ sub.pk }}"
+                           class="cl-chip"
+                           title="{% blocktrans with name=sub.name count=sub.roster_count %}{{ name }} — {{ count }} student(s){% endblocktrans %}">
+                            {{ sub.name }} <span class="cl-chip-count">({{ sub.roster_count }})</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="cl-muted cl-subempty">{% trans 'No sub-classes yet.' %}</p>
+                    {% endif %}
+                    {% endwith %}
+
+                    {% if not is_teacher %}
+                    <a href="{% url 'class_detail' level_code %}?tab=subclasses" class="cl-btn cl-btn-soft cl-btn-full">
+                        <i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add sub-class' %}
+                    </a>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
             {% else %}
-            {% trans 'No classes are currently set up.' %}
+            <div class="cl-empty">
+                <div class="cl-empty-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></div>
+                <div>
+                    <h3>{% trans 'No classes to show' %}</h3>
+                    <p>{% if is_teacher %}{% trans 'You currently have no course allocations.' %}{% else %}{% trans 'No classes are currently set up.' %}{% endif %}</p>
+                </div>
+            </div>
             {% endif %}
         </div>
-        {% endif %}
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .cl-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .cl-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .cl-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .cl-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .cl-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .cl-eyebrow, .cl-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .cl-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .cl-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .cl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .cl-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .cl-tab:hover { background: #f6f9fc; color: var(--ds-brand, #172554); }
+    .cl-tab.is-active { background: #edf4ff; border-color: #d7e7fb; color: #1d4ed8; }
+    .cl-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .cl-panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 0; }
+    .cl-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .cl-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .cl-panel-body { padding: 20px 24px 24px; }
+    .cl-notice { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; border: 1px solid #d7e7fb; background: #f4f8ff; color: #334155; font-size: .86rem; line-height: 1.6; }
+    .cl-notice i { color: #2563eb; margin-top: 2px; }
+    .cl-level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .cl-level-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid #e6edf6; border-radius: 10px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+    .cl-level-card:hover { border-color: #cfe0f6; box-shadow: 0 6px 18px rgba(15,23,42,.05); }
+    .cl-level-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cl-level-title { color: var(--ds-brand, #172554); font-size: 1rem; font-weight: 700; text-decoration: none; }
+    .cl-level-title:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .cl-subchips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid #d7e7fb; background: #edf4ff; color: #1d4ed8; font-size: .76rem; font-weight: 700; text-decoration: none; }
+    .cl-chip:hover { background: #e3efff; }
+    .cl-chip-count { color: #5b7aa6; font-weight: 600; }
+    .cl-muted { color: #94a3b8; }
+    .cl-subempty { margin: 0; font-size: .82rem; }
+    .cl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; padding: 8px 14px; border-radius: 8px; font-size: .8rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .cl-btn-full { width: 100%; margin-top: auto; }
+    .cl-btn-soft { background: #f8fbff; border-color: #d5e1ef; color: #334155; }
+    .cl-btn-soft:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .cl-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .cl-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .cl-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .cl-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    @media (max-width: 767.98px) { .cl-page { padding: 10px 0 40px; } .cl-panel-header { flex-direction: column; } }
+</style>
 {% endblock content %}

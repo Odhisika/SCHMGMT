@@ -1,170 +1,195 @@
 {% extends 'base.html' %}
-{% load i18n %}
-
-{% block title %}{{ title }} | {% trans 'Learning Management System' %}{% endblock title %}
+{% load i18n static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
+<main class="res-page">
+    <nav class="res-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'resources:overview' %}">{% trans 'Learning Resources' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'resources:resource_list' course.slug %}">{{ course.title }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ video.title }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Programs' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'program_detail' course.program.id %}">{{ course.program }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'course_detail' course.slug %}">{{ course }}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'resources:resource_list' course.slug %}">{% trans 'Resources' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ video.title }}</li>
-    </ol>
-</nav>
-
-<div class="row">
-    <div class="col-lg-8">
-        <div class="card mb-3">
-            <div class="card-body p-0">
+    <div class="video-layout">
+        <div class="video-main">
+            <section class="video-player-panel">
                 {% if video.is_youtube %}
-                <div class="ratio ratio-16x9">
-                    <iframe src="{{ video.youtube_embed_url }}"
-                            title="{{ video.title }}"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                <div class="video-embed">
+                    <iframe src="{{ video.youtube_embed_url }}" title="{{ video.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 </div>
                 {% elif video.video %}
-                <video width="100%" height="auto" controls controlsList="nodownload" style="max-height: 500px;">
+                <video class="video-native" controls controlsList="nodownload">
                     <source src="{{ video.video.url }}" type="video/mp4">
                     {% trans 'Your browser does not support the video tag.' %}
                 </video>
                 {% else %}
-                <div class="p-5 text-center text-muted">
-                    <i class="fas fa-video-slash fa-2x mb-2"></i>
-                    <p class="mb-0">{% trans 'No video source is available for this resource.' %}</p>
+                <div class="video-unavailable">
+                    <i class="fas fa-video-slash" aria-hidden="true"></i>
+                    <p>{% trans 'No video source is available for this resource.' %}</p>
                 </div>
                 {% endif %}
-            </div>
-        </div>
+            </section>
 
-        <div class="card">
-            <div class="card-body">
-                <h3 class="mb-3">{{ video.title }}</h3>
+            <section class="video-panel">
+                <div class="video-panel-body">
+                    <p class="res-eyebrow">{% trans 'Video lesson' %}</p>
+                    <h1 class="video-title">{{ video.title }}</h1>
+                    <div class="video-meta">
+                        <span class="video-meta-item"><i class="fas fa-eye" aria-hidden="true"></i>{{ video.views }} {% trans 'views' %}</span>
+                        <span class="video-meta-item"><i class="far fa-calendar" aria-hidden="true"></i>{{ video.timestamp|date:"M d, Y" }}</span>
+                        {% if video.is_youtube %}<span class="video-meta-item is-yt"><i class="fab fa-youtube" aria-hidden="true"></i>{% trans 'YouTube' %}</span>{% endif %}
+                        {% if video.duration %}<span class="video-meta-item"><i class="fas fa-clock" aria-hidden="true"></i>{{ video.duration }}</span>{% endif %}
+                    </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <span class="badge bg-info me-2">
-                            <i class="fas fa-eye"></i> {{ video.views }} {% trans 'views' %}
-                        </span>
-                        {% if video.is_youtube %}
-                        <span class="badge bg-danger me-2">
-                            <i class="fab fa-youtube"></i> {% trans 'YouTube' %}
-                        </span>
-                        {% endif %}
-                        {% if video.duration %}
-                        <span class="badge bg-secondary me-2">
-                            <i class="fas fa-clock"></i> {{ video.duration }}
-                        </span>
-                        {% endif %}
-                        <small class="text-muted">
-                            {% trans 'Uploaded' %} {{ video.timestamp|date:"M d, Y" }}
-                        </small>
+                    {% if video.uploaded_by %}
+                    <p class="video-byline"><span class="video-label">{% trans 'Uploaded by' %}</span> {{ video.uploaded_by.get_full_name }}</p>
+                    {% endif %}
+
+                    {% if video.is_youtube %}
+                    <p class="video-ext-link"><a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i>{% trans 'Open on YouTube' %}</a></p>
+                    {% endif %}
+
+                    {% if video.description %}
+                    <div class="video-description">
+                        <h2>{% trans 'Description' %}</h2>
+                        <div class="video-description-body">{{ video.description|linebreaks }}</div>
                     </div>
-                    {% if can_manage %}
-                    <div>
-                        <a href="{% url 'resources:video_edit' course.slug video.slug %}" class="btn btn-sm btn-warning">
-                            <i class="fas fa-edit"></i> {% trans 'Edit' %}
-                        </a>
-                        <form method="post" action="{% url 'resources:video_delete' course.slug video.slug %}" class="d-inline"
-                              data-confirm="{% trans 'This video will be permanently deleted.' %}"
-                              data-confirm-title="{% trans 'Delete this video?' %}"
-                              data-confirm-ok="{% trans 'Delete video' %}"
-                              data-confirm-variant="danger" data-confirm-icon="trash">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-danger">
-                                <i class="fas fa-trash"></i> {% trans 'Delete' %}
-                            </button>
-                        </form>
-                    </div>
+                    {% else %}
+                    <p class="video-muted">{% trans 'No description was provided for this video.' %}</p>
                     {% endif %}
                 </div>
-
-                {% if video.is_youtube %}
-                <div class="mb-3">
-                    <a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="small">
-                        <i class="fab fa-youtube text-danger me-1"></i>{% trans 'Open on YouTube' %}
-                    </a>
+                {% if can_manage %}
+                <div class="video-panel-footer">
+                    <a class="res-btn res-btn-secondary" href="{% url 'resources:video_edit' course.slug video.slug %}"><i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit video' %}</a>
+                    <form method="post" action="{% url 'resources:video_delete' course.slug video.slug %}" class="d-inline" data-confirm="{% trans 'This video will be permanently deleted.' %}" data-confirm-title="{% trans 'Delete this video?' %}" data-confirm-ok="{% trans 'Delete video' %}" data-confirm-variant="danger" data-confirm-icon="trash">
+                        {% csrf_token %}
+                        <button type="submit" class="res-btn res-btn-danger"><i class="fas fa-trash-can" aria-hidden="true"></i>{% trans 'Delete' %}</button>
+                    </form>
                 </div>
                 {% endif %}
-
-                {% if video.uploaded_by %}
-                <div class="mb-3">
-                    <strong>{% trans 'Uploaded by:' %}</strong> {{ video.uploaded_by.get_full_name }}
-                </div>
-                {% endif %}
-
-                {% if video.description %}
-                <div class="border-top pt-3">
-                    <h5>{% trans 'Description' %}</h5>
-                    <p>{{ video.description|linebreaks }}</p>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h6 class="mb-0">{% trans 'Course' %}</h6>
-            </div>
-            <div class="card-body">
-                <h5>{{ course.title }}</h5>
-                <p class="text-muted small">{{ course.summary }}</p>
-                <a href="{% url 'resources:resource_list' course.slug %}" class="btn btn-sm btn-outline-primary w-100">
-                    <i class="fas fa-folder"></i> {% trans 'All Resources' %}
-                </a>
-            </div>
+            </section>
         </div>
 
-        <div class="card mt-3">
-            <div class="card-header bg-secondary text-white">
-                <h6 class="mb-0">{% trans 'Related Videos' %}</h6>
-            </div>
-            <div class="card-body p-0">
-                {% if other_videos %}
-                <div class="list-group list-group-flush">
-                    {% for other_video in other_videos %}
-                    <a href="{% url 'resources:video_detail' course.slug other_video.slug %}" class="list-group-item list-group-item-action">
-                        <div class="d-flex align-items-center">
-                            {% if other_video.thumbnail %}
-                            <img src="{{ other_video.thumbnail.url }}" alt="{{ other_video.title }}" class="me-2" style="width: 80px; height: 45px; object-fit: cover;">
-                            {% elif other_video.is_youtube %}
-                            <img src="{{ other_video.youtube_thumbnail_url }}" alt="{{ other_video.title }}" class="me-2" style="width: 80px; height: 45px; object-fit: cover;">
-                            {% else %}
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 80px; height: 45px;">
-                                <i class="fas fa-video"></i>
-                            </div>
-                            {% endif %}
-                            <div class="flex-grow-1">
-                                <div class="fw-bold small">{{ other_video.title|truncatewords:5 }}</div>
-                                <div class="text-muted" style="font-size: 0.75rem;">
-                                    <i class="fas fa-eye"></i> {{ other_video.views }}
+        <aside class="video-side">
+            <section class="video-panel">
+                <div class="video-panel-header">
+                    <p class="res-panel-eyebrow">{% trans 'Course' %}</p>
+                    <h2>{{ course.title }}</h2>
+                </div>
+                <div class="video-panel-body">
+                    {% if course.summary %}<p class="video-muted">{{ course.summary|truncatewords:24 }}</p>{% endif %}
+                    <a class="res-action-link" href="{% url 'resources:resource_list' course.slug %}">{% trans 'All resources' %}<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </section>
+
+            <section class="video-panel">
+                <div class="video-panel-header">
+                    <p class="res-panel-eyebrow">{% trans 'More' %}</p>
+                    <h2>{% trans 'Related videos' %}</h2>
+                </div>
+                <div class="video-related-body">
+                    {% if other_videos %}
+                    <ul class="video-related-list">
+                        {% for other_video in other_videos %}
+                        <li>
+                            <a class="video-related-item" href="{% url 'resources:video_detail' course.slug other_video.slug %}">
+                                <div class="video-related-thumb">
+                                    {% if other_video.thumbnail %}
+                                    <img src="{{ other_video.thumbnail.url }}" alt="">
+                                    {% elif other_video.is_youtube %}
+                                    <img src="{{ other_video.youtube_thumbnail_url }}" alt="">
+                                    {% else %}
+                                    <div class="video-related-thumb-fallback"><i class="fas fa-play" aria-hidden="true"></i></div>
+                                    {% endif %}
                                 </div>
-                            </div>
-                        </div>
-                    </a>
-                    {% endfor %}
+                                <div class="video-related-meta">
+                                    <span class="video-related-title">{{ other_video.title|truncatewords:8 }}</span>
+                                    <span class="video-related-views"><i class="fas fa-eye" aria-hidden="true"></i>{{ other_video.views }}</span>
+                                </div>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="video-muted video-muted-pad">{% trans 'No other videos yet.' %}</p>
+                    {% endif %}
                 </div>
-                {% else %}
-                <p class="p-3 text-center text-muted mb-0">
-                    {% trans 'No other videos yet.' %}
-                </p>
-                {% endif %}
-            </div>
-        </div>
+            </section>
+        </aside>
     </div>
-</div>
 
-<div class="mt-3">
-    <a href="{% url 'resources:resource_list' course.slug %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> {% trans 'Back to Resources' %}
-    </a>
-</div>
+    <div class="res-footer-link">
+        <a href="{% url 'resources:resource_list' course.slug %}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to resources' %}</a>
+    </div>
+</main>
 
+<style>
+    .res-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .res-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .res-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .res-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-eyebrow, .res-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .video-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .video-main, .video-side { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .video-player-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; overflow: hidden; background: #0f172a; }
+    .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-native { display: block; width: 100%; max-height: 560px; background: #000; }
+    .video-unavailable { padding: 64px 24px; text-align: center; color: #94a3b8; background: #111827; }
+    .video-unavailable i { font-size: 2rem; margin-bottom: 12px; display: block; }
+    .video-unavailable p { margin: 0; }
+
+    .video-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .video-panel-header { padding: 20px 22px 0; }
+    .video-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
+    .video-panel-body { padding: 22px; }
+    .video-panel-footer { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--ds-border, #e2e8f0); background: #fafbfd; }
+    .video-title { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+    .video-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; color: #475569; font-size: .84rem; }
+    .video-meta-item { display: inline-flex; align-items: center; gap: 7px; }
+    .video-meta-item.is-yt { color: #b42318; font-weight: 600; }
+    .video-byline { margin: 16px 0 0; color: #334155; font-size: .88rem; }
+    .video-label { color: var(--ds-muted, #64748b); margin-right: 4px; }
+    .video-ext-link { margin: 12px 0 0; }
+    .video-ext-link a { display: inline-flex; align-items: center; gap: 8px; color: #b42318; font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .video-ext-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .video-description { margin-top: 22px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .video-description h2 { margin: 0 0 10px; color: #334155; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .video-description-body { color: #334155; font-size: .92rem; line-height: 1.8; }
+    .video-description-body p { margin: 0 0 1em; }
+    .video-description-body p:last-child { margin-bottom: 0; }
+    .video-muted { margin: 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.7; }
+    .video-muted-pad { padding: 20px 22px; }
+
+    .video-related-body { padding: 14px 0; }
+    .video-related-list { list-style: none; margin: 0; padding: 0; }
+    .video-related-item { display: flex; align-items: center; gap: 14px; padding: 12px 22px; color: inherit; text-decoration: none; }
+    .video-related-item:hover { background: #f8fafc; }
+    .video-related-item:hover .video-related-title { color: var(--ds-accent, #2563eb); }
+    .video-related-thumb { width: 96px; height: 54px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: #e8eef5; border: 1px solid #dbe5f1; }
+    .video-related-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-related-thumb-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #64748b; background: #eef4fb; }
+    .video-related-meta { min-width: 0; }
+    .video-related-title { display: block; color: var(--ds-brand, #172554); font-size: .86rem; font-weight: 600; line-height: 1.4; }
+    .video-related-views { display: block; margin-top: 5px; color: var(--ds-muted, #64748b); font-size: .74rem; }
+    .video-related-views i { margin-right: 5px; }
+
+    .res-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 9px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .res-btn-secondary { border-color: var(--ds-border, #e2e8f0); background: #fff; color: #475569; }
+    .res-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .res-btn-danger { border-color: #f2d6d6; background: #fff; color: #b42318; }
+    .res-btn-danger:hover { background: #fff7f7; border-color: #e8bcbc; }
+    .res-action-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ds-accent, #2563eb); font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .res-action-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .res-footer-link { margin-top: 20px; }
+    .res-footer-link a { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-size: .86rem; font-weight: 600; text-decoration: none; }
+    .res-footer-link a:hover { color: var(--ds-accent, #2563eb); }
+
+    @media (max-width: 991.98px) { .video-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .res-page { padding: 10px 0 40px; } .video-panel-footer { flex-direction: column; } .res-btn { justify-content: center; } }
+</style>
 {% endblock content %}

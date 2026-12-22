@@ -25,35 +25,39 @@
             width: 100%;
         }
 
-        /* Header Section */
+        /* Header */
         .header-table {
             width: 100%;
             margin-bottom: 12px;
             border-collapse: collapse;
+            border-bottom: 1.5px solid {{ primary_color }};
+            padding-bottom: 8px;
         }
 
         .header-logo-cell {
-            width: 75px;
+            width: 78px;
             vertical-align: middle;
             text-align: left;
+            padding-right: 12px;
+            border-right: 1px solid #cbd5e1;
         }
 
         .school-logo-img {
-            max-height: 65px;
-            max-width: 65px;
-            border-radius: 35px;
+            max-height: 62px;
+            max-width: 62px;
+            border-radius: 31px;
         }
 
         .school-logo-fallback {
-            width: 60px;
-            height: 60px;
-            border-radius: 30px;
+            width: 58px;
+            height: 58px;
+            border-radius: 29px;
             background-color: {{ primary_color }};
             color: #ffffff;
             font-size: 14pt;
             font-weight: bold;
             text-align: center;
-            line-height: 60px;
+            line-height: 58px;
             border: 2px solid {{ secondary_color }};
         }
 
@@ -64,38 +68,42 @@
         }
 
         .report-main-title {
-            font-size: 24pt;
+            display: inline-block;
+            font-size: 22pt;
             font-weight: bold;
             color: {{ primary_color }};
-            letter-spacing: 1.5px;
-            margin: 0;
-            padding: 0;
+            letter-spacing: 1.8px;
             line-height: 1;
+            margin: 0;
+            padding: 0 0 3px 0;
+            border-bottom: 2px solid {{ accent_color }};
         }
 
         .school-name-title {
-            font-size: 12.5pt;
+            font-size: 12pt;
             font-weight: bold;
             color: #1e293b;
-            margin-top: 3px;
+            margin-top: 4px;
             margin-bottom: 2px;
         }
 
         .school-contact-sub {
             font-size: 7.5pt;
             color: #64748b;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
-        /* Student Information Grid */
+        /* Student information */
         .student-info-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 12px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
         }
 
         .student-info-table td {
-            padding: 3px 5px;
+            padding: 4px 6px;
             font-size: 8.5pt;
             vertical-align: bottom;
         }
@@ -113,7 +121,7 @@
             padding-bottom: 1px;
         }
 
-        /* Subject Results Table */
+        /* Subject results */
         .results-table {
             width: 100%;
             border-collapse: collapse;
@@ -125,7 +133,7 @@
             color: #ffffff;
             font-size: 8pt;
             font-weight: bold;
-            padding: 5px 3px;
+            padding: 6px 3px;
             text-align: center;
             border: 1px solid {{ primary_color }};
             text-transform: uppercase;
@@ -153,10 +161,27 @@
         .results-table tr.summary-row td {
             font-size: 8.5pt;
             padding: 5px 4px;
-            border-top: 1.5px solid {{ primary_color }};
+            border-top: 2px solid {{ primary_color }};
         }
 
-        /* Lower Section: Indented to complement bottom-left wave */
+        /* Grading key */
+        .grading-key-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+
+        .grading-key-table td {
+            font-size: 6.8pt;
+            color: #475569;
+            text-align: center;
+            border: 1px dashed #cbd5e1;
+            padding: 2px 4px;
+            background-color: #f8fafc;
+        }
+
+        /* Lower section: indented to complement the bottom-left frame graphic */
         .lower-layout-table {
             width: 100%;
             border-collapse: collapse;
@@ -164,7 +189,7 @@
         }
 
         .lower-spacer-cell {
-            width: 25%; /* Leaves breathing room for bottom-left graphic wave */
+            width: 25%;
             vertical-align: top;
         }
 
@@ -174,7 +199,6 @@
             padding-left: 10px;
         }
 
-        /* Summary / Terms Based Grades Table */
         .summary-card-table {
             width: 100%;
             border-collapse: collapse;
@@ -189,6 +213,7 @@
             padding: 4px 6px;
             text-align: center;
             border: 1px solid {{ primary_color }};
+            text-transform: uppercase;
         }
 
         .summary-card-table td {
@@ -198,7 +223,7 @@
             text-align: center;
         }
 
-        /* Teacher's Feedback */
+        /* Teacher feedback */
         .feedback-container {
             margin-top: 8px;
             margin-bottom: 10px;
@@ -212,6 +237,8 @@
             letter-spacing: 0.5px;
             margin-bottom: 5px;
             text-align: left;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
         }
 
         .feedback-block {
@@ -239,7 +266,7 @@
             margin-bottom: 3px;
         }
 
-        /* Attendance Row */
+        /* Attendance */
         .attendance-row {
             margin-top: 8px;
             margin-bottom: 12px;
@@ -277,24 +304,9 @@
             color: {{ primary_color }};
         }
 
-        .grading-key-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 4px;
-            margin-bottom: 6px;
-        }
-
-        .grading-key-table td {
-            font-size: 6.8pt;
-            color: #475569;
-            text-align: center;
-            border: 1px dashed #cbd5e1;
-            padding: 2px 4px;
-            background-color: #f8fafc;
-        }
-
         .page-break {
             page-break-after: always;
+            break-after: page;
         }
     </style>
 </head>
@@ -302,8 +314,8 @@
 
 {% for term_name, term_res in terms_results.items %}
 <div class="page-container {% if not forloop.last %}page-break{% endif %}">
-    
-    <!-- Header Block: Circular Logo on Left, Title on Right -->
+
+    <!-- Header: logo on the left, school identity on the right -->
     <table class="header-table">
         <tr>
             <td class="header-logo-cell">
@@ -335,7 +347,7 @@
         </tr>
     </table>
 
-    <!-- Student Information Block -->
+    <!-- Student information -->
     <table class="student-info-table">
         <tr>
             <td class="info-label" style="width: 14%;">{% trans 'Student Name:' %}</td>
@@ -357,7 +369,7 @@
         </tr>
     </table>
 
-    <!-- Subject Scores Table (Keeping Subject, Class (40%), Exam (60%), Total, Grade, Pos, Remarks) -->
+    <!-- Subject scores -->
     <table class="results-table">
         <thead>
             <tr>
@@ -405,7 +417,7 @@
         </tfoot>
     </table>
 
-    <!-- Grading Scale Key -->
+    <!-- Grading scale key -->
     <table class="grading-key-table">
         <tr>
             <td><b>A:</b> 80-100% (Excellent)</td>
@@ -417,14 +429,11 @@
         </tr>
     </table>
 
-    <!-- Lower Section: Positioned to the right of bottom-left decorative waves -->
+    <!-- Summary and feedback, indented to clear the lower frame graphic -->
     <table class="lower-layout-table">
         <tr>
-            <td class="lower-spacer-cell">
-                <!-- Breathing space for bottom-left graphic wave -->
-            </td>
+            <td class="lower-spacer-cell"></td>
             <td class="lower-content-cell">
-                <!-- Terms Based Grades / Summary Table -->
                 <table class="summary-card-table">
                     <thead>
                         <tr>
@@ -444,10 +453,9 @@
                     </tbody>
                 </table>
 
-                <!-- Teacher's Feedback Section: Clean writing lines, no prefilled dummy remarks -->
                 <div class="feedback-container">
                     <div class="feedback-heading">{% trans "TEACHER'S FEEDBACK" %}</div>
-                    
+
                     <div class="feedback-block">
                         <div class="feedback-label">{% trans "Class Teacher's Remark:" %}</div>
                         {% if term_res.class_teacher_comment %}
@@ -469,7 +477,6 @@
                     </div>
                 </div>
 
-                <!-- Attendance Row -->
                 <div class="attendance-row">
                     {% trans 'Total School Days:' %}
                     <span class="attendance-val">{{ term_res.total_attendance_days|default:"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" }}</span>
@@ -481,7 +488,6 @@
                     <span class="attendance-val">{{ term_res.days_absent|default:"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" }}</span>
                 </div>
 
-                <!-- Signatures -->
                 <table class="signature-table">
                     <tr>
                         <td style="padding-right: 15px;">

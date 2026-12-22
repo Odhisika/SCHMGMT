@@ -1,226 +1,133 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-<style>
-    .ward-info {
-        background: #fff;
-        padding: 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        margin-bottom: 2rem;
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-    }
-    .ward-photo {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid var(--primary);
-    }
-    .ward-details h3 {
-        margin: 0;
-        color: var(--dark);
-        font-size: 1.25rem;
-    }
-    .ward-details p {
-        margin: 0;
-        color: var(--secondary);
-        font-size: 0.9rem;
-    }
-
-    .term-filter {
-        background: #fff;
-        padding: 1.25rem 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        margin-bottom: 2rem;
-    }
-
-    .weekly-card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        margin-bottom: 2rem;
-        overflow: hidden;
-    }
-    .weekly-header {
-        background: var(--light);
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid #dee2e6;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .weekly-header h4 {
-        margin: 0;
-        color: var(--dark);
-        font-size: 1.1rem;
-        font-weight: 600;
-    }
-    .table-calendar th, .table-calendar td {
-        vertical-align: middle;
-        padding: 1.25rem 0.5rem;
-    }
-    .status-icon-large {
-        font-size: 1.5rem;
-        margin-bottom: 0.25rem;
-    }
-    .remark-box {
-        margin-top: 0.5rem;
-        font-size: 0.75rem;
-        background: #f8f9fa;
-        color: #6c757d;
-        padding: 0.25rem 0.5rem;
-        border-radius: 4px;
-        word-break: break-word;
-    }
-</style>
-{% endblock %}
-
-{% block title %}{{ title }} | {% trans 'Attendance Tracking' %}{% endblock %}
+{% block title %}{{ title }} | {% trans 'Attendance' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Ward Attendance' %}</li>
-    </ol>
-</nav>
+<main class="sv-page">
+    <nav class="sv-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Ward attendance' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-child"></i> {% trans 'Attendance Tracking' %}</div>
-<br>
-
-<div class="ward-info">
-    <img src="{{ student.student.get_picture }}" class="ward-photo" alt="{{ student.student.get_full_name }}">
-    <div class="ward-details">
-        <h3>{{ student.student.get_full_name }}</h3>
-        <p>{{ student.get_level_display }} | {{ student.student.username }}</p>
-    </div>
-</div>
-
-<div class="term-filter">
-    <form method="GET" class="d-flex align-items-center gap-3">
-        <label for="term_id" class="fw-bold mb-0">{% trans 'Term' %}:</label>
-        <select name="term_id" id="term_id" class="form-select w-auto" onchange="this.form.submit()">
-            {% for term in terms %}
-            <option value="{{ term.id }}" {% if selected_term and selected_term.id == term.id %}selected{% endif %}>
-                {{ term }} {% if term.is_current_term %}(Current){% endif %}
-            </option>
-            {% endfor %}
-        </select>
-    </form>
-</div>
-
-<div class="row users-count mb-4">
-    <div class="col-6 col-md-4 mb-3">
-        <div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-            <h3><i class="fas fa-chart-pie text-primary"></i></h3>
-            <div class="text-right">
-                {% trans 'Attendance Rate' %}
-                <h2 class="text-dark">{{ attendance_rate }}%</h2>
+    <header class="sv-heading">
+        <div class="sv-ward-head">
+            <div class="sv-ward-photo">
+                <img src="{{ student.student.get_picture }}" alt="{{ student.student.get_full_name }}">
+            </div>
+            <div>
+                <p class="sv-eyebrow">{% trans 'Attendance' %}</p>
+                <h1><i class="fas fa-child" aria-hidden="true"></i>{% trans 'Attendance tracking' %}</h1>
+                <p class="sv-intro"><strong>{{ student.student.get_full_name }}</strong> <span class="sv-sep" aria-hidden="true">&bull;</span> {{ student.get_level_display }} <span class="sv-sep" aria-hidden="true">&bull;</span> <span class="sv-mono">{{ student.student.username }}</span></p>
             </div>
         </div>
-    </div>
-    <div class="col-6 col-md-4 mb-3">
-        <div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-            <h3><i class="fas fa-check-circle text-success"></i></h3>
-            <div class="text-right">
-                {% trans 'Days Present' %}
-                <h2 class="text-dark">{{ present }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-md-4 mb-3">
-        <div class="card-count p-3 bg-white shadow-sm border-0 rounded-3">
-            <h3><i class="fas fa-times-circle text-danger"></i></h3>
-            <div class="text-right">
-                {% trans 'Days Absent' %}
-                <h2 class="text-dark">{{ absent }}</h2>
-            </div>
-        </div>
-    </div>
-</div>
+        <form method="GET" class="sv-term-form">
+            <label for="term_id" class="sv-label">{% trans 'Term' %}</label>
+            <select name="term_id" id="term_id" class="sv-input" onchange="this.form.submit()">
+                {% for term in terms %}
+                <option value="{{ term.id }}" {% if selected_term and selected_term.id == term.id %}selected{% endif %}>
+                    {{ term }}{% if term.is_current_term %} ({% trans 'Current' %}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </header>
 
-<h3 class="mb-3">{% trans 'Attendance History' %}</h3>
-
-{% if weekly_data %}
-    {% for week in weekly_data %}
-    <div class="weekly-card">
-        <div class="weekly-header">
-            <h4>{% trans 'Week' %} {{ week.week_num }}</h4>
-            <span class="badge bg-secondary">{{ week.start_date|date:"M d" }} - {{ week.end_date|date:"M d, Y" }}</span>
+    <section class="sv-stats" aria-label="{% trans 'Attendance summary' %}">
+        <div class="sv-stat">
+            <span class="sv-stat-label">{% trans 'Attendance rate' %}</span>
+            <span class="sv-stat-value">{{ attendance_rate }}%</span>
         </div>
-        <div class="table-responsive">
-            <table class="table table-bordered table-calendar text-center mb-0 bg-white">
-                <thead class="bg-light">
-                    <tr>
-                        {% for day in week.days %}
-                        <th style="width: 20%;" class="border-bottom-0">
-                            <div class="text-uppercase text-secondary small fw-bold">{{ day.date|date:"l" }}</div>
-                            <div class="text-dark small">{{ day.date|date:"M d" }}</div>
-                        </th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        {% for day in week.days %}
-                        <td class="bg-white">
-                            {% if day.status == 'Present' %}
-                                <div class="text-success">
-                                    <i class="fas fa-check-circle status-icon-large"></i>
-                                    <div class="small fw-bold mt-1">{% trans 'Present' %}</div>
-                                </div>
-                            {% elif day.status == 'Absent' %}
-                                <div class="text-danger">
-                                    <i class="fas fa-times-circle status-icon-large"></i>
-                                    <div class="small fw-bold mt-1">{% trans 'Absent' %}</div>
-                                </div>
-                            {% elif day.status == 'Late' %}
-                                <div class="text-warning">
-                                    <i class="fas fa-clock status-icon-large"></i>
-                                    <div class="small fw-bold mt-1">{% trans 'Late' %}</div>
-                                </div>
-                            {% elif day.status == 'Pending' %}
-                                <div class="text-secondary">
-                                    <i class="fas fa-minus-circle status-icon-large" style="opacity: 0.5;"></i>
-                                    <div class="small mt-1">{% trans 'Pending' %}</div>
-                                </div>
-                            {% else %}
-                                <div class="text-light">
-                                    <i class="fas fa-calendar-minus status-icon-large text-muted"></i>
-                                    <div class="small text-muted mt-1">{% trans 'Not Started' %}</div>
-                                </div>
-                            {% endif %}
-                            
-                            {% if day.record and day.record.remarks %}
-                                <div class="remark-box bg-light text-muted border border-light mt-2 rounded p-2 text-wrap" title="{{ day.record.remarks }}">
-                                    <i class="fas fa-comment-dots"></i> {{ day.record.remarks|truncatechars:20 }}
-                                </div>
-                            {% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                </tbody>
-            </table>
+        <div class="sv-stat">
+            <span class="sv-stat-label">{% trans 'Days present' %}</span>
+            <span class="sv-stat-value sv-good">{{ present }}</span>
+        </div>
+        <div class="sv-stat">
+            <span class="sv-stat-label">{% trans 'Days absent' %}</span>
+            <span class="sv-stat-value sv-bad">{{ absent }}</span>
+        </div>
+    </section>
+
+    <div class="sv-section-head">
+        <div>
+            <p class="sv-panel-eyebrow">{% trans 'History' %}</p>
+            <h2>{% trans 'Attendance history' %}</h2>
         </div>
     </div>
-    {% endfor %}
-{% elif records %}
-    <!-- Fallback if term has no start/end date configured -->
-    <div class="card-clean">
-        <div class="card-body-clean">
-            <div class="table-responsive">
-                <table class="table-clean">
+
+    {% if weekly_data %}
+        {% for week in weekly_data %}
+        <section class="sv-panel">
+            <div class="sv-panel-header sv-panel-header-row">
+                <h3>{% trans 'Week' %} {{ week.week_num }}</h3>
+                <span class="sv-muted">{{ week.start_date|date:"M d" }} - {{ week.end_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="sv-table-wrap">
+                <table class="sv-week-table">
                     <thead>
                         <tr>
-                            <th>{% trans 'Date' %}</th>
-                            <th>{% trans 'Status' %}</th>
-                            <th>{% trans 'Remarks' %}</th>
+                            {% for day in week.days %}
+                            <th scope="col">
+                                <span class="sv-day-name">{{ day.date|date:"l" }}</span>
+                                <span class="sv-day-date">{{ day.date|date:"M d" }}</span>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            {% for day in week.days %}
+                            <td>
+                                {% if day.status == 'Present' %}
+                                    <div class="sv-status sv-status-good">
+                                        <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                        <span>{% trans 'Present' %}</span>
+                                    </div>
+                                {% elif day.status == 'Absent' %}
+                                    <div class="sv-status sv-status-bad">
+                                        <i class="fas fa-times-circle" aria-hidden="true"></i>
+                                        <span>{% trans 'Absent' %}</span>
+                                    </div>
+                                {% elif day.status == 'Late' %}
+                                    <div class="sv-status sv-status-warn">
+                                        <i class="fas fa-clock" aria-hidden="true"></i>
+                                        <span>{% trans 'Late' %}</span>
+                                    </div>
+                                {% elif day.status == 'Pending' %}
+                                    <div class="sv-status sv-status-muted">
+                                        <i class="fas fa-minus-circle" aria-hidden="true"></i>
+                                        <span>{% trans 'Pending' %}</span>
+                                    </div>
+                                {% else %}
+                                    <div class="sv-status sv-status-muted">
+                                        <i class="fas fa-calendar-minus" aria-hidden="true"></i>
+                                        <span>{% trans 'Not started' %}</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if day.record and day.record.remarks %}
+                                    <div class="sv-remark" title="{{ day.record.remarks }}">
+                                        <i class="fas fa-comment-dots" aria-hidden="true"></i> {{ day.record.remarks|truncatechars:24 }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endfor %}
+    {% elif records %}
+        <section class="sv-panel">
+            <div class="sv-table-wrap">
+                <table class="sv-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% trans 'Date' %}</th>
+                            <th scope="col">{% trans 'Status' %}</th>
+                            <th scope="col">{% trans 'Remarks' %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -229,28 +136,89 @@
                             <td>{{ record.date }}</td>
                             <td>
                                 {% if record.status == 'Present' %}
-                                <span class="badge-clean badge-success">{{ record.status }}</span>
+                                <span class="sv-pill sv-pill-good">{{ record.status }}</span>
                                 {% elif record.status == 'Absent' %}
-                                <span class="badge-clean badge-danger">{{ record.status }}</span>
+                                <span class="sv-pill sv-pill-bad">{{ record.status }}</span>
                                 {% else %}
-                                <span class="badge-clean badge-warning">{{ record.status }}</span>
+                                <span class="sv-pill sv-pill-warn">{{ record.status }}</span>
                                 {% endif %}
                             </td>
-                            <td>{{ record.remarks|default:'-' }}</td>
+                            <td class="sv-muted">{{ record.remarks|default:'-' }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+        </section>
+    {% else %}
+        <div class="sv-empty">
+            <div class="sv-empty-icon"><i class="fas fa-calendar-xmark" aria-hidden="true"></i></div>
+            <p class="sv-empty-title">{% trans 'No attendance records found for this term.' %}</p>
+            {% if selected_term and not selected_term.start_date %}
+            <p class="sv-empty-text">{% trans 'Term dates may not be configured by the administration yet.' %}</p>
+            {% endif %}
         </div>
-    </div>
-{% else %}
-    <div class="empty-state">
-        <div class="empty-state-icon"><i class="fas fa-calendar-times"></i></div>
-        <p class="empty-state-text">{% trans 'No attendance records found for this term.' %}</p>
-        {% if selected_term and not selected_term.start_date %}
-        <p class="text-muted small">Term dates may not be configured by the administration yet.</p>
-        {% endif %}
-    </div>
-{% endif %}
+    {% endif %}
+</main>
+
+<style>
+    .sv-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .sv-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .sv-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .sv-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .sv-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .sv-ward-head { display: flex; gap: 18px; align-items: flex-start; }
+    .sv-ward-photo { width: 72px; height: 72px; border-radius: 16px; border: 1px solid #dbe5f1; background: #f3f7fb; overflow: hidden; flex-shrink: 0; }
+    .sv-ward-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sv-eyebrow, .sv-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .sv-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .sv-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .sv-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.6; }
+    .sv-sep { margin: 0 6px; color: #94a3b8; }
+    .sv-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+    .sv-term-form { min-width: min(100%, 320px); }
+    .sv-label { display: block; margin-bottom: 7px; color: #334155; font-size: .84rem; font-weight: 600; }
+    .sv-input { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd9e5; border-radius: 8px; background: #fff; color: #334155; font-size: .88rem; }
+    .sv-input:focus { border-color: #6ea0df; box-shadow: 0 0 0 3px rgba(37,99,235,.1); outline: 0; }
+    .sv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .sv-stat { padding: 18px 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; }
+    .sv-stat-label { display: block; margin-bottom: 6px; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .sv-stat-value { display: block; color: var(--ds-brand, #172554); font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+    .sv-good { color: #166534; }
+    .sv-bad { color: #b42318; }
+    .sv-section-head { margin-bottom: 14px; }
+    .sv-section-head h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.15rem; font-weight: 700; }
+    .sv-panel { margin-bottom: 20px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .sv-panel-header { padding: 16px 20px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .sv-panel-header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sv-panel-header h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .sv-muted { color: #64748b; font-size: .82rem; }
+    .sv-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .sv-week-table, .sv-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .sv-week-table { min-width: 760px; table-layout: fixed; }
+    .sv-week-table th, .sv-week-table td, .sv-table th, .sv-table td { padding: 14px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+    .sv-week-table th, .sv-table th { background: #f8fafc; border-bottom: 1px solid #dbe5f1; text-align: center; }
+    .sv-table th, .sv-table td { text-align: left; font-size: .85rem; }
+    .sv-week-table td { text-align: center; }
+    .sv-week-table tbody tr:last-child td, .sv-table tbody tr:last-child td { border-bottom: 0; }
+    .sv-day-name { display: block; color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .sv-day-date { display: block; margin-top: 4px; color: #64748b; font-size: .78rem; font-weight: 500; }
+    .sv-status { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; }
+    .sv-status i { font-size: 1.25rem; }
+    .sv-status-good { color: #166534; }
+    .sv-status-bad { color: #b42318; }
+    .sv-status-warn { color: #b45309; }
+    .sv-status-muted { color: #64748b; }
+    .sv-remark { margin-top: 10px; padding: 7px 8px; border: 1px solid #edf2f7; border-radius: 6px; background: #fbfdff; color: #64748b; font-size: .72rem; line-height: 1.5; text-align: left; }
+    .sv-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; }
+    .sv-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .sv-pill-bad { color: #b42318; background: #fff7f7; border-color: #f2d6d6; }
+    .sv-pill-warn { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .sv-empty { padding: 42px 24px; border: 1px dashed #d7e3f2; border-radius: 10px; background: #fbfdff; text-align: center; }
+    .sv-empty-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #f3f6fa; color: #7b8ea8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+    .sv-empty-title { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .sv-empty-text { margin: 6px 0 0; color: #64748b; font-size: .84rem; }
+    @media (max-width: 900px) { .sv-stats { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .sv-page { padding: 10px 0 40px; } .sv-ward-head { flex-direction: column; } .sv-term-form { width: 100%; } }
+</style>
 {% endblock %}

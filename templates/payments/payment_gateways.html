@@ -1,113 +1,116 @@
 {% extends 'base.html' %}
-{% block title %}Choose a gateway{% endblock title %}
-{% load static %}
+{% load i18n static %}
 
-{% block header %}
-<!-- Add meta tags for mobile and IE -->
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<script src="https://use.fontawesome.com/aade6c6330.js"></script>
-{% endblock %}
+{% block title %}{% trans 'Payment gateways' %} | {% trans 'Learning management system' %}{% endblock %}
 
 {% block content %}
-<style type="text/css">
-	.card-payment {
-		border-top: 10px solid #ddd;
-		border-radius: 0px;
-		padding: 10px;
-		margin: 0;
-		/*background: #fff;*/
-		text-align: center;
-		width: 300px;
-		transition: .5s;
-	}
-	.card-payment:hover {
-		background: #f4f4f4;
-	}
-	.card-payment h4 {
-		font-weight: 200;
-	}
-	.card-payment p {
-		margin: 5px;
-		font-weight: 300;
-	}
-	.card-payment.stripe {
-		border-top-color: #62b8ea;
-	}
-	.card-payment.coinbase {
-		border-top-color: #1652f0;
-	}
-	.card-payment.paylike {
-		border-top-color: #60a65d;
-	}
-	.btn {
-		width: 100%;
-		border-radius: 1px;
-		padding: 10px;
-		color: #fff!important;
-		transition: .5s;
-	}
-	.btn:hover {
-		transform: scale(.95);
-	}
-	.btn:focus {
-		box-shadow: none!important;
-	}
-	.stripe .btn {
-		background: #6869d4;
-	}
-	.coinbase .btn {
-		background: #1652f0;
-	}
-	.paylike .btn {
-		background: #60a65d;
-	}
+<main class="pg-page">
+    <nav class="pg-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Payments' %}</span>
+    </nav>
+
+    <header class="pg-heading">
+        <div>
+            <p class="pg-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-credit-card" aria-hidden="true"></i>{% trans 'Payment gateways' %}</h1>
+            <p class="pg-intro">{% trans 'Choose an available payment method to complete a transaction.' %}</p>
+        </div>
+    </header>
+
+    <div class="pg-grid">
+        <section class="pg-panel">
+            <div class="pg-panel-header">
+                <div>
+                    <p class="pg-panel-eyebrow">{% trans 'Online payment' %}</p>
+                    <h2>{% trans 'GoPay' %}</h2>
+                </div>
+            </div>
+            <div class="pg-panel-body">
+                <p class="pg-text">{% trans 'Pay securely through GoPay.' %}</p>
+                <form method="POST" action="{% url 'gopay_charge' %}">
+                    {% csrf_token %}
+                    <button name="pay" type="submit" class="pg-btn pg-btn-primary"><i class="fas fa-lock" aria-hidden="true"></i>{% trans 'Pay with GoPay' %}</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="pg-panel">
+            <div class="pg-panel-header">
+                <div>
+                    <p class="pg-panel-eyebrow">{% trans 'Card payment' %}</p>
+                    <h2>{% trans 'Stripe' %}</h2>
+                </div>
+            </div>
+            <div class="pg-panel-body">
+                <p class="pg-text">{% trans 'Pay by card using Stripe checkout.' %}</p>
+                <form action="{% url 'stripe_charge' %}" method="POST" class="pg-stripe-form">
+                    {% csrf_token %}
+                    <script src="https://checkout.stripe.com/checkout.js" class="stripe-button"
+                        data-key="{{ key }}"
+                        data-description="{{ description }}"
+                        data-amount="{{ amount }}"
+                        data-locale="auto">
+                    </script>
+                </form>
+                <p class="pg-note">{% trans 'The Stripe checkout button will appear after the script loads.' %}</p>
+            </div>
+        </section>
+
+        <section class="pg-panel">
+            <div class="pg-panel-header">
+                <div>
+                    <p class="pg-panel-eyebrow">{% trans 'Alternative' %}</p>
+                    <h2>{% trans 'Coinbase' %}</h2>
+                </div>
+            </div>
+            <div class="pg-panel-body">
+                <p class="pg-text">{% trans 'Continue to Coinbase to complete payment.' %}</p>
+                <a href="{% url 'coinbase' %}" class="pg-btn pg-btn-secondary"><i class="fas fa-arrow-right" aria-hidden="true"></i>{% trans 'Continue with Coinbase' %}</a>
+            </div>
+        </section>
+
+        <section class="pg-panel">
+            <div class="pg-panel-header">
+                <div>
+                    <p class="pg-panel-eyebrow">{% trans 'Alternative' %}</p>
+                    <h2>{% trans 'Paylike' %}</h2>
+                </div>
+            </div>
+            <div class="pg-panel-body">
+                <p class="pg-text">{% trans 'Continue to Paylike to complete payment.' %}</p>
+                <a href="{% url 'paylike' %}" class="pg-btn pg-btn-secondary"><i class="fas fa-arrow-right" aria-hidden="true"></i>{% trans 'Continue with Paylike' %}</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<style>
+    .pg-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .pg-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .pg-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .pg-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .pg-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .pg-eyebrow, .pg-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .pg-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem,4vw,2.35rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .pg-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .pg-intro { margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .94rem; line-height: 1.7; max-width: 720px; }
+    .pg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .pg-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .pg-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .pg-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .pg-panel-body { padding: 22px; }
+    .pg-text { margin: 0 0 18px; color: #64748b; font-size: .88rem; line-height: 1.7; }
+    .pg-note { margin: 12px 0 0; color: #64748b; font-size: .78rem; line-height: 1.6; }
+    .pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .pg-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .pg-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .pg-btn-secondary { background: #fff; border-color: #d5e1ef; color: #334155; }
+    .pg-btn-secondary:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .pg-stripe-form .stripe-button-el { border-radius: 8px !important; }
+    @media (max-width: 900px) { .pg-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .pg-page { padding: 10px 0 40px; } .pg-btn { width: 100%; } }
 </style>
-<div class="container">
-	<h1 class="display-4">Payment GateWays</h1>
-	<div class="row">
-		<div class="col-12 d-flex justify-content-center">
-
-			  <form method="POST" action="{% url 'gopay_payment' %}">
-				{% csrf_token %}
-				<button name="pay" type="submit" class="btn btn-primary">Zaplatit</button>
-			  </form>
-			  <script type="text/javascript" src="https://gw.sandbox.gopay.com/gp-gw/js/embed.js"></script>
-
-			<div class="card-payment stripe">
-				<h4>Stripe</h4>
-				<form action="{% url 'charge' %}" method="POST">
-				  {% csrf_token %}
-				  <script src="https://checkout.stripe.com/checkout.js" class="stripe-button"
-			          data-key="{{ key }}"
-			          data-description="{{ description }}"
-			          data-amount="{{ amount }}"
-			          data-locale="auto">
-				  </script>
-				</form>
-				<p>
-					Make payment with stripe and get jobs done.
-				</p>
-			</div>
-			<div class="card-payment coinbase">
-				<h4>CoinBase</h4>
-				<a href="{% url 'coinbase' %}" class="btn"><span style="font-weight: 1000">C</span> CoinBase</a>
-				<p>
-					Make payment with stripe and get jobs done.
-				</p>
-			</div>
-			<div class="card-payment paylike">
-				<h4>Paylike</h4>
-				<a href="{% url 'paylike' %}" class="btn">Paylike</a>
-				<p>
-					Make payment with stripe and get jobs done.
-				</p>
-			</div>
-		</div>
-	</div>
-</div>
-
-{% endblock content %}
-
-
-{% block js %}{% endblock js %}
+<script type="text/javascript" src="https://gw.sandbox.gopay.com/gp-gw/js/embed.js"></script>
+{% endblock %}

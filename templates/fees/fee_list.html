@@ -1,106 +1,153 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/clean-ui.css' %}">
-{% endblock %}
-
 {% block title %}{{ title }} | {% trans 'Fees' %}{% endblock %}
 
 {% block content %}
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a></li>
-        <li class="breadcrumb-item active">{% trans 'Fee Structures' %}</li>
-    </ol>
-</nav>
+<main class="fe-page">
+    <nav class="fe-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="/">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'fees:dashboard' %}">{% trans 'Payments' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Fee structures' %}</span>
+    </nav>
 
-<div class="title-1"><i class="fas fa-list-alt"></i> {% trans 'Fee Structure Management' %}</div>
-<br>
-
-
-<div class="card-clean">
-    <div class="card-header-clean d-flex justify-content-between align-items-center">
-        <h3 class="mb-0">{% trans 'Defined Fees' %}</h3>
+    <header class="fe-heading">
         <div>
-            <a href="{% url 'fees:fee_create' %}" class="btn-primary-clean" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <i class="fas fa-plus" style="background: rgba(0,0,0,0.1); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                <span>{% trans 'Add New Fee' %}</span>
-            </a>
+            <p class="fe-eyebrow">{% trans 'Payments' %}</p>
+            <h1><i class="fas fa-list-alt" aria-hidden="true"></i>{% trans 'Fee structures' %}</h1>
+            <p class="fe-intro">{% trans 'Define, review, and replicate fee structures for each class and term.' %}</p>
         </div>
-    </div>
-    <div class="card-body-clean">
-        {% if fees %}
-        <table class="table table-hover table-striped table-bordered">
-            <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>{% trans 'Name' %}</th>
-                    <th>{% trans 'Amount' %}</th>
-                    <th>{% trans 'Division / Class' %}</th>
-                    <th>{% trans 'Term' %}</th>
-                    <th>{% trans 'Status' %}</th>
-                    <th>{% trans 'Actions' %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for fee in fees %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>
-                        <div style="font-weight: 500;">{{ fee.name }}</div>
-                        <small style="color: #5f6368;">{{ fee.description|truncatechars:40 }}</small>
-                    </td>
-                    <td>{{ settings.CURRENCY_SYMBOL }}{{ fee.amount }}</td>
-                    <td>
-                        <span class="badge-info">
-                            {% if fee.division and fee.level %}
-                                {{ fee.get_level_display|default:fee.level }} &middot; {{ fee.get_division_display|default:fee.division }}
-                            {% elif fee.division %}
-                                {% trans 'All classes in' %} {{ fee.get_division_display|default:fee.division }}
-                            {% elif fee.level %}
-                                {{ fee.get_level_display|default:fee.level }}
+        <a href="{% url 'fees:fee_create' %}" class="fe-btn fe-btn-primary"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add fee structure' %}</a>
+    </header>
+
+    <section class="fe-panel">
+        <div class="fe-panel-header">
+            <div>
+                <p class="fe-panel-eyebrow">{% trans 'Configuration' %}</p>
+                <h2>{% trans 'Defined fees' %}</h2>
+            </div>
+        </div>
+        <div class="fe-table-wrap">
+            {% if fees %}
+            <table class="fe-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="fe-col-num">#</th>
+                        <th scope="col">{% trans 'Name' %}</th>
+                        <th scope="col">{% trans 'Class / level' %}</th>
+                        <th scope="col">{% trans 'Term' %}</th>
+                        <th scope="col" class="fe-col-right">{% trans 'Amount' %}</th>
+                        <th scope="col" class="fe-col-center">{% trans 'Mandatory' %}</th>
+                        <th scope="col">{% trans 'Components' %}</th>
+                        <th scope="col" class="fe-col-actions">{% trans 'Actions' %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in fees %}
+                    <tr>
+                        <td class="fe-col-num">{{ forloop.counter }}</td>
+                        <td class="fe-strong">{{ fee.name }}</td>
+                        <td>{{ fee.get_level_display }}</td>
+                        <td>{{ fee.term }}</td>
+                        <td class="fe-col-right fe-money">{{ settings.CURRENCY_SYMBOL }}{{ fee.amount }}</td>
+                        <td class="fe-col-center">
+                            {% if fee.is_mandatory %}
+                            <span class="fe-pill fe-pill-good">{% trans 'Yes' %}</span>
                             {% else %}
-                                {% trans 'All Classes' %}
+                            <span class="fe-pill fe-pill-muted">{% trans 'No' %}</span>
                             {% endif %}
-                        </span>
-                    </td>
-                    <td>{{ fee.term }}</td>
-                    <td>
-                        {% if fee.is_active %}
-                        <span class="badge-clean badge-success">{% trans 'Active' %}</span>
-                        {% else %}
-                        <span class="badge-clean badge-danger">{% trans 'Inactive' %}</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="{% url 'fees:fee_duplicate' fee.id %}" class="btn-sm btn-outline-clean" title="{% trans 'Replicate to Other Classes' %}">
-                                <i class="fas fa-copy"></i>
-                            </a>
-                            <a href="{% url 'fees:fee_edit' fee.id %}" class="btn-sm btn-outline-clean" title="{% trans 'Edit' %}">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="{% url 'fees:fee_delete' fee.id %}" class="btn-sm btn-outline-clean" style="color: #d93025; border-color: #d93025;" title="{% trans 'Delete' %}">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-            <p class="empty-state-text">{% trans 'No fee structures defined yet.' %}</p>
-            <a href="{% url 'fees:fee_create' %}" class="btn-primary-clean" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <i class="fas fa-plus" style="background: rgba(0,0,0,0.1); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;"></i>
-                <span>{% trans 'Create First Fee' %}</span>
-            </a>
+                        </td>
+                        <td>
+                            {% if fee.items.exists %}
+                            <details class="fe-details">
+                                <summary class="fe-summary">{% blocktrans with count=fee.items.count %}{{ count }} items{% endblocktrans %}</summary>
+                                <ul class="fe-component-list">
+                                    {% for item in fee.items.all %}
+                                    <li>
+                                        <span>{{ item.name }}{% if item.is_optional %} <span class="fe-muted">({% trans 'Optional' %})</span>{% endif %}</span>
+                                        <span class="fe-money-sm">{{ settings.CURRENCY_SYMBOL }}{{ item.amount }}</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                            {% else %}
+                            <span class="fe-muted">{% trans 'No components' %}</span>
+                            {% endif %}
+                        </td>
+                        <td class="fe-col-actions">
+                            <div class="fe-actions">
+                                <a href="{% url 'fees:fee_edit' fee.pk %}" class="fe-icon-btn" title="{% trans 'Edit' %}"><i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Edit' %}</span></a>
+                                <a href="{% url 'fees:fee_replicate' fee.pk %}" class="fe-icon-btn fe-icon-info" title="{% trans 'Replicate to other classes' %}"><i class="fas fa-copy" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Replicate' %}</span></a>
+                                <form action="{% url 'fees:fee_delete' fee.pk %}" method="post" class="fe-inline-form" onsubmit="return confirm('{% trans "Delete this fee structure?" %}');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="fe-icon-btn fe-icon-danger" title="{% trans 'Delete' %}"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Delete' %}</span></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="fe-empty">
+                <div class="fe-empty-icon"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></div>
+                <p class="fe-empty-title">{% trans 'No fee structures defined yet' %}</p>
+                <p class="fe-empty-text">{% trans 'Create a fee structure to start assigning fees for a class and term.' %}</p>
+                <a href="{% url 'fees:fee_create' %}" class="fe-btn fe-btn-primary">{% trans 'Add fee structure' %}</a>
+            </div>
+            {% endif %}
         </div>
-        {% endif %}
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .fe-page { max-width: 1280px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .fe-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .fe-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .fe-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .fe-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .fe-eyebrow, .fe-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .fe-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.7rem,4vw,2.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .fe-heading h1 i { color: #5b7aa6; font-size: .62em; }
+    .fe-intro { margin: 9px 0 0; color: var(--ds-muted, #64748b); font-size: .92rem; line-height: 1.7; max-width: 760px; }
+    .fe-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .fe-panel-header { padding: 18px 22px; border-bottom: 1px solid #edf2f7; background: #fbfdff; }
+    .fe-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.05rem; font-weight: 700; }
+    .fe-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .fe-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; }
+    .fe-table th, .fe-table td { padding: 13px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .85rem; }
+    .fe-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .fe-table tbody tr:hover { background: #fafcff; }
+    .fe-table tbody tr:last-child td { border-bottom: 0; }
+    .fe-col-num { width: 56px; text-align: center !important; color: #94a3b8; }
+    .fe-col-right { text-align: right !important; }
+    .fe-col-center { text-align: center !important; }
+    .fe-col-actions { width: 140px; text-align: right !important; }
+    .fe-strong { color: var(--ds-brand, #172554); font-weight: 600; }
+    .fe-money { color: #166534; font-weight: 700; white-space: nowrap; }
+    .fe-money-sm { color: #166534; font-weight: 600; white-space: nowrap; }
+    .fe-muted { color: #64748b; }
+    .fe-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; }
+    .fe-pill-good { color: #166534; background: #ecfdf3; border-color: #ccebd8; }
+    .fe-pill-muted { color: #475569; background: #f8fafc; border-color: #e2e8f0; }
+    .fe-details summary { cursor: pointer; color: var(--ds-accent, #2563eb); font-weight: 600; font-size: .82rem; }
+    .fe-component-list { margin: 10px 0 0; padding-left: 18px; color: #475569; font-size: .8rem; }
+    .fe-component-list li { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+    .fe-actions { display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .fe-inline-form { display: inline; margin: 0; }
+    .fe-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid #dbe5f1; color: #475569; background: #fff; text-decoration: none; cursor: pointer; }
+    .fe-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .fe-icon-info:hover { color: #0369a1; border-color: #bae6fd; background: #f0f9ff; }
+    .fe-icon-danger:hover { color: #b42318; border-color: #f2caca; background: #fff7f7; }
+    .fe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; }
+    .fe-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .fe-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .fe-empty { padding: 42px 24px; text-align: center; }
+    .fe-empty-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; background: #f3f6fa; color: #7b8ea8; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+    .fe-empty-title { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .fe-empty-text { margin: 6px 0 16px; color: #64748b; font-size: .84rem; }
+    @media (max-width: 767.98px) { .fe-page { padding: 10px 0 40px; } .fe-btn { width: 100%; } }
+</style>
 {% endblock %}

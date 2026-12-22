@@ -1,759 +1,714 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load crispy_forms_tags %}
+{% load i18n crispy_forms_tags %}
 
 {% block title %}{% trans 'School Settings' %} | {{ school.name }}{% endblock %}
 
 {% block content %}
-<style>
-  :root {
-    --primary-gradient: linear-gradient(135deg, {{ school.primary_color|default:"#4f46e5" }}, {{ school.secondary_color|default:"#7c3aed" }});
-    --glass-bg: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.3);
-  }
-
-  /* Premium Background & Glassmorphism */
-  body {
-    background-color: #f8fafc;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
-      radial-gradient(at 100% 100%, rgba(124, 58, 237, 0.05) 0px, transparent 50%);
-  }
-
-  .settings-hero {
-    background: var(--primary-gradient);
-    border-radius: 1.5rem;
-    color: #fff;
-    padding: 3rem;
-    margin-bottom: 2.5rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-  }
-
-  .settings-hero::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -20%;
-    width: 100%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
-    transform: rotate(-15deg);
-  }
-
-  .settings-hero i.hero-bg-icon {
-    font-size: 10rem;
-    opacity: 0.1;
-    position: absolute;
-    right: -2rem;
-    top: 50%;
-    transform: translateY(-50%) rotate(-15deg);
-  }
-
-  .settings-card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--glass-border);
-    border-radius: 1.5rem;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.04);
-    padding: 2.5rem;
-    transition: transform 0.3s ease;
-  }
-
-  /* Sidebar Navigation Polish */
-  .settings-nav .nav-link {
-    border-radius: 1rem;
-    padding: 1rem 1.5rem;
-    font-weight: 600;
-    color: #64748b;
-    margin-bottom: 0.5rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    border: 1px solid transparent;
-  }
-
-  .settings-nav .nav-link:hover {
-    background: rgba(255, 255, 255, 0.5);
-    color: #1e293b;
-    transform: translateX(5px);
-  }
-
-  .settings-nav .nav-link.active {
-    background: #fff;
-    color: {{ school.primary_color|default:"#4f46e5" }};
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: rgba(0,0,0,0.05);
-  }
-
-  .settings-nav .nav-link i {
-    font-size: 1.1rem;
-    width: 1.5rem;
-    text-align: center;
-  }
-
-  /* Grade Weight Component Cards */
-  .weight-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 1.25rem;
-    padding: 1.5rem;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .weight-card:hover {
-    border-color: {{ school.primary_color|default:"#4f46e5" }};
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.05);
-  }
-
-  .weight-card.disabled {
-    background: #f1f5f9;
-    border-color: #f1f5f9;
-    opacity: 0.7;
-  }
-
-  .weight-card.disabled input {
-    background: #e2e8f0;
-    cursor: not-allowed;
-  }
-
-  .weight-card .icon-box {
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.75rem;
-    background: rgba(79, 70, 229, 0.1);
-    color: {{ school.primary_color|default:"#4f46e5" }};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-  }
-
-  /* Custom Switches */
-  .form-check-input:checked {
-    background-color: {{ school.primary_color|default:"#4f46e5" }};
-    border-color: {{ school.primary_color|default:"#4f46e5" }};
-  }
-
-  /* Total Progress Bar */
-  .total-card {
-    background: #fff;
-    border-radius: 1.25rem;
-    padding: 2rem;
-    border-left: 5px solid;
-    transition: border-color 0.3s ease;
-  }
-
-  .total-card.valid { border-left-color: #22c55e; }
-  .total-card.invalid { border-left-color: #ef4444; }
-  .total-card.warning { border-left-color: #f59e0b; }
-
-  /* Promotion Visual Gauge */
-  .promotion-gauge-container {
-    position: relative;
-    height: 60px;
-    background: #f1f5f9;
-    border-radius: 30px;
-    margin: 2rem 0;
-    overflow: hidden;
-    display: flex;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
-  }
-
-  .gauge-segment {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.85rem;
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-  }
-
-  .gauge-segment::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    height: 40%;
-    width: 1px;
-    background: rgba(255,255,255,0.3);
-  }
-
-  .segment-fail { background: #ef4444; }
-  .segment-borderline { background: #f59e0b; }
-  .segment-pass { background: #22c55e; }
-
-  /* Better Tooltips/Hints */
-  .hint-text {
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  /* Logo Image Polish */
-  .logo-uploader {
-    position: relative;
-    width: 120px;
-    height: 120px;
-    border-radius: 1rem;
-    border: 2px dashed #cbd5e1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    overflow: hidden;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .logo-uploader:hover {
-    border-color: {{ school.primary_color|default:"#4f46e5" }};
-    background: rgba(79, 70, 229, 0.02);
-  }
-
-  .logo-uploader img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-
-  /* Animations */
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .animate-fade-in {
-    animation: fadeInUp 0.5s ease forwards;
-  }
-
-</style>
-
-<div class="animate-fade-in">
-  <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">{% trans 'Home' %}</a></li>
-      <li class="breadcrumb-item active fw-bold" style="color: {{ school.primary_color|default:"#4f46e5" }}">{% trans 'School Settings' %}</li>
-    </ol>
+<main class="ss-page">
+  <nav class="ss-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+    <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% trans 'School settings' %}</span>
   </nav>
 
-  <div class="settings-hero">
-    <i class="fas fa-cog hero-bg-icon"></i>
-    <div class="position-relative">
-      <h1 class="display-5 fw-bold mb-2">{% trans 'School Settings' %}</h1>
-      <p class="fs-5 opacity-90 mb-0">
-        {{ school.name }} &bull; {% trans 'Personalize identity and define academic standards' %}
-      </p>
+  <header class="ss-heading">
+    <div>
+      <p class="ss-eyebrow">{% trans 'Administration' %}</p>
+      <h1><i class="fas fa-school" aria-hidden="true"></i>{% trans 'School settings' %}</h1>
+      <p class="ss-intro">{% trans 'Manage your school identity, divisions, grading rules, and promotion policy.' %}</p>
+      <p class="ss-school-name">{% trans 'School' %}: <strong>{{ school.name }}</strong></p>
     </div>
-  </div>
+  </header>
 
-
-  <div class="row g-4">
-    <!-- Sidebar Navigation -->
-    <div class="col-lg-3">
-      <div class="settings-card p-3">
-        <h6 class="text-uppercase text-muted fw-bold small px-3 mb-3">{% trans 'Configuration' %}</h6>
-        <div class="settings-nav d-flex flex-column">
-          <a class="nav-link {% if active_tab == 'identity' %}active{% endif %}" href="{% url 'school_settings_identity' %}">
-            <i class="fas fa-fingerprint"></i> {% trans 'General Identity' %}
+  <div class="ss-layout">
+    <aside class="ss-sidebar" aria-label="{% trans 'Settings sections' %}">
+      <div class="ss-sidebar-panel">
+        <p class="ss-sidebar-label">{% trans 'Configuration' %}</p>
+        <nav class="ss-nav">
+          <a href="{% url 'school_settings_identity' %}" class="ss-nav-link {% if active_tab == 'identity' %}is-active{% endif %}" {% if active_tab == 'identity' %}aria-current="page"{% endif %}>
+            <span class="ss-nav-icon"><i class="fas fa-id-card" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Identity & branding' %}</span>
+              <span class="ss-nav-sub">{% trans 'Name, logo, contacts' %}</span>
+            </span>
           </a>
-          <a class="nav-link {% if active_tab == 'divisions' %}active{% endif %}" href="{% url 'school_settings_divisions' %}">
-            <i class="fas fa-layer-group"></i> {% trans 'Divisions & Classes' %}
+          <a href="{% url 'school_settings_divisions' %}" class="ss-nav-link {% if active_tab == 'divisions' %}is-active{% endif %}" {% if active_tab == 'divisions' %}aria-current="page"{% endif %}>
+            <span class="ss-nav-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Divisions & classes' %}</span>
+              <span class="ss-nav-sub">{% trans 'School structure' %}</span>
+            </span>
           </a>
-          <a class="nav-link {% if active_tab == 'grading' %}active{% endif %}" href="{% url 'school_settings_grading' %}">
-            <i class="fas fa-chart-pie"></i> {% trans 'Grade Weights' %}
+          <a href="{% url 'school_settings_grading' %}" class="ss-nav-link {% if active_tab == 'grading' %}is-active{% endif %}" {% if active_tab == 'grading' %}aria-current="page"{% endif %}>
+            <span class="ss-nav-icon"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Grade weights' %}</span>
+              <span class="ss-nav-sub">{% trans 'Assessment distribution' %}</span>
+            </span>
           </a>
-          <a class="nav-link {% if active_tab == 'student_ids' %}active{% endif %}" href="{% url 'school_settings_student_ids' %}">
-            <i class="fas fa-id-card"></i> {% trans 'Student ID Formats' %}
+          <a href="{% url 'school_settings_student_ids' %}" class="ss-nav-link {% if active_tab == 'student_ids' %}is-active{% endif %}" {% if active_tab == 'student_ids' %}aria-current="page"{% endif %}>
+            <span class="ss-nav-icon"><i class="fas fa-id-badge" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Student ID formats' %}</span>
+              <span class="ss-nav-sub">{% trans 'Prefixes and patterns' %}</span>
+            </span>
           </a>
-          <a class="nav-link {% if active_tab == 'promotion' %}active{% endif %}" href="{% url 'school_settings_promotion' %}">
-            <i class="fas fa-stairs"></i> {% trans 'Promotion Rules' %}
+          <a href="{% url 'school_settings_promotion' %}" class="ss-nav-link {% if active_tab == 'promotion' %}is-active{% endif %}" {% if active_tab == 'promotion' %}aria-current="page"{% endif %}>
+            <span class="ss-nav-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Promotion policy' %}</span>
+              <span class="ss-nav-sub">{% trans 'Pass and fail rules' %}</span>
+            </span>
           </a>
-          <div class="my-3 border-top mx-3"></div>
-          <h6 class="text-uppercase text-muted fw-bold small px-3 mb-3">{% trans 'Operations' %}</h6>
-          <a class="nav-link {% if active_tab == 'requests' %}active{% endif %}" href="{% url 'promotion_requests_list' %}">
-            <i class="fas fa-bell"></i> {% trans 'Requests' %}
-            {% if pending_count %}<span class="badge bg-danger rounded-pill ms-auto">{{ pending_count }}</span>{% endif %}
+          <a href="{% url 'promotion_requests_list' %}" class="ss-nav-link ss-nav-link-sub">
+            <span class="ss-nav-icon"><i class="fas fa-inbox" aria-hidden="true"></i></span>
+            <span class="ss-nav-copy">
+              <span class="ss-nav-title">{% trans 'Promotion requests' %}</span>
+              <span class="ss-nav-sub">{% trans 'Review exceptions' %}</span>
+            </span>
+            {% if pending_count %}<span class="ss-badge">{{ pending_count }}</span>{% endif %}
           </a>
-        </div>
+        </nav>
       </div>
-    </div>
+    </aside>
 
-    <!-- Main Content Area -->
-    <div class="col-lg-9">
-      <div class="settings-card">
-        
-        {% if active_tab == 'identity' %}
-        {# ────────────────── IDENTITY SECTION ────────────────── #}
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <h3 class="fw-bold m-0 text-dark">{% trans 'Identity & Branding' %}</h3>
-          <span class="badge bg-light text-dark border p-2">{% trans 'Admin Only' %}</span>
+    <section class="ss-content">
+      {% if active_tab == 'identity' %}
+      <div class="ss-panel">
+        <div class="ss-panel-header">
+          <div>
+            <p class="ss-panel-eyebrow">{% trans 'Identity' %}</p>
+            <h2>{% trans 'School identity and branding' %}</h2>
+            <p class="ss-panel-intro">{% trans 'These details appear across the portal, reports, and printed documents.' %}</p>
+          </div>
         </div>
+        <div class="ss-panel-body">
+          <form method="post" enctype="multipart/form-data" class="ss-form">
+            {% csrf_token %}
 
-        <form method="post" enctype="multipart/form-data">
-          {% csrf_token %}
-          <div class="row g-4">
-            <!-- Branding Visuals -->
-            <div class="col-12">
-              <div class="p-4 bg-light rounded-4 border">
-                <h6 class="fw-bold mb-4 text-secondary">{% trans 'Visual Branding' %}</h6>
-                <div class="row align-items-center g-4">
-                  <div class="col-auto text-center">
-                    <label class="d-block mb-3 small fw-bold">{% trans 'Main Logo' %}</label>
-                    <div class="logo-uploader" onclick="document.getElementById('id_logo').click();">
-                      {% if school.logo %}
-                        <img src="{{ school.logo.url }}" alt="Logo">
-                      {% else %}
-                        <i class="fas fa-cloud-upload-alt fa-2x text-muted"></i>
-                      {% endif %}
-                    </div>
-                    <div style="display:none">{{ form.logo }}</div>
+            <div class="ss-subsection">
+              <h3 class="ss-subtitle">{% trans 'Branding' %}</h3>
+              <div class="ss-brand-grid">
+                <div class="ss-brand-card">
+                  <p class="ss-field-label">{% trans 'School logo' %}</p>
+                  <div class="ss-logo-preview">
+                    {% if school.logo %}
+                    <img src="{{ school.logo.url }}" alt="{{ school.name }}" class="ss-logo-img">
+                    {% else %}
+                    <div class="ss-logo-placeholder"><i class="fas fa-school" aria-hidden="true"></i></div>
+                    {% endif %}
                   </div>
-                  <div class="col-auto text-center">
-                    <label class="d-block mb-3 small fw-bold">{% trans 'School Crest' %}</label>
-                    <div class="logo-uploader" onclick="document.getElementById('id_secondary_logo').click();">
-                      {% if school.secondary_logo %}
-                        <img src="{{ school.secondary_logo.url }}" alt="Crest">
-                      {% else %}
-                        <i class="fas fa-shield-alt fa-2x text-muted"></i>
-                      {% endif %}
+                  <div class="ss-field">{{ form.logo }}</div>
+                  <p class="ss-help">{% trans 'PNG or JPG. Transparent background works best.' %}</p>
+                </div>
+                <div class="ss-brand-card ss-brand-card-wide">
+                  <p class="ss-field-label">{% trans 'Brand colors' %}</p>
+                  <p class="ss-help ss-help-top">{% trans 'Used for accents across the school portal.' %}</p>
+                  <div class="ss-color-grid">
+                    <div class="ss-field">
+                      <label class="ss-label" for="{{ form.primary_color.id_for_label }}">{% trans 'Primary' %}</label>
+                      {{ form.primary_color }}
                     </div>
-                    <div style="display:none">{{ form.secondary_logo }}</div>
-                  </div>
-                  <div class="col">
-                    <div class="row g-3">
-                      <div class="col-md-4 text-center">
-                        <label class="form-label small fw-bold">{% trans 'Primary Color' %}</label>
-                        {{ form.primary_color }}
-                      </div>
-                      <div class="col-md-4 text-center">
-                        <label class="form-label small fw-bold">{% trans 'Secondary' %}</label>
-                        {{ form.secondary_color }}
-                      </div>
-                      <div class="col-md-4 text-center">
-                        <label class="form-label small fw-bold">{% trans 'Accent' %}</label>
-                        {{ form.accent_color }}
-                      </div>
+                    <div class="ss-field">
+                      <label class="ss-label" for="{{ form.secondary_color.id_for_label }}">{% trans 'Secondary' %}</label>
+                      {{ form.secondary_color }}
+                    </div>
+                    <div class="ss-field">
+                      <label class="ss-label" for="{{ form.accent_color.id_for_label }}">{% trans 'Accent' %}</label>
+                      {{ form.accent_color }}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Basic Information -->
-            <div class="col-md-6">
-              <label class="form-label fw-bold">{% trans 'School Name' %}</label>
-              {{ form.name }}
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold">{% trans 'Motto' %}</label>
-              {{ form.motto }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Official Email' %}</label>
-              {{ form.email }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Phone Number' %}</label>
-              {{ form.phone }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Support Email' %}</label>
-              {{ form.support_email }}
-              <small class="form-text text-muted">{% trans 'Shown in account emails and school reports for help requests.' %}</small>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Support Phone' %}</label>
-              {{ form.support_phone }}
-              <small class="form-text text-muted">{% trans 'Shown with the support email where contact details appear.' %}</small>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Founded In' %}</label>
-              {{ form.founded_year }}
-            </div>
-            <div class="col-md-8">
-              <label class="form-label fw-bold">{% trans 'Address' %}</label>
-              {{ form.address }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold">{% trans 'Website' %}</label>
-              {{ form.website }}
+            <div class="ss-subsection">
+              <h3 class="ss-subtitle">{% trans 'School information' %}</h3>
+              <div class="ss-form-grid">
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.name.id_for_label }}">{% trans 'School name' %}</label>
+                  {{ form.name }}
+                  {% if form.name.errors %}<div class="ss-error">{{ form.name.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.motto.id_for_label }}">{% trans 'Motto' %}</label>
+                  {{ form.motto }}
+                  {% if form.motto.errors %}<div class="ss-error">{{ form.motto.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.email.id_for_label }}">{% trans 'Official email' %}</label>
+                  {{ form.email }}
+                  {% if form.email.errors %}<div class="ss-error">{{ form.email.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.phone.id_for_label }}">{% trans 'Phone number' %}</label>
+                  {{ form.phone }}
+                  {% if form.phone.errors %}<div class="ss-error">{{ form.phone.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.support_email.id_for_label }}">{% trans 'Support email' %}</label>
+                  {{ form.support_email }}
+                  <p class="ss-help">{% trans 'Shown in account emails and school reports for help requests.' %}</p>
+                  {% if form.support_email.errors %}<div class="ss-error">{{ form.support_email.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.support_phone.id_for_label }}">{% trans 'Support phone' %}</label>
+                  {{ form.support_phone }}
+                  <p class="ss-help">{% trans 'Shown with the support email where contact details appear.' %}</p>
+                  {% if form.support_phone.errors %}<div class="ss-error">{{ form.support_phone.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.founded_year.id_for_label }}">{% trans 'Founded in' %}</label>
+                  {{ form.founded_year }}
+                  {% if form.founded_year.errors %}<div class="ss-error">{{ form.founded_year.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.website.id_for_label }}">{% trans 'Website' %}</label>
+                  {{ form.website }}
+                  {% if form.website.errors %}<div class="ss-error">{{ form.website.errors }}</div>{% endif %}
+                </div>
+                <div class="ss-field ss-span-2">
+                  <label class="ss-label" for="{{ form.address.id_for_label }}">{% trans 'Address' %}</label>
+                  {{ form.address }}
+                  {% if form.address.errors %}<div class="ss-error">{{ form.address.errors }}</div>{% endif %}
+                </div>
+              </div>
             </div>
 
-            <div class="col-12 mt-5">
-              <button type="submit" class="btn btn-lg w-100 fw-bold border-0 shadow-sm" style="background: var(--primary-gradient); color: #fff;">
-                <i class="fas fa-check-circle me-2"></i> {% trans 'Save Identity Update' %}
-              </button>
+            <div class="ss-actions">
+              <button type="submit" class="ss-btn ss-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save identity changes' %}</button>
             </div>
-          </div>
-        </form>
-
-        {% elif active_tab == 'divisions' %}
-        {# ────────────────── DIVISIONS SECTION ────────────────── #}
-        <div class="d-flex align-items-center justify-content-between mb-4">
+          </form>
+        </div>
+      </div>
+      {% elif active_tab == 'divisions' %}
+      <div class="ss-panel">
+        <div class="ss-panel-header">
           <div>
-            <h3 class="fw-bold m-0 text-dark">{% trans 'Divisions & Classes' %}</h3>
-            <p class="text-muted mb-0">{% trans 'Add divisions your school uses, such as Creche, and the classes under them.' %}</p>
+            <p class="ss-panel-eyebrow">{% trans 'Structure' %}</p>
+            <h2>{% trans 'Divisions and classes' %}</h2>
+            <p class="ss-panel-intro">{% trans 'Add divisions your school uses, such as Creche, and manage the classes under each division.' %}</p>
           </div>
         </div>
+        <div class="ss-panel-body">
 
-        <div class="alert alert-light border small mb-4">
-          <strong>{% trans 'Current division order:' %}</strong>
-          {% for key, label in division_choices %}{{ label }}{% if not forloop.last %} &rarr; {% endif %}{% endfor %}.
-          {% trans 'Nursery, Primary and JHS are built in; extras can be added and reordered below.' %}
-        </div>
-
-        <form method="post" action="{% url 'school_settings_divisions' %}" class="border rounded p-3 mb-4">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="save_order">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="fw-bold mb-0"><i class="fas fa-sort me-2"></i>{% trans 'Arrange divisions' %}</h5>
-            <span class="small text-muted">{% trans 'Lower numbers appear first.' %}</span>
+          <div class="ss-note">
+            <span class="ss-note-label">{% trans 'Current division order' %}</span>
+            <p class="ss-note-text">
+              {% for key, label in division_choices %}{{ label }}{% if not forloop.last %} <span class="ss-note-sep" aria-hidden="true">&rarr;</span> {% endif %}{% endfor %}
+            </p>
+            <p class="ss-note-sub">{% trans 'Nursery, Primary and JHS are built in. Extra divisions can be added and reordered below.' %}</p>
           </div>
-          {% if division_order_form.non_field_errors %}
-          <div class="alert alert-danger py-2">{{ division_order_form.non_field_errors }}</div>
-          {% endif %}
-          <div class="row g-3">
-            {% for name, field in division_order_form.division_order_fields %}
-            <div class="col-md-3 col-6">
-              <label class="form-label small fw-bold mb-1" for="{{ field.id_for_label }}">{{ name }}</label>
-              {{ field }}
+
+          <div class="ss-subsection">
+            <h3 class="ss-subtitle">{% trans 'Arrange divisions' %}</h3>
+            <form method="post" action="{% url 'school_settings_divisions' %}" class="ss-inline-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="save_order">
+              {% if division_order_form.non_field_errors %}<div class="ss-error">{{ division_order_form.non_field_errors }}</div>{% endif %}
+              <div class="ss-order-grid">
+                {% for name, field in division_order_form.division_order_fields %}
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ field.id_for_label }}">{{ name }}</label>
+                  {{ field }}
+                </div>
+                {% endfor %}
+              </div>
+              <div class="ss-actions ss-actions-tight">
+                <button class="ss-btn ss-btn-secondary" type="submit"><i class="fas fa-sort" aria-hidden="true"></i>{% trans 'Save order' %}</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="ss-subsection">
+            <h3 class="ss-subtitle">{% trans 'Add a division' %}</h3>
+            <form method="post" action="{% url 'school_settings_divisions' %}" class="ss-inline-form">
+              {% csrf_token %}
+              <div class="ss-form-grid ss-form-grid-4">
+                <div class="ss-field ss-span-2">{{ division_form.name|as_crispy_field }}</div>
+                <div class="ss-field">{{ division_form.id_prefix|as_crispy_field }}</div>
+                <div class="ss-field">{{ division_form.id_pattern|as_crispy_field }}</div>
+                <div class="ss-field ss-span-4">{{ division_form.levels|as_crispy_field }}</div>
+              </div>
+              <div class="ss-actions ss-actions-tight">
+                <button class="ss-btn ss-btn-primary" type="submit"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add division' %}</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="ss-subsection ss-subsection-last">
+            <h3 class="ss-subtitle">{% trans 'Custom divisions' %}</h3>
+            {% for division, form in division_forms %}
+            <div class="ss-division-card">
+              <div class="ss-division-head">
+                <div>
+                  <h4 class="ss-division-name">{{ division.name }}</h4>
+                  <p class="ss-division-meta"><span class="ss-meta-label">{% trans 'Classes' %}:</span>
+                    {% for level in division.levels.all %}{{ level.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="ss-muted">{% trans 'None' %}</span>{% endfor %}
+                  </p>
+                  <p class="ss-division-meta"><span class="ss-meta-label">{% trans 'ID prefix' %}:</span> {{ division.id_prefix|default:"—" }}</p>
+                </div>
+                <div class="ss-division-actions">
+                  <button class="ss-btn ss-btn-secondary ss-btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#edit-division-{{ division.pk }}" aria-expanded="false" aria-controls="edit-division-{{ division.pk }}">
+                    <i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit' %}
+                  </button>
+                  <form method="post" action="{% url 'school_settings_divisions' %}" class="ss-inline-delete">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="division_id" value="{{ division.pk }}">
+                    <button class="ss-btn ss-btn-danger ss-btn-sm" type="submit" onclick="return confirm('{% trans "Delete this division? Existing student records keep their current values." %}');">
+                      <i class="fas fa-trash" aria-hidden="true"></i>{% trans 'Delete' %}
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <div class="collapse" id="edit-division-{{ division.pk }}">
+                <div class="ss-division-edit">
+                  <form method="post" action="{% url 'school_settings_divisions' %}">
+                    {% csrf_token %}
+                    {{ form.division_id }}
+                    <div class="ss-form-grid ss-form-grid-4">
+                      <div class="ss-field ss-span-2">{{ form.name|as_crispy_field }}</div>
+                      <div class="ss-field">{{ form.id_prefix|as_crispy_field }}</div>
+                      <div class="ss-field">{{ form.id_pattern|as_crispy_field }}</div>
+                      <div class="ss-field ss-span-4">{{ form.levels|as_crispy_field }}</div>
+                    </div>
+                    <div class="ss-actions ss-actions-tight">
+                      <button class="ss-btn ss-btn-primary ss-btn-sm" type="submit"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save changes' %}</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="ss-empty-inline">
+              <p class="ss-empty-title">{% trans 'No custom divisions yet' %}</p>
+              <p class="ss-empty-text">{% trans 'Add a division above if your school uses divisions beyond the built-in ones.' %}</p>
             </div>
             {% endfor %}
           </div>
-          <button class="btn btn-outline-primary mt-3" type="submit"><i class="fas fa-save me-1"></i>{% trans 'Save order' %}</button>
-        </form>
-
-        <form method="post" action="{% url 'school_settings_divisions' %}" class="border rounded p-4 mb-4">
-          {% csrf_token %}
-          <h5 class="fw-bold mb-3"><i class="fas fa-plus-circle me-2"></i>{% trans 'Add a division' %}</h5>
-          <div class="row g-3">
-            <div class="col-md-6">{{ division_form.name|as_crispy_field }}</div>
-            <div class="col-md-3">{{ division_form.id_prefix|as_crispy_field }}</div>
-            <div class="col-md-3">{{ division_form.id_pattern|as_crispy_field }}</div>
-            <div class="col-12">{{ division_form.levels|as_crispy_field }}</div>
+        </div>
+      </div>
+      {% elif active_tab == 'grading' %}
+      <div class="ss-panel">
+        <div class="ss-panel-header ss-panel-header-row">
+          <div>
+            <p class="ss-panel-eyebrow">{% trans 'Assessment' %}</p>
+            <h2>{% trans 'Grade weights' %}</h2>
+            <p class="ss-panel-intro">{% trans 'Define how continuous assessment and exams contribute to the final score. The total must equal 100%.' %}</p>
           </div>
-          <button class="btn btn-primary mt-3" type="submit"><i class="fas fa-save me-1"></i>{% trans 'Add division' %}</button>
-        </form>
+          <div class="ss-header-aside">
+            <span class="ss-aside-label">{% trans 'Target' %}</span>
+            <span class="ss-aside-value">100%</span>
+          </div>
+        </div>
+        <div class="ss-panel-body">
+          <form method="post" id="gradingForm" class="ss-form">
+            {% csrf_token %}
 
-        <h5 class="fw-bold mb-3">{% trans 'Custom divisions' %}</h5>
-        {% for division, form in division_forms %}
-        <div class="border rounded p-3 mb-3">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h6 class="fw-bold mb-1">{{ division.name }}</h6>
-              <div class="small text-muted">
-                {% trans 'Classes:' %}
-                {% for level in division.levels.all %}{{ level.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans 'None' %}{% endfor %}
+            <div class="ss-total-card" id="totalSummaryCard">
+              <div class="ss-total-top">
+                <div>
+                  <p class="ss-total-label">{% trans 'Total weight' %}</p>
+                  <p class="ss-total-status" id="statusMessage">{% trans 'Calculated automatically' %}</p>
+                </div>
+                <div class="ss-total-value" id="totalValue">--</div>
               </div>
-              <div class="small text-muted">{% trans 'ID prefix:' %} {{ division.id_prefix }}</div>
+              <div class="ss-progress-track" aria-hidden="true">
+                <div id="totalProgressBar" class="ss-progress-bar" role="progressbar" style="width:0%"></div>
+              </div>
             </div>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-division-{{ division.pk }}">
-                <i class="fas fa-edit me-1"></i>{% trans 'Edit' %}
-              </button>
-              <form method="post" action="{% url 'school_settings_divisions' %}">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="division_id" value="{{ division.pk }}">
-                <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('{% trans 'Delete this division? Existing student records keep their current values.' %}');">
-                  <i class="fas fa-trash me-1"></i>{% trans 'Delete' %}
-                </button>
-              </form>
+
+            <div class="ss-weight-grid">
+              <div class="ss-weight-card">
+                <div class="ss-weight-head">
+                  <div class="ss-weight-icon"><i class="fas fa-file-lines" aria-hidden="true"></i></div>
+                  <div>
+                    <h3 class="ss-weight-title">{% trans 'End of term exam' %}</h3>
+                    <span class="ss-pill ss-pill-muted">{% trans 'Required' %}</span>
+                  </div>
+                </div>
+                <label class="ss-label" for="{{ form.exam_weight.id_for_label }}">{% trans 'Weight (%)' %}</label>
+                <div class="ss-input-suffix">
+                  {{ form.exam_weight }}
+                  <span class="ss-suffix">%</span>
+                </div>
+                <p class="ss-help">{% trans 'Primary weight for end-of-term assessment.' %}</p>
+              </div>
+
+              {% for toggle, weight, label_en, help_en, icon in component_data %}
+              <div class="ss-weight-card" id="card_{{ weight.html_name }}">
+                <div class="ss-weight-head">
+                  <div class="ss-weight-icon"><i class="{{ icon|default:'fas fa-tasks' }}" aria-hidden="true"></i></div>
+                  <div class="ss-weight-head-copy">
+                    <h3 class="ss-weight-title">{{ label_en }}</h3>
+                    <label class="ss-switch">
+                      {{ toggle }}
+                      <span class="ss-switch-text">{% trans 'Use this component' %}</span>
+                    </label>
+                  </div>
+                </div>
+                <label class="ss-label" for="{{ weight.id_for_label }}">{% trans 'Weight (%)' %}</label>
+                <div class="ss-input-suffix">
+                  {{ weight }}
+                  <span class="ss-suffix">%</span>
+                </div>
+                <p class="ss-help">{{ help_en }}</p>
+              </div>
+              {% endfor %}
             </div>
+
+            <div class="ss-actions">
+              <button type="submit" id="saveWeightsBtn" class="ss-btn ss-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save grade weights' %}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {% elif active_tab == 'student_ids' %}
+      <div class="ss-panel">
+        <div class="ss-panel-header">
+          <div>
+            <p class="ss-panel-eyebrow">{% trans 'Student records' %}</p>
+            <h2>{% trans 'Student ID formats' %}</h2>
+            <p class="ss-panel-intro">{% trans 'Choose the prefixes and ID patterns used when new student accounts are created.' %}</p>
           </div>
-          <div class="collapse mt-3" id="edit-division-{{ division.pk }}">
-            <form method="post" action="{% url 'school_settings_divisions' %}" class="border-top pt-3">
+        </div>
+        <div class="ss-panel-body">
+          <form method="post" action="{% url 'school_settings_student_ids' %}" class="ss-form">
+            {% csrf_token %}
+
+            <div class="ss-id-list">
+              {% for card in division_cards %}
+              <div class="ss-id-card">
+                <div class="ss-id-card-head">
+                  <div>
+                    <h3 class="ss-id-title">{{ card.label }}</h3>
+                    <div class="ss-id-badges">
+                      <span class="ss-pill ss-pill-muted">{% trans 'Next' %}: {{ card.next_number }}</span>
+                      {% if not card.built_in %}<span class="ss-pill ss-pill-info">{% trans 'Custom' %}</span>{% endif %}
+                    </div>
+                  </div>
+                </div>
+                {% if card.built_in %}
+                <div class="ss-form-grid ss-form-grid-4">
+                  <div class="ss-field">{{ card.prefix_field|as_crispy_field }}</div>
+                  <div class="ss-field ss-span-3">{{ card.pattern_field|as_crispy_field }}</div>
+                </div>
+                {% else %}
+                <dl class="ss-dl">
+                  <div class="ss-dl-row"><dt>{% trans 'Prefix' %}</dt><dd>{{ card.division.id_prefix|default:"—" }}</dd></div>
+                  <div class="ss-dl-row"><dt>{% trans 'Format' %}</dt><dd>{{ card.division.get_id_pattern_display }}</dd></div>
+                </dl>
+                <p class="ss-help">{% trans 'Edit this in the Divisions & classes tab.' %}</p>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+
+            <p class="ss-note-text ss-note-text-spaced">{% blocktrans with school_code=school_code %}School code for formats that include it: {{ school_code }}. Each division has its own counter, shown above. Changing a format does not reset the counter, and existing student IDs stay the same.{% endblocktrans %}</p>
+
+            <div class="ss-actions">
+              <button class="ss-btn ss-btn-primary" type="submit"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save ID formats' %}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% elif active_tab == 'promotion' %}
+      <div class="ss-panel">
+        <div class="ss-panel-header">
+          <div>
+            <p class="ss-panel-eyebrow">{% trans 'Progression' %}</p>
+            <h2>{% trans 'Promotion policy' %}</h2>
+            <p class="ss-panel-intro">{% trans 'Set performance thresholds for automatic promotion, repeat, and manual review.' %}</p>
+          </div>
+        </div>
+        <div class="ss-panel-body">
+          <form method="post" id="promotionForm" class="ss-form">
+            {% csrf_token %}
+
+            <div class="ss-subsection">
+              <h3 class="ss-subtitle">{% trans 'Performance thresholds' %}</h3>
+
+              <div class="ss-gauge-wrap">
+                <p class="ss-gauge-label">{% trans 'Policy preview' %}</p>
+                <div class="ss-gauge" aria-hidden="true">
+                  <div id="segmentFail" class="ss-gauge-seg is-fail" style="width:40%;">{% trans 'FAIL' %}</div>
+                  <div id="segmentBorderline" class="ss-gauge-seg is-border" style="width:10%;">{% trans 'REVIEW' %}</div>
+                  <div id="segmentPass" class="ss-gauge-seg is-pass" style="width:50%;">{% trans 'PASS' %}</div>
+                </div>
+                <div class="ss-gauge-scale"><span>0%</span><span>100%</span></div>
+              </div>
+
+              <div class="ss-form-grid">
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.promotion_cut_off.id_for_label }}">{% trans 'Promotion threshold (%)' %}</label>
+                  <div class="ss-input-suffix">
+                    {{ form.promotion_cut_off }}
+                    <span class="ss-suffix">%</span>
+                  </div>
+                  <p class="ss-help">{% trans 'Students with average at or above' %} <strong><span id="valPromo">50</span>%</strong> {% trans 'are promoted automatically.' %}</p>
+                </div>
+                <div class="ss-field">
+                  <label class="ss-label" for="{{ form.failure_cut_off.id_for_label }}">{% trans 'Retention threshold (%)' %}</label>
+                  <div class="ss-input-suffix">
+                    {{ form.failure_cut_off }}
+                    <span class="ss-suffix">%</span>
+                  </div>
+                  <p class="ss-help">{% trans 'Students with average below' %} <strong><span id="valFail">40</span>%</strong> {% trans 'are marked for retention/repeat.' %}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="ss-subsection">
+              <h3 class="ss-subtitle">{% trans 'Policy options' %}</h3>
+              <div class="ss-option-grid">
+                <label class="ss-option-card" for="{{ form.apply_to_all_terms.id_for_label }}">
+                  <div class="ss-option-check">{{ form.apply_to_all_terms }}</div>
+                  <div>
+                    <span class="ss-option-title">{% trans 'Strict multi-term evaluation' %}</span>
+                    <span class="ss-option-text">{% trans 'Apply the rule to every term independently.' %}</span>
+                  </div>
+                </label>
+                <label class="ss-option-card" for="{{ form.allow_teacher_requests.id_for_label }}">
+                  <div class="ss-option-check">{{ form.allow_teacher_requests }}</div>
+                  <div>
+                    <span class="ss-option-title">{% trans 'Manual exceptions' %}</span>
+                    <span class="ss-option-text">{% trans 'Allow teachers to submit requests for borderline students.' %}</span>
+                  </div>
+                </label>
+                <label class="ss-option-card" for="{{ form.final_class_requires_pass.id_for_label }}">
+                  <div class="ss-option-check">{{ form.final_class_requires_pass }}</div>
+                  <div>
+                    <span class="ss-option-title">{% trans 'Require pass mark to graduate (legacy)' %}</span>
+                    <span class="ss-option-text">{% trans 'Final-class learners with a valid record are normally completed/graduated; use holds only for administrative issues.' %}</span>
+                  </div>
+                </label>
+                <div class="ss-option-card ss-option-card-field">
+                  <div>
+                    <label class="ss-option-title" for="{{ form.final_class_completion_term.id_for_label }}">{% trans 'Final class completion term' %}</label>
+                    <span class="ss-option-text">{% trans 'The final class in any division is completed from this term. External exam results are handled by the exam body.' %}</span>
+                  </div>
+                  <div class="ss-field ss-field-compact">{{ form.final_class_completion_term }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ss-actions">
+              <button type="submit" class="ss-btn ss-btn-primary"><i class="fas fa-save" aria-hidden="true"></i>{% trans 'Save promotion policy' %}</button>
+            </div>
+          </form>
+
+          <div class="ss-engine">
+            <div class="ss-engine-copy">
+              <p class="ss-panel-eyebrow">{% trans 'Automation' %}</p>
+              <h3 class="ss-subtitle">{% trans 'Promotion engine' %}</h3>
+              <p class="ss-help">{% trans 'Evaluate all results for the current term and assign outcomes based on the thresholds above.' %}</p>
+            </div>
+            <form method="post" action="{% url 'run_promotion_engine' %}"
+                  data-confirm="{% trans 'Run engine for current term?' %}"
+                  data-confirm-title="{% trans 'Run promotion engine?' %}"
+                  data-confirm-ok="{% trans 'Run engine' %}"
+                  data-confirm-variant="warning"
+                  data-confirm-icon="gears">
               {% csrf_token %}
-              {{ form.division_id }}
-              <div class="row g-3">
-                <div class="col-md-6">{{ form.name|as_crispy_field }}</div>
-                <div class="col-md-3">{{ form.id_prefix|as_crispy_field }}</div>
-                <div class="col-md-3">{{ form.id_pattern|as_crispy_field }}</div>
-                <div class="col-12">{{ form.levels|as_crispy_field }}</div>
-              </div>
-              <button class="btn btn-sm btn-primary mt-3" type="submit"><i class="fas fa-save me-1"></i>{% trans 'Save changes' %}</button>
+              <button type="submit" class="ss-btn ss-btn-secondary"><i class="fas fa-play" aria-hidden="true"></i>{% trans 'Run promotion engine' %}</button>
             </form>
           </div>
         </div>
-        {% empty %}
-        <p class="text-muted">{% trans 'No custom divisions yet.' %}</p>
-        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+<style>
+  .ss-page { max-width: 1360px; margin: 0 auto; padding: 18px 8px 56px; color: #0f172a; }
+  .ss-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: #64748b; font-size: .82rem; flex-wrap: wrap; }
+  .ss-breadcrumb a { color: #2563eb; font-weight: 600; text-decoration: none; }
+  .ss-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ss-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; }
+  .ss-eyebrow,.ss-panel-eyebrow,.ss-sidebar-label { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .ss-heading h1 { display:flex; align-items:center; gap:12px; margin:0; color:#172554; font-size:clamp(1.75rem,4vw,2.2rem); font-weight:700; letter-spacing:-.035em; line-height:1.15; }
+  .ss-heading h1 i { color:#5b7aa6; font-size:.62em; }
+  .ss-intro { margin:10px 0 0; color:#64748b; font-size:.92rem; line-height:1.7; max-width:760px; }
+  .ss-school-name { margin:10px 0 0; color:#475569; font-size:.84rem; }
+  .ss-layout { display:grid; grid-template-columns:290px minmax(0,1fr); gap:24px; align-items:start; }
+  .ss-sidebar-panel,.ss-panel { border:1px solid #e2e8f0; border-radius:10px; background:#fff; }
+  .ss-sidebar-panel { padding:18px; position:sticky; top:16px; }
+  .ss-nav { display:flex; flex-direction:column; gap:6px; }
+  .ss-nav-link { display:flex; align-items:flex-start; gap:12px; padding:12px 12px; border:1px solid transparent; border-radius:8px; color:inherit; text-decoration:none; }
+  .ss-nav-link:hover { background:#f8fbff; border-color:#e6eef8; }
+  .ss-nav-link.is-active { background:#f3f8ff; border-color:#cfe0f7; }
+  .ss-nav-link-sub { margin-top:8px; border-top:1px solid #edf2f7; padding-top:16px; border-radius:0; }
+  .ss-nav-icon { width:34px; height:34px; border-radius:8px; background:#f3f6fa; color:#5f7490; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid #e6edf5; }
+  .ss-nav-link.is-active .ss-nav-icon { background:#eaf2ff; color:#2563eb; border-color:#cfe0f7; }
+  .ss-nav-title { display:block; color:#172554; font-size:.86rem; font-weight:700; line-height:1.35; }
+  .ss-nav-sub { display:block; margin-top:3px; color:#64748b; font-size:.74rem; line-height:1.45; }
+  .ss-badge { margin-left:auto; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; font-size:.7rem; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+  .ss-panel-header { padding:22px 24px; border-bottom:1px solid #edf2f7; background:#fbfdff; border-radius:10px 10px 0 0; }
+  .ss-panel-header-row { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .ss-panel-header h2 { margin:0; color:#172554; font-size:1.2rem; font-weight:700; letter-spacing:-.01em; }
+  .ss-panel-intro { margin:8px 0 0; color:#64748b; font-size:.86rem; line-height:1.7; max-width:760px; }
+  .ss-panel-body { padding:24px; }
+  .ss-subsection { padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid #edf2f7; }
+  .ss-subsection-last { padding-bottom:0; margin-bottom:0; border-bottom:0; }
+  .ss-subtitle { margin:0 0 16px; color:#172554; font-size:.96rem; font-weight:700; }
+  .ss-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 18px; }
+  .ss-form-grid-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .ss-span-2 { grid-column:span 2; }
+  .ss-span-3 { grid-column:span 3; }
+  .ss-span-4 { grid-column:span 4; }
+  .ss-label,.ss-field-label { display:block; margin-bottom:7px; color:#334155; font-size:.84rem; font-weight:600; }
+  .ss-help { margin:7px 0 0; color:#64748b; font-size:.77rem; line-height:1.65; }
+  .ss-help-top { margin-top:0; margin-bottom:14px; }
+  .ss-error { margin-top:6px; color:#b42318; font-size:.78rem; }
+  .ss-muted { color:#94a3b8; }
 
-        {% elif active_tab == 'grading' %}
-        {# ────────────────── GRADING SECTION ────────────────── #}
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <div>
-            <h3 class="fw-bold m-0 text-dark">{% trans 'Grade Weights' %}</h3>
-            <p class="text-muted mb-0">{% trans 'Define the weight of continuous assessment and exams' %}</p>
-          </div>
-          <div class="text-end">
-             <span class="d-block small text-muted text-uppercase fw-bold">{% trans 'Active Rules' %}</span>
-             <span class="fs-4 fw-black" style="color: {{ school.primary_color|default:"#4f46e5" }}">100%</span>
-          </div>
-        </div>
+  /* Normalize Django/bootstrap form controls inside settings */
+  .ss-form .form-control,.ss-form .form-select,.ss-form input[type="text"],.ss-form input[type="email"],.ss-form input[type="number"],.ss-form input[type="url"],.ss-form input[type="file"],.ss-form select,.ss-form textarea,
+  .ss-inline-form .form-control,.ss-inline-form .form-select,.ss-inline-form input[type="text"],.ss-inline-form input[type="number"],.ss-inline-form select,.ss-inline-form textarea {
+    width:100%; min-height:42px; padding:9px 12px; border:1px solid #cfd9e5; border-radius:8px; background:#fff; color:#334155; font-size:.88rem; box-shadow:none;
+  }
+  .ss-form textarea,.ss-inline-form textarea { min-height:110px; }
+  .ss-form .form-control:focus,.ss-form .form-select:focus,.ss-form input:focus,.ss-form select:focus,.ss-form textarea:focus,
+  .ss-inline-form .form-control:focus,.ss-inline-form .form-select:focus,.ss-inline-form input:focus,.ss-inline-form select:focus,.ss-inline-form textarea:focus {
+    border-color:#6ea0df; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:0;
+  }
+  .ss-form input[type="color"] { min-height:42px; padding:4px; }
+  .ss-form .form-check-input, .ss-inline-form .form-check-input { width:1.05rem; height:1.05rem; margin-top:.15rem; border-color:#b9c8da; }
+  .ss-form .form-check-input:checked { background-color:#2563eb; border-color:#2563eb; }
 
-        <form method="post" id="gradingForm">
-          {% csrf_token %}
-          
-          <div class="total-card mb-5 shadow-sm" id="totalSummaryCard">
-            <div class="row align-items-center">
-              <div class="col">
-                <h5 class="fw-bold mb-1">{% trans 'Total System Weight' %}</h5>
-                <div id="statusMessage" class="small fw-semibold">{% trans 'Calculated automatically' %}</div>
-              </div>
-              <div class="col-auto">
-                <div class="fs-2 fw-black" id="totalValue">--</div>
-              </div>
-              <div class="col-12 mt-3">
-                <div class="progress rounded-pill" style="height: 12px; background: #eef2f6;">
-                  <div id="totalProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"></div>
-                </div>
-              </div>
-            </div>
-          </div>
+  .ss-brand-grid { display:grid; grid-template-columns:240px minmax(0,1fr); gap:18px; }
+  .ss-brand-card { padding:18px; border:1px solid #e6edf5; border-radius:8px; background:#fbfdff; }
+  .ss-brand-card-wide { min-width:0; }
+  .ss-logo-preview { width:100%; min-height:140px; border:1px dashed #cfdbe8; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:14px; overflow:hidden; }
+  .ss-logo-img { max-width:100%; max-height:140px; object-fit:contain; }
+  .ss-logo-placeholder { width:62px; height:62px; border-radius:14px; background:#eff5fb; color:#6b86a8; display:flex; align-items:center; justify-content:center; font-size:1.6rem; }
+  .ss-color-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 
-          <div class="row g-4">
-            <!-- End of Term Exam (Mandatory) -->
-            <div class="col-md-6">
-              <div class="weight-card border-2">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                  <div class="icon-box" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed;">
-                    <i class="fas fa-file-invoice"></i>
-                  </div>
-                  <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-0">{% trans 'End of Term Exam' %}</h6>
-                    <span class="badge bg-secondary rounded-pill small">{% trans 'Required' %}</span>
-                  </div>
-                </div>
-                <div class="input-group input-group-lg">
-                  {{ form.exam_weight }}
-                  <span class="input-group-text bg-transparent border-start-0 text-muted">%</span>
-                </div>
-                <p class="small text-muted mt-2 mb-0">{% trans 'Primary weight for end-of-term assessment.' %}</p>
-              </div>
-            </div>
+  .ss-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; padding-top:20px; border-top:1px solid #edf2f7; }
+  .ss-actions-tight { margin-top:16px; padding-top:0; border-top:0; }
+  .ss-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 16px; border-radius:8px; font-size:.84rem; font-weight:600; text-decoration:none; white-space:nowrap; border:1px solid transparent; cursor:pointer; background:#fff; }
+  .ss-btn-sm { min-height:36px; padding:7px 12px; font-size:.78rem; }
+  .ss-btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .ss-btn-primary:hover { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  .ss-btn-secondary { background:#fff; border-color:#d5e1ef; color:#334155; }
+  .ss-btn-secondary:hover { border-color:#bfd0ea; color:#2563eb; background:#f8fbff; }
+  .ss-btn-danger { background:#fff; border-color:#f0caca; color:#b42318; }
+  .ss-btn-danger:hover { background:#fff7f7; border-color:#e7b7b7; color:#991b1b; }
 
-            <!-- Dynamic Components -->
-            {% for toggle, weight, label_en, help_en, icon in component_data %}
-            <div class="col-md-6" id="card_{{ weight.html_name }}">
-              <div class="weight-card">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                  <div class="icon-box">
-                    <i class="{{ icon|default:'fas fa-tasks' }}"></i>
-                  </div>
-                  <div class="flex-grow-1">
-                    <h6 class="fw-bold mb-0">{{ label_en }}</h6>
-                    <div class="form-check form-switch mt-1">
-                      {{ toggle }}
-                      <label class="form-check-label small text-muted">{% trans 'Use this component' %}</label>
-                    </div>
-                  </div>
-                </div>
-                <div class="input-group input-group-lg">
-                  {{ weight }}
-                  <span class="input-group-text bg-transparent border-start-0 text-muted">%</span>
-                </div>
-                <p class="small text-muted mt-2 mb-0">{{ help_en }}</p>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
+  .ss-note { padding:16px 18px; border:1px solid #e6edf5; border-radius:8px; background:#fbfdff; margin-bottom:24px; }
+  .ss-note-label { display:block; margin-bottom:6px; color:#5a6d87; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .ss-note-text { margin:0; color:#334155; font-size:.86rem; line-height:1.7; }
+  .ss-note-text-spaced { margin-top:18px; }
+  .ss-note-sub { margin:8px 0 0; color:#64748b; font-size:.78rem; line-height:1.65; }
+  .ss-note-sep { color:#94a3b8; margin:0 4px; }
+  .ss-order-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 16px; }
 
-          <div class="col-12 mt-5">
-            <button type="submit" id="saveWeightsBtn" class="btn btn-lg w-100 fw-bold shadow-sm" style="background: {{ school.primary_color|default:"#4f46e5" }}; color: #fff;">
-              <i class="fas fa-save me-2"></i> {% trans 'Apply Grade System' %}
-            </button>
-          </div>
-        </form>
+  .ss-division-card { border:1px solid #e6edf5; border-radius:8px; background:#fff; margin-bottom:14px; overflow:hidden; }
+  .ss-division-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:16px 18px; }
+  .ss-division-name { margin:0; color:#172554; font-size:.96rem; font-weight:700; }
+  .ss-division-meta { margin:6px 0 0; color:#64748b; font-size:.8rem; line-height:1.65; }
+  .ss-meta-label { color:#475569; font-weight:600; }
+  .ss-division-actions { display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0; }
+  .ss-inline-delete { margin:0; }
+  .ss-division-edit { padding:18px; border-top:1px solid #edf2f7; background:#fbfdff; }
+  .ss-empty-inline { padding:24px 18px; border:1px dashed #d7e3f1; border-radius:8px; background:#fbfdff; }
+  .ss-empty-title { margin:0; color:#172554; font-size:.9rem; font-weight:700; }
+  .ss-empty-text { margin:6px 0 0; color:#64748b; font-size:.82rem; line-height:1.65; }
+</style>
+<style>
+  .ss-header-aside { text-align:right; }
+  .ss-aside-label { display:block; color:#64748b; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .ss-aside-value { display:block; color:#172554; font-size:1.8rem; font-weight:700; line-height:1.1; letter-spacing:-.03em; }
+  .ss-total-card { padding:18px 20px; border:1px solid #dbe7f5; border-radius:10px; background:#f8fbff; margin-bottom:22px; }
+  .ss-total-card.is-valid { border-color:#ccebd8; background:#f7fcf9; }
+  .ss-total-card.is-warning { border-color:#fde68a; background:#fffdf5; }
+  .ss-total-card.is-invalid { border-color:#f2d6d6; background:#fffafa; }
+  .ss-total-top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:14px; }
+  .ss-total-label { margin:0; color:#172554; font-size:.95rem; font-weight:700; }
+  .ss-total-status { margin:5px 0 0; color:#64748b; font-size:.8rem; }
+  .ss-total-value { color:#172554; font-size:2rem; font-weight:700; line-height:1; letter-spacing:-.03em; }
+  .ss-progress-track { width:100%; height:10px; border-radius:999px; background:#e8eef5; overflow:hidden; }
+  .ss-progress-bar { height:100%; width:0; border-radius:999px; background:#2563eb; transition:width .2s ease, background-color .2s ease; }
+  .ss-total-card.is-valid .ss-progress-bar { background:#16a34a; }
+  .ss-total-card.is-warning .ss-progress-bar { background:#d97706; }
+  .ss-total-card.is-invalid .ss-progress-bar { background:#dc2626; }
 
-        {% elif active_tab == 'student_ids' %}
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <div>
-            <h3 class="fw-bold m-0 text-dark">{% trans 'Student ID Formats' %}</h3>
-            <p class="text-muted mb-0">{% trans 'Choose the prefixes and ID patterns used when new student accounts are created.' %}</p>
-          </div>
-        </div>
-        <form method="post" action="{% url 'school_settings_student_ids' %}">
-          {% csrf_token %}
-          {% for card in division_cards %}
-          <div class="border rounded p-3 mb-3">
-            <h5 class="h6">
-              {{ card.label }}
-              <span class="badge text-bg-light">{% trans 'Next:' %} {{ card.next_number }}</span>
-              {% if not card.built_in %}<span class="badge text-bg-secondary">{% trans 'Custom' %}</span>{% endif %}
-            </h5>
-            {% if card.built_in %}
-            <div class="row g-2">
-              <div class="col-md-4">{{ card.prefix_field|as_crispy_field }}</div>
-              <div class="col-md-8">{{ card.pattern_field|as_crispy_field }}</div>
-            </div>
-            {% else %}
-            <div class="small text-muted">
-              {% trans 'Prefix:' %} {{ card.division.id_prefix }} &bull; {% trans 'Format:' %} {{ card.division.get_id_pattern_display }}
-            </div>
-            <div class="small text-muted">{% trans 'Edit this in the Divisions & Classes tab.' %}</div>
-            {% endif %}
-          </div>
-          {% endfor %}
-          <p class="small text-muted">{% blocktrans with school_code=school_code %}School code for formats that include it: {{ school_code }}. Each division has its own counter, shown above. Changing a format does not reset the counter, and existing student IDs stay the same.{% endblocktrans %}</p>
-          <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>{% trans 'Save ID formats' %}</button>
-        </form>
+  .ss-weight-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .ss-weight-card { padding:18px; border:1px solid #e6edf5; border-radius:8px; background:#fff; }
+  .ss-weight-card.is-disabled { background:#fafbfc; }
+  .ss-weight-card.is-disabled .ss-weight-title,
+  .ss-weight-card.is-disabled .ss-help { color:#94a3b8; }
+  .ss-weight-head { display:flex; gap:14px; align-items:flex-start; margin-bottom:16px; }
+  .ss-weight-icon { width:40px; height:40px; border-radius:10px; background:#eff5fb; color:#4b6b93; border:1px solid #dbe7f5; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ss-weight-head-copy { min-width:0; }
+  .ss-weight-title { margin:0; color:#172554; font-size:.94rem; font-weight:700; line-height:1.35; }
+  .ss-pill { display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px; font-size:.68rem; font-weight:700; border:1px solid transparent; white-space:nowrap; margin-top:6px; }
+  .ss-pill-muted { color:#475569; background:#f8fafc; border-color:#e2e8f0; }
+  .ss-pill-info { color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
+  .ss-switch { display:inline-flex; align-items:center; gap:8px; margin-top:8px; color:#64748b; font-size:.78rem; font-weight:500; cursor:pointer; }
+  .ss-switch-text { line-height:1.4; }
+  .ss-input-suffix { position:relative; }
+  .ss-input-suffix .form-control,.ss-input-suffix input { padding-right:42px !important; }
+  .ss-suffix { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#64748b; font-size:.82rem; font-weight:600; pointer-events:none; }
 
-        {% elif active_tab == 'promotion' %}
-        {# ────────────────── PROMOTION SECTION ────────────────── #}
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <div>
-            <h3 class="fw-bold m-0 text-dark">{% trans 'Promotion Rules' %}</h3>
-            <p class="text-muted mb-0">{% trans 'Set performance bars for automatic progress' %}</p>
-          </div>
-        </div>
+  .ss-id-list { display:flex; flex-direction:column; gap:14px; }
+  .ss-id-card { padding:18px; border:1px solid #e6edf5; border-radius:8px; background:#fbfdff; }
+  .ss-id-card-head { margin-bottom:14px; }
+  .ss-id-title { margin:0; color:#172554; font-size:.96rem; font-weight:700; }
+  .ss-id-badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .ss-dl { margin:0; }
+  .ss-dl-row { display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; padding:8px 0; border-bottom:1px solid #edf2f7; }
+  .ss-dl-row:last-child { border-bottom:0; padding-bottom:0; }
+  .ss-dl dt { color:#64748b; font-size:.8rem; font-weight:600; }
+  .ss-dl dd { margin:0; color:#172554; font-size:.84rem; font-weight:500; }
 
-        <form method="post" id="promotionForm">
-          {% csrf_token %}
-          
-          <div class="p-4 bg-light rounded-4 border mb-4">
-            <h6 class="fw-bold text-center text-muted text-uppercase mb-4">{% trans 'Visual Policy Ribbon' %}</h6>
-            <div class="promotion-gauge-container">
-              <div id="segmentFail" class="gauge-segment segment-fail" style="width: 40%;">{% trans 'FAIL' %}</div>
-              <div id="segmentBorderline" class="gauge-segment segment-borderline" style="width: 10%;">{% trans 'WAIT' %}</div>
-              <div id="segmentPass" class="gauge-segment segment-pass" style="width: 50%;">{% trans 'PASS' %}</div>
-            </div>
-            <div class="d-flex justify-content-between px-2 small text-muted fw-bold">
-              <span>0%</span>
-              <span>100%</span>
-            </div>
-          </div>
+  .ss-gauge-wrap { margin-bottom:20px; padding:18px; border:1px solid #e6edf5; border-radius:8px; background:#fbfdff; }
+  .ss-gauge-label { margin:0 0 10px; color:#475569; font-size:.78rem; font-weight:700; }
+  .ss-gauge { display:flex; width:100%; height:38px; border-radius:8px; overflow:hidden; border:1px solid #dbe5f1; background:#f1f5f9; }
+  .ss-gauge-seg { display:flex; align-items:center; justify-content:center; min-width:0; font-size:.68rem; font-weight:800; letter-spacing:.04em; color:#fff; overflow:hidden; white-space:nowrap; }
+  .ss-gauge-seg.is-fail { background:#dc5f5f; }
+  .ss-gauge-seg.is-border { background:#d89a2b; color:#422006; }
+  .ss-gauge-seg.is-pass { background:#4a9a6a; }
+  .ss-gauge-scale { display:flex; justify-content:space-between; margin-top:8px; color:#64748b; font-size:.72rem; font-weight:600; }
 
-          <div class="row g-4">
-            <div class="col-md-6">
-              <div class="card p-4 border-0 shadow-sm" style="background: rgba(34, 197, 94, 0.05); border-left: 4px solid #22c55e !important;">
-                <label class="form-label fw-bold text-success mb-3">
-                  <i class="fas fa-shield-check me-2"></i>{% trans 'Promotion Threshold' %}
-                </label>
-                <div class="input-group input-group-lg">
-                  {{ form.promotion_cut_off }}
-                  <span class="input-group-text bg-white border-start-0 text-muted">%</span>
-                </div>
-                <p class="small text-muted mt-3 mb-0">
-                  {% trans 'Students with average' %} <strong>≥ <span id="valPromo">50</span>%</strong> {% trans 'will be automatically promoted.' %}
-                </p>
-              </div>
-            </div>
+  .ss-option-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .ss-option-card { display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid #e6edf5; border-radius:8px; background:#fbfdff; margin:0; }
+  .ss-option-card-field { flex-direction:column; gap:10px; }
+  .ss-option-check { padding-top:2px; }
+  .ss-option-title { display:block; color:#172554; font-size:.86rem; font-weight:700; line-height:1.4; }
+  .ss-option-text { display:block; margin-top:4px; color:#64748b; font-size:.78rem; line-height:1.65; }
+  .ss-field-compact { width:100%; max-width:260px; }
 
-            <div class="col-md-6">
-              <div class="card p-4 border-0 shadow-sm" style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid #ef4444 !important;">
-                <label class="form-label fw-bold text-danger mb-3">
-                  <i class="fas fa-exclamation-triangle me-2"></i>{% trans 'Retention Threshold' %}
-                </label>
-                <div class="input-group input-group-lg">
-                  {{ form.failure_cut_off }}
-                  <span class="input-group-text bg-white border-start-0 text-muted">%</span>
-                </div>
-                <p class="small text-muted mt-3 mb-0">
-                  {% trans 'Students with average' %} <strong>< <span id="valFail">40</span>%</strong> {% trans 'will automatically fail.' %}
-                </p>
-              </div>
-            </div>
+  .ss-engine { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-top:24px; padding-top:22px; border-top:1px solid #e2e8f0; }
+  .ss-engine-copy { max-width:700px; }
 
-            <div class="col-md-6">
-               <div class="p-3 border rounded-3 bg-white">
-                 <div class="form-check form-switch mb-0">
-                   {{ form.apply_to_all_terms }}
-                   <label class="form-check-label fw-bold">{% trans 'Strict Multi-Term Evaluation' %}</label>
-                 </div>
-                 <p class="small text-muted mt-2 mb-0">{% trans 'If enabled, rule applies to every term independently.' %}</p>
-               </div>
-            </div>
-            <div class="col-md-6">
-               <div class="p-3 border rounded-3 bg-white">
-                 <div class="form-check form-switch mb-0">
-                   {{ form.allow_teacher_requests }}
-                   <label class="form-check-label fw-bold">{% trans 'Manual Exceptions' %}</label>
-                 </div>
-                 <p class="small text-muted mt-2 mb-0">{% trans 'Allow teachers to submit requests for borderline students.' %}</p>
-               </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="p-3 border rounded-3 bg-white h-100">
-                <label class="form-label fw-bold mb-2">{% trans 'Final Class Completion Term' %}</label>
-                {{ form.final_class_completion_term }}
-                <p class="small text-muted mt-2 mb-0">
-                  {% trans 'The final class in any division is completed from this term. External exam results are handled by the relevant exam body, so the last term is not required by default.' %}
-                </p>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="p-3 border rounded-3 bg-white h-100">
-                <div class="form-check form-switch mb-0">
-                  {{ form.final_class_requires_pass }}
-                  <label class="form-check-label fw-bold">{% trans 'Require Pass Mark to Graduate (legacy)' %}</label>
-                </div>
-                <p class="small text-muted mt-2 mb-0">
-                  {% trans 'The final class in any division has no academic repeat. Learners with a valid record are completed/graduated and the average is recorded for the transcript. Use a hold in the promotion screen only for administrative issues.' %}
-                </p>
-              </div>
-            </div>
-
-            <div class="col-12 mt-4">
-              <button type="submit" class="btn btn-lg w-100 fw-bold border-0 shadow-sm" style="background: #1e293b; color: #fff;">
-                <i class="fas fa-save me-2"></i> {% trans 'Save Promotion Policy' %}
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <div class="mt-5 pt-4 border-top">
-          <div class="d-flex align-items-center justify-content-between mb-4">
-            <h5 class="fw-bold m-0"><i class="fas fa-rocket me-2 text-primary"></i>{% trans 'Promotion Engine' %}</h5>
-            <span class="small text-muted text-uppercase fw-bold">{% trans 'Current Term Only' %}</span>
-          </div>
-          <div class="alert alert-primary border-0 shadow-sm d-flex align-items-start gap-3 p-4">
-            <i class="fas fa-info-circle fa-2x mt-1"></i>
-            <div>
-              <h6 class="fw-bold mb-1">{% trans 'Automated Evaluation' %}</h6>
-              <p class="mb-3 small">{% trans 'Evaluate all results for the current term and automatically assign Pass/Fail based on the thresholds above.' %}</p>
-              <form method="post" action="{% url 'run_promotion_engine' %}"
-                    data-confirm="{% trans 'Run engine for current term?' %}"
-                    data-confirm-title="{% trans 'Run promotion engine?' %}"
-                    data-confirm-ok="{% trans 'Run engine' %}"
-                    data-confirm-variant="warning"
-                    data-confirm-icon="gears">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary fw-bold px-4">
-                  <i class="fas fa-play me-2"></i>{% trans 'Initiate Bulk Promotion' %}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        {% endif %}
-
-      </div>{# /settings-card #}
-    </div>{# /col-lg-9 #}
-  </div>{# /row #}
-</div>{# /animate #}
-
+  @media (max-width: 1100px) {
+    .ss-layout { grid-template-columns:1fr; }
+    .ss-sidebar-panel { position:static; }
+  }
+  @media (max-width: 900px) {
+    .ss-brand-grid,.ss-weight-grid,.ss-option-grid,.ss-form-grid,.ss-form-grid-4 { grid-template-columns:1fr; }
+    .ss-span-2,.ss-span-3,.ss-span-4 { grid-column:auto; }
+    .ss-order-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width: 767.98px) {
+    .ss-page { padding:10px 0 40px; }
+    .ss-panel-body,.ss-panel-header,.ss-sidebar-panel { padding:18px; }
+    .ss-color-grid,.ss-order-grid { grid-template-columns:1fr; }
+    .ss-division-head { flex-direction:column; }
+    .ss-dl-row { grid-template-columns:1fr; gap:4px; }
+    .ss-btn { width:100%; }
+    .ss-division-actions, .ss-division-actions form, .ss-actions, .ss-engine form { width:100%; }
+    .ss-header-aside { text-align:left; }
+  }
+</style>
 {% endblock %}
 
 {% block js %}
 <script>
 (function () {
-  const primaryColor = "{{ school.primary_color|default:'#4f46e5' }}";
-
-  // ── Grade Weight Logic ──
   const totalValEl = document.getElementById('totalValue');
   const progressBar = document.getElementById('totalProgressBar');
   const statusCard = document.getElementById('totalSummaryCard');
@@ -762,7 +717,7 @@
 
   function getVal(id) {
     const el = document.getElementById(id);
-    return el ? (parseInt(el.value) || 0) : 0;
+    return el ? (parseInt(el.value, 10) || 0) : 0;
   }
   function isChecked(id) {
     const el = document.getElementById(id);
@@ -771,7 +726,7 @@
 
   function updateGradingUI() {
     if (!totalValEl) return;
-    
+
     let total = getVal('id_exam_weight');
     const toggles = [
       ['id_use_classwork', 'id_classwork_weight'],
@@ -783,56 +738,52 @@
 
     toggles.forEach(([tId, wId]) => {
       const active = isChecked(tId);
-      const rowCard = document.getElementById('card_' + wId);
+      const card = document.getElementById('card_' + wId);
       const input = document.getElementById(wId);
-      
       if (active) {
         total += getVal(wId);
-        if (rowCard) rowCard.querySelector('.weight-card').classList.remove('disabled');
+        if (card) card.classList.remove('is-disabled');
         if (input) input.disabled = false;
       } else {
-        if (rowCard) rowCard.querySelector('.weight-card').classList.add('disabled');
+        if (card) card.classList.add('is-disabled');
         if (input) input.disabled = true;
       }
     });
 
     totalValEl.textContent = total + '%';
     progressBar.style.width = Math.min(total, 100) + '%';
-    
+
     if (total === 100) {
-      statusCard.className = 'total-card mb-5 shadow-sm valid';
-      progressBar.className = 'progress-bar bg-success progress-bar-striped progress-bar-animated';
-      statusMsg.textContent = '✓ System ready to apply';
+      statusCard.className = 'ss-total-card is-valid';
+      statusMsg.textContent = '{% trans "Total is valid. You can save these weights." %}';
       if (saveBtn) saveBtn.disabled = false;
     } else if (total > 100) {
-      statusCard.className = 'total-card mb-5 shadow-sm invalid';
-      progressBar.className = 'progress-bar bg-danger';
-      statusMsg.textContent = '✗ Total exceeds 100%';
+      statusCard.className = 'ss-total-card is-invalid';
+      statusMsg.textContent = '{% trans "Total exceeds 100%. Reduce one or more weights." %}';
       if (saveBtn) saveBtn.disabled = true;
     } else {
-      statusCard.className = 'total-card mb-5 shadow-sm warning';
-      progressBar.className = 'progress-bar bg-warning';
-      statusMsg.textContent = `◆ ${100 - total}% remaining`;
+      statusCard.className = 'ss-total-card is-warning';
+      const remaining = 100 - total;
+      statusMsg.textContent = remaining + '% {% trans "remaining to reach 100%." %}';
       if (saveBtn) saveBtn.disabled = true;
     }
   }
 
-  // Bind Listeners
   const ids = [
-    'id_exam_weight', 'id_classwork_weight', 'id_class_test_weight', 
+    'id_exam_weight', 'id_classwork_weight', 'id_class_test_weight',
     'id_assignment_weight', 'id_attendance_weight', 'id_project_weight',
-    'id_use_classwork', 'id_use_class_test', 'id_use_assignment', 
+    'id_use_classwork', 'id_use_class_test', 'id_use_assignment',
     'id_use_attendance', 'id_use_project'
   ];
   ids.forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('input', updateGradingUI);
-    if (el && el.type === 'checkbox') el.addEventListener('change', updateGradingUI);
+    if (el) {
+      el.addEventListener('input', updateGradingUI);
+      el.addEventListener('change', updateGradingUI);
+    }
   });
-  updateGradingUI();
+  if (totalValEl) updateGradingUI();
 
-
-  // ── Promotion Policy Logic ──
   const promoInput = document.getElementById('id_promotion_cut_off');
   const failInput = document.getElementById('id_failure_cut_off');
   const segFail = document.getElementById('segmentFail');
@@ -845,27 +796,24 @@
     if (!promoInput || !failInput) return;
     const p = parseFloat(promoInput.value) || 0;
     const f = parseFloat(failInput.value) || 0;
+    if (valPromo) valPromo.textContent = p;
+    if (valFail) valFail.textContent = f;
 
-    valPromo.textContent = p;
-    valFail.textContent = f;
-
-    const failW = Math.max(0, f);
-    const borderW = Math.max(0, p - f);
-    const passW = Math.max(0, 100 - p);
+    const failW = Math.max(0, Math.min(100, f));
+    const borderW = Math.max(0, Math.min(100 - failW, p - f));
+    const passW = Math.max(0, 100 - failW - borderW);
 
     segFail.style.width = failW + '%';
     segBorder.style.width = borderW + '%';
     segPass.style.width = passW + '%';
-
-    segFail.textContent = failW > 15 ? '{% trans "FAIL" %}' : '';
-    segBorder.textContent = borderW > 15 ? '{% trans "WAIT" %}' : '';
-    segPass.textContent = passW > 15 ? '{% trans "PASS" %}' : '';
+    segFail.textContent = failW > 12 ? '{% trans "FAIL" %}' : '';
+    segBorder.textContent = borderW > 12 ? '{% trans "REVIEW" %}' : '';
+    segPass.textContent = passW > 12 ? '{% trans "PASS" %}' : '';
   }
 
   if (promoInput) promoInput.addEventListener('input', updatePromotionUI);
   if (failInput) failInput.addEventListener('input', updatePromotionUI);
-  updatePromotionUI();
-
+  if (promoInput && failInput) updatePromotionUI();
 })();
 </script>
 {% endblock %}

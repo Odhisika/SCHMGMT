@@ -1,72 +1,115 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% load crispy_forms_tags %}
-
+{% load i18n crispy_forms_tags static %}
 {% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
-<div class="container">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Academic Structure' %}</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'class_level_detail' level_code=level_code %}">{{ level_name }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{% trans 'Add Subject' %}</li>
-        </ol>
+<main class="ac-page">
+    <nav class="ac-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'programs' %}">{% trans 'Classes & Subjects' %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'class_level_detail' level_code=level_code %}">{{ level_name }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{% trans 'Add subject' %}</span>
     </nav>
 
-    <!-- Header -->
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h3 class="card-title mb-1">{% trans 'Add Subject to' %} {{ level_name }}</h3>
-                    <p class="text-muted mb-4">{% trans 'Create a new subject for this class level' %}</p>
-
-                    <form method="post">
-                        {% csrf_token %}
-                        {{ form|crispy }}
-                        
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" class="form-check-input" id="selectAllClasses">
-                            <label class="form-check-label text-primary fw-bold" for="selectAllClasses">
-                                {% trans 'Select All Classes' %}
-                            </label>
-                        </div>
-                        
-                        <div class="alert alert-info">
-                            <i class="fas fa-info-circle me-2"></i>
-                            <strong>{% trans 'Note:' %}</strong> {% trans 'This subject will be added to' %} <strong>{{ level_name }}</strong>. 
-                            {% trans 'All students in this class will be automatically enrolled.' %}
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save me-2"></i>{% trans 'Save Subject' %}
-                            </button>
-                            <a href="{% url 'class_level_detail' level_code=level_code %}" class="btn btn-secondary">
-                                {% trans 'Cancel' %}
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <header class="ac-heading">
+        <div>
+            <p class="ac-eyebrow">{{ level_name }}</p>
+            <h1>{% trans 'Add subject' %}</h1>
+            <p class="ac-intro">{% blocktrans with level=level_name %}Create a new subject for {{ level }}. You can also copy it to other classes in the same step.{% endblocktrans %}</p>
         </div>
+    </header>
+
+    {% include 'snippets/messages.html' %}
+
+    <div class="ac-form-layout">
+        <section class="ac-form-panel">
+            <div class="ac-form-panel-header">
+                <p class="ac-panel-eyebrow">{% trans 'Subject details' %}</p>
+                <h2>{% trans 'New subject' %}</h2>
+            </div>
+            <div class="ac-form-panel-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="ac-select-all">
+                        <label class="ac-check-label" for="selectAllClasses">
+                            <input type="checkbox" class="form-check-input" id="selectAllClasses">
+                            <span>{% trans 'Select all other classes' %}</span>
+                        </label>
+                        <p class="ac-help">{% trans 'Use this to quickly apply the "replicate to" selection to every listed class.' %}</p>
+                    </div>
+
+                    <div class="ac-note-inline">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                        <p>{% blocktrans with level=level_name %}This subject will be added to <strong>{{ level }}</strong>. Students in that class will be enrolled automatically where applicable.{% endblocktrans %}</p>
+                    </div>
+
+                    <div class="ac-form-actions">
+                        <a class="ac-btn ac-btn-ghost" href="{% url 'class_level_detail' level_code=level_code %}">{% trans 'Cancel' %}</a>
+                        <button type="submit" class="ac-btn ac-btn-primary"><i class="fas fa-check" aria-hidden="true"></i>{% trans 'Save subject' %}</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="ac-side-note">
+            <h3>{% trans 'Good to know' %}</h3>
+            <ul>
+                <li>{% trans 'Use a clear subject name students and teachers will recognize.' %}</li>
+                <li>{% trans 'Subject codes should be unique and easy to reference.' %}</li>
+                <li>{% trans 'Mark a subject as core or elective to keep class records organized.' %}</li>
+            </ul>
+        </aside>
     </div>
-</div>
+</main>
+
+<style>
+    .ac-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ac-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ac-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ac-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-heading { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ac-eyebrow, .ac-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ac-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ac-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ac-form-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .ac-form-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ac-form-panel-header { padding: 22px 24px 0; }
+    .ac-form-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ac-form-panel-body { padding: 22px 24px 24px; }
+    .ac-form-panel-body .asteriskField { color: #b42318; }
+    .ac-select-all { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid #e6edf6; border-radius: 8px; background: #fbfdff; }
+    .ac-check-label { display: inline-flex; align-items: center; gap: 10px; color: #334155; font-size: .88rem; font-weight: 600; cursor: pointer; }
+    .ac-help { margin: 8px 0 0; color: var(--ds-muted, #64748b); font-size: .8rem; line-height: 1.6; }
+    .ac-note-inline { display: flex; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 8px; background: #f7faff; border: 1px solid #dbe8f7; color: #475569; font-size: .84rem; line-height: 1.65; }
+    .ac-note-inline i { color: #1d4ed8; margin-top: 2px; }
+    .ac-note-inline p { margin: 0; }
+    .ac-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf2f7; }
+    .ac-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 18px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .ac-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ac-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ac-btn-ghost { background: transparent; color: var(--ds-muted, #64748b); }
+    .ac-btn-ghost:hover { background: #f3f6f9; color: var(--ds-ink, #0f172a); }
+    .ac-side-note { padding: 22px; border: 1px solid #e6edf6; border-radius: 10px; background: #f8fbff; }
+    .ac-side-note h3 { margin: 0 0 12px; color: var(--ds-brand, #172554); font-size: .96rem; font-weight: 700; }
+    .ac-side-note ul { margin: 0; padding-left: 18px; color: #475569; font-size: .84rem; line-height: 1.7; }
+    .ac-side-note li + li { margin-top: 8px; }
+    @media (max-width: 991.98px) { .ac-form-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 767.98px) { .ac-page { padding: 10px 0 40px; } .ac-form-actions { flex-direction: column-reverse; } .ac-btn { justify-content: center; } }
+</style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const selectAllCheckbox = document.getElementById('selectAllClasses');
         const replicationCheckboxes = document.querySelectorAll('input[name="replicate_to"]');
-        
         if (selectAllCheckbox) {
-            selectAllCheckbox.addEventListener('change', function() {
+            selectAllCheckbox.addEventListener('change', function () {
                 const isChecked = this.checked;
-                replicationCheckboxes.forEach(checkbox => {
-                    checkbox.checked = isChecked;
-                });
+                replicationCheckboxes.forEach(function (checkbox) { checkbox.checked = isChecked; });
             });
         }
     });

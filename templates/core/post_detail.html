@@ -4,55 +4,73 @@
 {% block title %}{{ post.title }} | {% trans 'News & Events' %}{% endblock title %}
 
 {% block content %}
+<main class="post-detail-page">
+    <nav class="post-detail-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'News & Events' %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ post.get_posted_as_display }}</span>
+    </nav>
 
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ post.get_posted_as_display }}</li>
-    </ol>
-</nav>
-
-
-<div class="row justify-content-center">
-    <div class="col-xl-9 col-lg-10">
-        <article class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <span class="badge {% if post.posted_as == 'News' %}bg-light text-primary{% else %}bg-purple{% endif %}">
-                    <i class="fas {% if post.posted_as == 'News' %}fa-newspaper{% else %}fa-calendar-day{% endif %} me-1"></i>
+    <article class="post-detail-article">
+        <header class="post-detail-header">
+            <div class="post-detail-meta">
+                <span class="post-detail-category{% if post.posted_as != 'News' %} is-event{% endif %}">
+                    <i class="fas {% if post.posted_as == 'News' %}fa-newspaper{% else %}fa-calendar-day{% endif %}" aria-hidden="true"></i>
                     {{ post.get_posted_as_display }}
                 </span>
-                <small class="text-white-50">
-                    <i class="far fa-clock me-1"></i>{{ post.updated_date|date:"F d, Y — H:i" }}
-                </small>
-            </div>
-            <div class="card-body p-4 p-lg-5">
-                <h1 class="h2 fw-bold mb-4">{{ post.title }}</h1>
-
-                <div class="post-content fs-5" style="line-height: 1.75;">
-                    {% if post.summary %}
-                        {{ post.summary|linebreaks }}
-                    {% else %}
-                        <p class="text-muted"><em>{% trans 'No details have been added to this post yet.' %}</em></p>
-                    {% endif %}
-                </div>
-            </div>
-            <div class="card-footer bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i>{% trans 'Back to News & Events' %}
-                </a>
-                {% if request.user.is_superuser or request.user.is_school_admin %}
-                <div class="btn-group">
-                    <a href="{% url 'edit_post' pk=post.id %}" class="btn btn-warning">
-                        <i class="fas fa-pencil-alt me-1"></i>{% trans 'Edit' %}
-                    </a>
-                    <a href="{% url 'delete_post' pk=post.id %}" class="btn btn-danger">
-                        <i class="fas fa-trash-alt me-1"></i>{% trans 'Delete' %}
-                    </a>
-                </div>
+                {% if post.updated_date %}
+                <time datetime="{{ post.updated_date|date:'c' }}"><i class="far fa-clock" aria-hidden="true"></i>{{ post.updated_date|date:"F d, Y — H:i" }}</time>
                 {% endif %}
             </div>
-        </article>
-    </div>
-</div>
+            <h1>{{ post.title }}</h1>
+        </header>
 
+        <div class="post-detail-content">
+            {% if post.summary %}
+                {{ post.summary|linebreaks }}
+            {% else %}
+                <p class="post-detail-empty">{% trans 'No details have been added to this post yet.' %}</p>
+            {% endif %}
+        </div>
+
+        <footer class="post-detail-footer">
+            <a class="post-detail-back" href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i>{% trans 'Back to News & Events' %}</a>
+            {% if request.user.is_superuser or request.user.is_school_admin %}
+            <div class="post-detail-admin-actions">
+                <a href="{% url 'edit_post' pk=post.id %}"><i class="fas fa-pen" aria-hidden="true"></i>{% trans 'Edit post' %}</a>
+                <a class="is-delete" href="{% url 'delete_post' pk=post.id %}"><i class="fas fa-trash-can" aria-hidden="true"></i>{% trans 'Delete' %}</a>
+            </div>
+            {% endif %}
+        </footer>
+    </article>
+</main>
+
+<style>
+    .post-detail-page { max-width: 920px; margin: 0 auto; padding: 18px 8px 56px; }
+    .post-detail-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; }
+    .post-detail-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .post-detail-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .post-detail-article { overflow: hidden; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: var(--ds-surface, #fff); }
+    .post-detail-header { padding: clamp(22px, 5vw, 44px) clamp(22px, 7vw, 64px) 26px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .post-detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-bottom: 17px; color: var(--ds-muted, #64748b); font-size: .8rem; }
+    .post-detail-meta time { display: inline-flex; align-items: center; gap: 7px; }
+    .post-detail-category { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 4px; background: #edf4ff; color: #1d4ed8; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .post-detail-category.is-event { background: #f3edff; color: #7042c2; }
+    .post-detail-header h1 { max-width: 730px; margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4.5vw, 2.7rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.18; overflow-wrap: anywhere; }
+    .post-detail-content { max-width: 760px; min-height: 190px; margin: 0 auto; padding: 30px clamp(22px, 7vw, 64px) 42px; color: #334155; font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+    .post-detail-content p { margin: 0 0 1.15em; }
+    .post-detail-content p:last-child { margin-bottom: 0; }
+    .post-detail-content .post-detail-empty { color: var(--ds-muted, #64748b); font-style: italic; }
+    .post-detail-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; padding: 16px clamp(22px, 7vw, 64px); border-top: 1px solid var(--ds-border, #e2e8f0); background: #fafbfd; }
+    .post-detail-back, .post-detail-admin-actions a { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 6px; color: #334155; font-size: .83rem; font-weight: 600; text-decoration: none; }
+    .post-detail-back:hover, .post-detail-admin-actions a:hover { background: #eef2f7; color: var(--ds-brand, #172554); }
+    .post-detail-admin-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .post-detail-admin-actions .is-delete { color: #b42318; }
+    .post-detail-admin-actions .is-delete:hover { background: #fff1f0; color: #9f1c12; }
+    @media (max-width: 575.98px) {
+        .post-detail-page { padding: 10px 0 36px; }
+        .post-detail-footer { align-items: flex-start; flex-direction: column; }
+        .post-detail-admin-actions { width: 100%; border-top: 1px solid var(--ds-border, #e2e8f0); padding-top: 8px; }
+    }
+</style>
 {% endblock content %}

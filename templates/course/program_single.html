@@ -1,126 +1,173 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %} {{ title }} | {% trans 'Learning management system' %}{% endblock title %}
-{% load static %}
+{% load i18n static %}
+{% block title %}{{ title }} | {% trans 'Learning management system' %}{% endblock title %}
 
 {% block content %}
-
-<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+<main class="ac-page">
+    <nav class="ac-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+        <a href="{% url 'home' %}">{% trans 'Home' %}</a>
+        <span aria-hidden="true">/</span>
         {% if request.user.is_student %}
-        <li class="breadcrumb-item"><a href="{% url 'user_course_list' %}">{% trans 'My courses' %}</a></li>
+        <a href="{% url 'user_course_list' %}">{% trans 'My subjects' %}</a>
         {% else %}
-        <li class="breadcrumb-item"><a href="{% url 'programs' %}">{% trans 'Academic Blocks' %}</a></li>
+        <a href="{% url 'programs' %}">{% trans 'Classes & Subjects' %}</a>
         {% endif %}
-        <li class="breadcrumb-item active" aria-current="page">{{ program.title }}</li>
-    </ol>
-</nav>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ program.title }}</span>
+    </nav>
 
-{% if request.user.is_superuser or request.user.is_school_admin %}
-<div class="manage-wrap">
-    <a class="btn btn-sm btn-primary" href="{% url 'course_add' pk=program.pk %}"><i class="fas fa-plus"></i>{% trans 'Add Subject' %}</a>
-</div>
-{% endif %}
+    <header class="ac-heading">
+        <div>
+            <p class="ac-eyebrow">{% trans 'Program' %}</p>
+            <h1>{{ program.title }}</h1>
+            {% if program.summary %}<p class="ac-intro">{{ program.summary }}</p>{% else %}<p class="ac-intro">{% trans 'Subjects grouped under this program block.' %}</p>{% endif %}
+        </div>
+        {% if request.user.is_superuser or request.user.is_school_admin %}
+        <div class="ac-heading-actions">
+            <a class="ac-btn ac-btn-primary" href="{% url 'course_add' pk=program.pk %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans 'Add subject' %}</a>
+        </div>
+        {% endif %}
+    </header>
 
+    {% if filter.form %}
+    <div class="ac-filter-bar">{% include 'snippets/filter_form.html' %}</div>
+    {% endif %}
 
-{% if program %}
-<div class="title-1">{{ program.title }}</div>
-{% if program.summary %}
-<p>{{ program.summary }}</p>
-{% endif %}
-{% endif %}
-
-{% include 'snippets/filter_form.html' %}
-
-<div class="table-responsive p-0 px-2 mt-5">
-    <div class="table-shadow">
-        <table class="table table-light table-striped">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th> {% trans 'Subject Name' %} </th>
-                    <th> {% trans 'Code' %} </th>
-                    <th> {% trans 'Level' %} </th>
-                    <th> {% trans 'Term' %} </th>
-                    <th> {% trans 'Current Term' %} </th>
+    <section class="ac-panel">
+        <div class="ac-panel-header ac-panel-header-row">
+            <div>
+                <p class="ac-panel-eyebrow">{% trans 'Subjects' %}</p>
+                <h2>{% trans 'Program subjects' %}</h2>
+            </div>
+            <span class="ac-count">{{ courses|length }} {% trans 'subject(s)' %}</span>
+        </div>
+        <div class="ac-panel-body">
+            {% if courses %}
+            <div class="ac-table-wrap">
+                <table class="ac-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ac-col-num">#</th>
+                            <th scope="col">{% trans 'Subject' %}</th>
+                            <th scope="col">{% trans 'Code' %}</th>
+                            <th scope="col">{% trans 'Level' %}</th>
+                            <th scope="col">{% trans 'Term' %}</th>
+                            <th scope="col">{% trans 'Current term' %}</th>
+                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                            <th scope="col" class="ac-col-action">{% trans 'Action' %}</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td class="ac-col-num">{{ forloop.counter }}</td>
+                            <td class="ac-title-cell"><a class="ac-link-strong" href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+                            <td><span class="ac-code">{{ course.code }}</span></td>
+                            <td>{{ course.level }}</td>
+                            <td>{{ course.semester }}</td>
+                            <td>
+                                {% if course.is_current_semester %}
+                                <span class="ac-status ac-status-ok"><i class="fas fa-circle-check" aria-hidden="true"></i>{% trans 'Yes' %}</span>
+                                {% else %}
+                                <span class="ac-status ac-status-muted"><i class="far fa-circle" aria-hidden="true"></i>{% trans 'No' %}</span>
+                                {% endif %}
+                            </td>
+                            {% if request.user.is_superuser or request.user.is_school_admin %}
+                            <td class="ac-col-action">
+                                <div class="ac-row-actions">
+                                    <a class="ac-icon-btn" href="{% url 'edit_course' slug=course.slug %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit subject' %}"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                    <a class="ac-icon-btn is-danger" href="{% url 'delete_course' slug=course.slug %}" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete subject' %}"><i class="fas fa-trash-can" aria-hidden="true"></i></a>
+                                </div>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ac-empty">
+                <div class="ac-empty-icon" aria-hidden="true"><i class="fas fa-book-open"></i></div>
+                <div>
+                    <h3>{% trans 'No subjects in this program yet' %}</h3>
+                    <p>{% trans 'Add a subject to this program to get started.' %}</p>
                     {% if request.user.is_superuser or request.user.is_school_admin %}
-                    <th>{% trans 'Action' %}</th>
+                    <a class="ac-inline-link" href="{% url 'course_add' pk=program.pk %}">{% trans 'Add the first subject' %}</a>
                     {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for course in courses %}
-                <tr>
-                    <td>{{ forloop.counter }}.</td>
-                    <td><a href="{{ course.get_absolute_url }}">
-                            {{ course.title }}</a></td>
-                    <td>{{ course.code }}</td>
-                    <td>{{ course.credit }}</td>
-                    <td>{{ course.level }}</td>
-                    <td>{{ course.year }}</td>
-                    <td>{{ course.semester }}</td>
-                    <th>
-                        {% if course.is_current_semester == False %}
-                        <i class="fas fa-times-circle fa-1-5x danger"></i>
-                        {% elif course.is_current_semester == True %}
-                        <i class="fas fa-check-circle fa-1-5x"></i>
-                        {% endif %}
-                    </th>
-                    {% if request.user.is_superuser or request.user.is_school_admin %}
-                    <td>
-                        <div class="dropstart">
-                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" 
-                            data-bs-boundary="window" aria-haspopup="true" aria-expanded="false">
-                                <i class="fas fa-ellipsis-v m-0"></i>
-                            </button>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item" href="{% url 'edit_course' slug=course.slug %}">
-                                    <i class="unstyled me-2 fas fa-pencil-alt"></i> {% trans 'Edit' %}
-                                </a>
-                                <a class="dropdown-item" href="{% url 'delete_course' slug=course.slug %}">
-                                    <i class="unstyled me-2 fas fa-trash-alt"></i> {% trans 'Delete' %}
-                                </a>
-                            </div>
-                        </div>
-                    </td>
-                    {% endif %}
-                </tr>
-                {% empty %}
-                <tr>
-                  <td colspan="9">
-                  <span class="text-danger">
-                    {% trans 'No course for this progrm.' %}
-                    {% if request.user.is_superuser or request.user.is_school_admin %}
-                    <a href="{% url 'course_add' pk=program.pk %}" class="text-primary">
-                    <i class="primary" style="font-size: 22px;">
-                        {% trans 'Add one now.' %}
-                    </i>
-                    {% endif %}
-                    </a>
-                  </span>
-                </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
 
-{% if courses.paginator.page_range|length > 1 %}
-<div class="content-center">
-    <div class="pagination">
-        <a href="?page=1">&laquo;</a>
+    {% if courses.paginator.page_range|length > 1 %}
+    <nav class="ac-pagination" aria-label="{% trans 'Pagination' %}">
+        <a class="ac-page-link" href="?page=1" aria-label="{% trans 'First page' %}">&laquo;</a>
         {% for i in courses.paginator.page_range %}
-        {% if i == courses.number %}
-        <a class="pagination-active" href="?page={{ i }}"><b>{{ i }}</b></a>
-        {% else %}
-        <a href="?page={{ i }}">{{ i }}</a>
-        {% endif %}
+            {% if i == courses.number %}
+            <span class="ac-page-link is-active" aria-current="page">{{ i }}</span>
+            {% else %}
+            <a class="ac-page-link" href="?page={{ i }}">{{ i }}</a>
+            {% endif %}
         {% endfor %}
-        <a href="?page={{ courses.paginator.num_pages }}">&raquo;</a>
-    </div>
-</div>
-{% endif %}
+        <a class="ac-page-link" href="?page={{ courses.paginator.num_pages }}" aria-label="{% trans 'Last page' %}">&raquo;</a>
+    </nav>
+    {% endif %}
+</main>
 
+<style>
+    .ac-page { max-width: 1180px; margin: 0 auto; padding: 18px 8px 56px; color: var(--ds-ink, #0f172a); }
+    .ac-breadcrumb { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--ds-muted, #64748b); font-size: .82rem; flex-wrap: wrap; }
+    .ac-breadcrumb a { color: var(--ds-accent, #2563eb); font-weight: 600; text-decoration: none; }
+    .ac-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--ds-border, #e2e8f0); }
+    .ac-eyebrow, .ac-panel-eyebrow { margin: 0 0 8px; color: #5a6d87; font-size: .73rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ac-heading h1 { margin: 0; color: var(--ds-brand, #172554); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+    .ac-intro { max-width: 720px; margin: 10px 0 0; color: var(--ds-muted, #64748b); font-size: .96rem; line-height: 1.7; }
+    .ac-heading-actions { display: flex; gap: 10px; flex-shrink: 0; }
+    .ac-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 10px 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+    .ac-btn-primary { background: var(--ds-accent, #2563eb); border-color: var(--ds-accent, #2563eb); color: #fff; }
+    .ac-btn-primary:hover { background: var(--ds-accent-hover, #1d4ed8); border-color: var(--ds-accent-hover, #1d4ed8); color: #fff; }
+    .ac-filter-bar { margin-bottom: 20px; padding: 16px 18px; border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; }
+    .ac-filter-bar form .d-flex { gap: 8px; }
+    .ac-filter-bar input, .ac-filter-bar select { min-height: 40px; border: 1px solid #cfd9e5; border-radius: 8px; padding: 8px 12px; font-size: .86rem; }
+    .ac-filter-bar .btn { min-height: 40px; border: 1px solid #bfd0ea; background: #f8fbff; color: #1d4ed8; border-radius: 8px; font-weight: 600; padding: 8px 14px; }
+    .ac-panel { border: 1px solid var(--ds-border, #e2e8f0); border-radius: 10px; background: #fff; overflow: hidden; }
+    .ac-panel-header { padding: 22px 24px 0; }
+    .ac-panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .ac-panel-header h2 { margin: 0; color: var(--ds-brand, #172554); font-size: 1.1rem; font-weight: 700; }
+    .ac-count { flex-shrink: 0; padding: 6px 10px; border-radius: 999px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .ac-panel-body { padding: 20px 24px 24px; }
+    .ac-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ac-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; }
+    .ac-table th, .ac-table td { padding: 13px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid #edf2f7; font-size: .86rem; }
+    .ac-table th { color: #475569; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: #f8fafc; border-bottom: 1px solid #dbe5f1; white-space: nowrap; }
+    .ac-table tbody tr:hover { background: #fafcff; }
+    .ac-table tbody tr:last-child td { border-bottom: 0; }
+    .ac-col-num { width: 52px; color: #64748b; }
+    .ac-col-action { white-space: nowrap; text-align: right; }
+    .ac-title-cell { min-width: 220px; }
+    .ac-link-strong { color: var(--ds-brand, #172554); font-weight: 600; text-decoration: none; }
+    .ac-link-strong:hover { color: var(--ds-accent, #2563eb); text-decoration: underline; text-underline-offset: 3px; }
+    .ac-code { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #f3f7fb; color: #475569; font-size: .76rem; font-weight: 700; }
+    .ac-status { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 600; }
+    .ac-status-ok { color: #166534; }
+    .ac-status-muted { color: #94a3b8; }
+    .ac-row-actions { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .ac-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #dbe5f1; background: #fff; color: #475569; text-decoration: none; font-size: .76rem; }
+    .ac-icon-btn:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); background: #f8fbff; }
+    .ac-icon-btn.is-danger:hover { border-color: #f2d6d6; color: #b42318; background: #fff7f7; }
+    .ac-empty { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px dashed #d7e2ef; border-radius: 10px; background: #fbfdff; }
+    .ac-empty-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #eef4fb; color: #5b7aa6; }
+    .ac-empty h3 { margin: 0; color: var(--ds-brand, #172554); font-size: .98rem; font-weight: 700; }
+    .ac-empty p { margin: 6px 0 0; color: var(--ds-muted, #64748b); font-size: .86rem; line-height: 1.65; }
+    .ac-inline-link { display: inline-block; margin-top: 10px; color: var(--ds-accent, #2563eb); font-weight: 600; font-size: .84rem; text-decoration: none; }
+    .ac-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .ac-pagination { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .ac-page-link { min-width: 38px; height: 38px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #dbe5f1; border-radius: 8px; background: #fff; color: #475569; font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .ac-page-link:hover { border-color: #bfd0ea; color: var(--ds-accent, #2563eb); }
+    .ac-page-link.is-active { background: #edf4ff; border-color: #cfe0f8; color: #1d4ed8; }
+    @media (max-width: 767.98px) { .ac-page { padding: 10px 0 40px; } .ac-heading { flex-direction: column; align-items: stretch; } .ac-btn { justify-content: center; } .ac-panel-header-row { flex-direction: column; } }
+</style>
 {% endblock content %}

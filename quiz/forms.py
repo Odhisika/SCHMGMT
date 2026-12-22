@@ -147,6 +147,10 @@ class QuizAddForm(forms.ModelForm):
                     _('Correct answers should be revealed after the quiz closes, not before.')
                 )
 
+        if cleaned_data.get("single_attempt"):
+            cleaned_data["max_attempts"] = 1
+            cleaned_data["exam_paper"] = True
+
         return cleaned_data
 
     def save(self, commit=True):

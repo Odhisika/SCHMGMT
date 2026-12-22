@@ -21,19 +21,29 @@ urlpatterns = [
     path("", include("superadmin.urls")),
     # Also support /superadmin/ for muscle memory
     path("superadmin/", include("superadmin.urls")),
-    
+
     # We still need authentication
     path("accounts/", include("accounts.urls")),
     path("resources/", include("resources.urls")),
     path("attendance/", include("attendance.urls")),
     path("fees/", include("fees.urls")),
-    
+
     # Django Admin for low-level debugging
     path("django-admin/", admin.site.urls),
-    
+
     # i18n support
     path("i18n/", include("django.conf.urls.i18n")),
 ]
+
+# Language-prefixed versions (LocaleMiddleware may redirect to /en/...).
+urlpatterns += i18n_patterns(
+    path("", include("superadmin.urls")),
+    path("superadmin/", include("superadmin.urls")),
+    path("accounts/", include("accounts.urls")),
+    path("resources/", include("resources.urls")),
+    path("attendance/", include("attendance.urls")),
+    path("fees/", include("fees.urls")),
+)
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
