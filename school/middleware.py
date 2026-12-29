@@ -105,7 +105,7 @@ class SchoolMiddleware(MiddlewareMixin):
         # For unauthenticated users accessing protected routes
         if not request.user.is_authenticated:
             # Allow access to login, logout, public pages
-            public_paths = ['/accounts/login/', '/accounts/logout/', '/accounts/signup/', '/']
+            public_paths = ['/accounts/login/', '/accounts/logout/', '/accounts/signup/', '/', '/tickets/report-issue/']
             if not any(request.path.startswith(path) for path in public_paths):
                 # If no school detected, redirect to login
                 if not school:

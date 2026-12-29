@@ -7,3 +7,5 @@ services:
     volumes:
       - ./db.sqlite3:/app/db.sqlite3
       - ./media:/app/media
+      # Private ticket attachments (outside MEDIA_ROOT); include in backups.
+      - ./private_ticket_media:/app/private_ticket_media

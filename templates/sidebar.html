@@ -26,7 +26,7 @@
         {% url 'programs' as pro %} {% url 'semester_list' as sem %} {% url 'timetable:timetable_dashboard' as ttable %}
         {% url 'manage_scores' as ascore %} {% url 'grade_results' as vr %}{% url 'ass_results' as ar %}
         {% url 'course_registration' as cr %} {% url 'edit_profile' as ep %} {% url 'change_password' as cp %}
-        {% url 'quiz_progress' as qpr %} {% url 'ca_scoresheet' as ca_sheet %} {% url 'teacher_quiz_report' as qreport %} {% url 'quiz_dashboard' as qdash %} {% url 'user_course_list' as ucl %}
+        {% url 'quiz_progress' as qpr %} {% url 'ca_scoresheet' as ca_sheet %} {% url 'teacher_quiz_report' as qreport %} {% url 'quiz_dashboard' as qdash %} {% url 'quiz_marking' as qmark %} {% url 'user_course_list' as ucl %}
         {% url 'admin_panel' as admin_p %}
 
         <ul class="sidebar-top-items">
@@ -128,6 +128,9 @@
                 <li class="{% if request.path == qreport %}active{% endif %}">
                     <a href="{% url 'teacher_quiz_report' %}"><i class="fas fa-chart-bar" aria-hidden="true"></i>{% trans 'Quiz Reports' %}</a>
                 </li>
+                <li class="{% if request.path == qmark %}active{% endif %}">
+                    <a href="{% url 'quiz_marking' %}"><i class="fas fa-pen-check" aria-hidden="true"></i>{% trans 'Quiz Marking' %}</a>
+                </li>
                 {% endif %}
                 {% if request.user.is_superuser or request.user.is_school_admin or request.user.is_student %}
                 <li class="{% if request.path == qpr %}active{% endif %}">
@@ -220,6 +223,9 @@
                     <a href="{% url 'school_settings' %}"><i class="fas fa-school-flag" aria-hidden="true"></i>{% trans 'School Settings' %}</a>
                 </li>
                 {% endif %}
+                <li class="{% if '/tickets/' in request.path %}active{% endif %}">
+                    <a href="{% url 'tickets:list' %}"><i class="fas fa-ticket-alt" aria-hidden="true"></i>{% trans 'Support Tickets' %}</a>
+                </li>
             </ul>
         </div>
     </div>

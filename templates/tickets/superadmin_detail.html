@@ -1,0 +1,15 @@
+{% extends 'superadmin/base_superadmin.html' %}
+{% load i18n %}
+
+{% block title %}{{ ticket.ticket_number }} | Super Admin{% endblock %}
+
+{% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'superadmin:dashboard' %}">{% trans 'Super Admin' %}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'tickets:support_list' %}">{% trans 'Support Tickets' %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ ticket.ticket_number }}</li>
+    </ol>
+</nav>
+{% include 'tickets/partials/detail_content.html' %}
+{% endblock %}

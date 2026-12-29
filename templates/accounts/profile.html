@@ -135,7 +135,7 @@
                         {% if parent %}
                         <div class="profile-field profile-field-full">
                             <dt>{% trans 'Parent / Guardian' %}</dt>
-                            <dd>{{ parent.get_full_name|default:parent.username }}</dd>
+                            <dd>{{ parent.get_full_name|default:parent.user.username }}</dd>
                         </div>
                         {% endif %}
                     </dl>

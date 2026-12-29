@@ -70,6 +70,11 @@
                     <button type="submit" class="login-btn-pill" id="login-btn" data-loading-text="{% trans 'Signing you in...' %}">
                         {% trans 'LOGIN AS A USER' %}
                     </button>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'tickets:emergency_report' %}" class="small text-decoration-none" style="color: var(--primary);">
+                            <i class="fas fa-life-ring me-1" aria-hidden="true"></i>{% trans 'School Admin login not working? Report to support' %}
+                        </a>
+                    </div>
                 </form>
             </div>
         </div>

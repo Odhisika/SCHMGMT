@@ -1,0 +1,91 @@
+{% extends 'superadmin/base_superadmin.html' %}
+{% load i18n %}
+
+{% block title %}{{ title }} | Super Admin{% endblock %}
+
+{% block content %}
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'superadmin:dashboard' %}">{% trans 'Super Admin' %}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% trans 'Support Tickets' %}</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h1 class="sa-page-title mb-1"><i class="fas fa-headset"></i> {% trans 'Platform Support Tickets' %}</h1>
+        <p class="text-muted small mb-0">{% trans 'System issues and escalations from client schools.' %}</p>
+    </div>
+    <div class="sa-page-actions">
+        <span class="badge bg-warning text-dark me-2">{{ counts.platform_open }} {% trans 'Open' %}</span>
+        <span class="badge bg-success">{{ counts.platform_resolved }} {% trans 'Resolved' %}</span>
+    </div>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-3">
+    <li class="nav-item"><a class="nav-link {% if tier == 'PLATFORM' and not status %}active{% endif %}" href="{% url 'tickets:support_list' %}?tier=PLATFORM">{% trans 'Platform Queue' %}</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'ESCALATED' %}active{% endif %}" href="{% url 'tickets:support_list' %}?status=ESCALATED">{% trans 'Escalated' %}</a></li>
+    <li class="nav-item"><a class="nav-link {% if status == 'RESOLVED' %}active{% endif %}" href="{% url 'tickets:support_list' %}?status=RESOLVED">{% trans 'Resolved Archive' %}</a></li>
+    <li class="nav-item"><a class="nav-link {% if tier == 'ALL' %}active{% endif %}" href="{% url 'tickets:support_list' %}?tier=ALL">{% trans 'All Tickets' %} <span class="badge bg-secondary ms-1">{{ counts.all_tickets }}</span></a></li>
+</ul>
+
+<form method="get" class="row g-2 align-items-end mb-4 p-3 bg-white border rounded-3">
+    <input type="hidden" name="tier" value="{{ tier }}">
+    <div class="col-12 col-md-5">
+        <label for="support-q" class="form-label small mb-1">{% trans 'Search' %}</label>
+        <input id="support-q" type="search" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="{% trans 'Reference, subject, school or reporter' %}">
+    </div>
+    <div class="col-6 col-md-3">
+        <label for="support-status" class="form-label small mb-1">{% trans 'Status' %}</label>
+        <select id="support-status" name="status" class="form-select form-select-sm">
+            <option value="">{% trans 'Any status' %}</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label for="support-priority" class="form-label small mb-1">{% trans 'Priority' %}</label>
+        <select id="support-priority" name="priority" class="form-select form-select-sm">
+            <option value="">{% trans 'All' %}</option>
+            {% for value, label in priority_choices %}
+            <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12 col-md-1 d-grid">
+        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-search" aria-hidden="true"></i></button>
+    </div>
+</form>
+
+<div class="table-responsive table-shadow">
+    <table class="table table-hover sa-table-stack align-middle">
+        <thead>
+            <tr>
+                <th>{% trans 'Reference' %}</th>
+                <th>{% trans 'School' %}</th>
+                <th>{% trans 'Subject' %}</th>
+                <th>{% trans 'Tier' %}</th>
+                <th>{% trans 'Priority' %}</th>
+                <th>{% trans 'Status' %}</th>
+                <th>{% trans 'Logged' %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td data-label="{% trans 'Reference' %}"><a href="{% url 'tickets:detail' ticket.pk %}" class="fw-semibold text-decoration-none">{{ ticket.ticket_number }}</a></td>
+                <td data-label="{% trans 'School' %}">{{ ticket.school_name|default:'-' }}</td>
+                <td data-label="{% trans 'Subject' %}"><a href="{% url 'tickets:detail' ticket.pk %}" class="text-decoration-none">{{ ticket.subject }}</a><div class="small text-muted">{{ ticket.reporter_display }}</div></td>
+                <td data-label="{% trans 'Tier' %}">{% include 'tickets/partials/badges.html' with kind='tier' value=ticket.tier %}</td>
+                <td data-label="{% trans 'Priority' %}">{% include 'tickets/partials/badges.html' with kind='priority' value=ticket.priority %}</td>
+                <td data-label="{% trans 'Status' %}">{% include 'tickets/partials/badges.html' with kind='status' value=ticket.status %}</td>
+                <td data-label="{% trans 'Logged' %}"><span class="small">{{ ticket.created_at|date:"M d, Y H:i" }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-5">{% trans 'No tickets match your filters.' %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

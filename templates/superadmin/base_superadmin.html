@@ -87,6 +87,18 @@
                     </a>
                 </li>
             </ul>
+
+            <div class="sa-sidebar-label">{% trans 'Support' %}</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if '/superadmin/tickets/' in request.path %}active{% endif %}"
+                       href="{% url 'tickets:support_list' %}"
+                       {% if '/superadmin/tickets/' in request.path %}aria-current="page"{% endif %}>
+                        <i class="fas fa-headset"></i>
+                        <span>{% trans 'Support Tickets' %}</span>
+                    </a>
+                </li>
+            </ul>
             {% endwith %}
 
             <div class="sa-sidebar-footer">

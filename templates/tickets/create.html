@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ title }} | SkyLearn{% endblock %}
+
+{% block content %}
+<nav class="app-breadcrumb mb-3" aria-label="breadcrumb">
+    <ol class="app-breadcrumb-list">
+        <li><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
+        <li><a href="{% url 'tickets:list' %}">{% trans 'Support Tickets' %}</a></li>
+        <li aria-current="page">{% trans 'Report an Issue' %}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-2"><i class="fas fa-plus-circle me-2" aria-hidden="true"></i>{% trans 'Report an Issue' %}</h1>
+                <p class="text-muted small mb-4">
+                    {% if is_admin %}
+                        {% trans 'Log a school issue for your team, or report a system issue directly to the superadmin and system owner.' %}
+                    {% else %}
+                        {% trans 'Your ticket will be sent to your School Administrator for resolution.' %}
+                    {% endif %}
+                </p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">{{ form.category.label }}</label>
+                            {{ form.category }}
+                            {% for error in form.category.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label">{{ form.priority.label }}</label>
+                            {{ form.priority }}
+                            {% for error in form.priority.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ form.subject.id_for_label }}" class="form-label">{{ form.subject.label }}</label>
+                            {{ form.subject }}
+                            {% for error in form.subject.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {% for error in form.description.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% if form.reported_on_behalf_of %}
+                        <div class="col-12">
+                            <label for="{{ form.reported_on_behalf_of.id_for_label }}" class="form-label">{{ form.reported_on_behalf_of.label }}</label>
+                            {{ form.reported_on_behalf_of }}
+                            <div class="form-text">{% trans 'Optional: select a user this issue is about.' %}</div>
+                        </div>
+                        {% endif %}
+                        {% if form.report_as_system_issue %}
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                {{ form.report_as_system_issue }}
+                                <label class="form-check-label" for="{{ form.report_as_system_issue.id_for_label }}">
+                                    {{ form.report_as_system_issue.label }}
+                                </label>
+                            </div>
+                            <div class="form-text">{{ form.report_as_system_issue.help_text }}</div>
+                        </div>
+                        {% endif %}
+                        <div class="col-12">
+                            <label for="ticket-attachments" class="form-label">{% trans 'Attachments (optional)' %}</label>
+                            <input id="ticket-attachments" type="file" name="attachments" multiple
+                                   class="form-control" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip">
+                            <div class="form-text">
+                                {% blocktrans with size=max_file_size_mb count=max_files %}Up to {{ count }} files, {{ size }} MB each. Images, PDF, Office documents, CSV, TXT or ZIP. Attachments are private to this ticket.{% endblocktrans %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                        <button type="submit" class="app-btn-primary btn"><i class="fas fa-paper-plane me-1" aria-hidden="true"></i>{% trans 'Submit Ticket' %}</button>
+                        <a href="{% url 'tickets:list' %}" class="app-btn-secondary btn">{% trans 'Cancel' %}</a>
+                        {% if is_admin %}
+                        <a href="{% url 'tickets:emergency_report' %}" class="btn btn-link btn-sm ms-auto">{% trans 'School Admin login not working?' %}</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

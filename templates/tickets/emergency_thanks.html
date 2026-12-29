@@ -1,0 +1,28 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | SkyLearn</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.2/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome-6.5.1/css/all.min.css' %}">
+</head>
+<body class="bg-light">
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm text-center p-5">
+                    <div class="mb-3 text-success"><i class="fas fa-circle-check fa-3x" aria-hidden="true"></i></div>
+                    <h1 class="h4 mb-2">{% trans 'Your report has been received' %}</h1>
+                    <p class="text-muted">
+                        {% blocktrans with number=ticket_number %}Reference: <strong>{{ number }}</strong>. The system owner and support team have been emailed and will attend to your issue.{% endblocktrans %}
+                    </p>
+                    <a href="{% url 'login' %}" class="app-btn-primary btn mt-2">{% trans 'Back to Sign In' %}</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

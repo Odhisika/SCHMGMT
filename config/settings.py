@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 
 import os
 import sys
+from email.utils import parseaddr
 
 # Dynamic patch for os.utime to prevent PermissionError [Errno 1] during collectstatic on some hosting environments
 _original_utime = os.utime
@@ -113,6 +114,7 @@ PROJECT_APPS = [
     "superadmin.apps.SuperadminConfig",  # Super Admin Portal
     "resources.apps.ResourcesConfig",  # Course learning resources (files, videos)
     "student_attendance.apps.StudentAttendanceConfig",
+    "tickets.apps.TicketsConfig",  # Internal ticketing & complaint system
 ]
 
 # Combine all apps
@@ -440,4 +442,28 @@ HOUSE_CHOICES = (
     ("BLUE", _("Blue House")),
     ("GREEN", _("Green House")),
     ("YELLOW", _("Yellow House")),
+)
+
+# -----------------------------------
+# Internal ticketing system
+# Tier 2 (platform/system issue) tickets always email the system owner and
+# all active superusers. Defaults to the configured Brevo from-email address
+# when TICKET_SYSTEM_OWNER_EMAIL is not explicitly set in .env.
+TICKET_SYSTEM_OWNER_EMAIL = config(
+    "TICKET_SYSTEM_OWNER_EMAIL",
+    default=parseaddr(EMAIL_FROM_ADDRESS)[1] or parseaddr(DEFAULT_FROM_EMAIL)[1],
+)
+TICKET_SUPPORT_EMAILS = config(
+    "TICKET_SUPPORT_EMAILS",
+    default="",
+    cast=lambda value: [email.strip() for email in value.split(",") if email.strip()],
+)
+TICKET_NOTIFICATIONS_ENABLED = config(
+    "TICKET_NOTIFICATIONS_ENABLED", default=True, cast=bool
+)
+# Private ticket attachments live outside MEDIA_ROOT because asset_urls.py
+# serves MEDIA_ROOT publicly even when DEBUG=False.
+TICKET_PRIVATE_MEDIA_ROOT = config(
+    "TICKET_PRIVATE_MEDIA_ROOT",
+    default=os.path.join(BASE_DIR, "private_ticket_media"),
 )

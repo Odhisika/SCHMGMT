@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if kind == 'status' %}
+    {% if value == 'OPEN' %}<span class="badge bg-primary">{% trans 'Open' %}</span>
+    {% elif value == 'IN_PROGRESS' %}<span class="badge bg-info text-dark">{% trans 'In Progress' %}</span>
+    {% elif value == 'AWAITING_INFO' %}<span class="badge bg-secondary">{% trans 'Awaiting Info' %}</span>
+    {% elif value == 'ESCALATED' %}<span class="badge bg-warning text-dark">{% trans 'Escalated' %}</span>
+    {% elif value == 'RESOLVED' %}<span class="badge bg-success">{% trans 'Resolved' %}</span>
+    {% else %}<span class="badge bg-light text-dark">{{ value }}</span>{% endif %}
+{% elif kind == 'priority' %}
+    {% if value == 'URGENT' %}<span class="badge bg-danger">{% trans 'Urgent' %}</span>
+    {% elif value == 'HIGH' %}<span class="badge bg-warning text-dark">{% trans 'High' %}</span>
+    {% elif value == 'NORMAL' %}<span class="badge bg-light text-dark border">{% trans 'Normal' %}</span>
+    {% else %}<span class="badge bg-light text-muted">{% trans 'Low' %}</span>{% endif %}
+{% elif kind == 'tier' %}
+    {% if value == 'PLATFORM' %}<span class="badge bg-dark">{% trans 'Platform Support' %}</span>
+    {% else %}<span class="badge bg-light text-dark border">{% trans 'School Support' %}</span>{% endif %}
+{% endif %}

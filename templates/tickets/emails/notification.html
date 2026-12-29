@@ -1,0 +1,32 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{ heading }}</title></head>
+<body style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; background: #f8fafc; margin: 0; padding: 24px;">
+    <div style="max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 28px;">
+        <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f2a4a;">{{ heading }}</h2>
+        <p style="margin: 0 0 16px; line-height: 1.6;">{{ message }}</p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+            <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">{% trans 'Reference' %}</td><td style="padding: 8px 0;"><strong>{{ ticket.ticket_number }}</strong></td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">{% trans 'Subject' %}</td><td style="padding: 8px 0;">{{ ticket.subject }}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">{% trans 'School' %}</td><td style="padding: 8px 0;">{{ ticket.school_name|default:'-' }}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">{% trans 'Status' %}</td><td style="padding: 8px 0;">{{ ticket.get_status_display }}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">{% trans 'Tier' %}</td><td style="padding: 8px 0;">{{ ticket.get_tier_display }}</td></tr>
+        </table>
+
+        <p style="margin: 0 0 20px;">
+            <a href="{{ ticket_url }}" style="display: inline-block; background: #0f2a4a; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px;">
+                {{ action_label|default:'View Ticket' }}
+            </a>
+        </p>
+        <p style="margin: 0 0 20px; font-size: 12px; color: #64748b; word-break: break-all;">
+            {{ ticket_url }}
+        </p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+            {% trans 'This is an automated message from the SkyLearn ticketing system. Please do not reply to this email; use the ticket link instead.' %}
+        </p>
+    </div>
+</body>
+</html>

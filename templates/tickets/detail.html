@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ ticket.ticket_number }} | SkyLearn{% endblock %}
+
+{% block content %}
+<nav class="app-breadcrumb mb-3" aria-label="breadcrumb">
+    <ol class="app-breadcrumb-list">
+        <li><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
+        <li><a href="{% url 'tickets:list' %}">{% trans 'Support Tickets' %}</a></li>
+        <li aria-current="page">{{ ticket.ticket_number }}</li>
+    </ol>
+</nav>
+{% include 'tickets/partials/detail_content.html' %}
+{% endblock %}

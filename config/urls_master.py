@@ -17,6 +17,11 @@ urlpatterns = [
     # JavaScript Catalog for i18n
     path("jsi18n/", JavaScriptCatalog.as_view(), name="javascript-catalog"),
 
+    # Support ticket desk (before the general superadmin include)
+    path("superadmin/tickets/", include("tickets.urls")),
+    # No-login lockout form reachable from the master-domain login page
+    path("tickets/", include("tickets.urls_emergency")),
+
     # Direct access to Super Admin Portal at root
     path("", include("superadmin.urls")),
     # Also support /superadmin/ for muscle memory
@@ -37,6 +42,8 @@ urlpatterns = [
 
 # Language-prefixed versions (LocaleMiddleware may redirect to /en/...).
 urlpatterns += i18n_patterns(
+    path("superadmin/tickets/", include("tickets.urls")),
+    path("tickets/", include("tickets.urls_emergency")),
     path("", include("superadmin.urls")),
     path("superadmin/", include("superadmin.urls")),
     path("accounts/", include("accounts.urls")),

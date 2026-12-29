@@ -79,7 +79,7 @@
                         <td class="fe-col-actions">
                             <div class="fe-actions">
                                 <a href="{% url 'fees:fee_edit' fee.pk %}" class="fe-icon-btn" title="{% trans 'Edit' %}"><i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Edit' %}</span></a>
-                                <a href="{% url 'fees:fee_replicate' fee.pk %}" class="fe-icon-btn fe-icon-info" title="{% trans 'Replicate to other classes' %}"><i class="fas fa-copy" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Replicate' %}</span></a>
+                                <a href="{% url 'fees:fee_duplicate' fee.pk %}" class="fe-icon-btn fe-icon-info" title="{% trans 'Replicate to other classes' %}"><i class="fas fa-copy" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Replicate' %}</span></a>
                                 <form action="{% url 'fees:fee_delete' fee.pk %}" method="post" class="fe-inline-form" onsubmit="return confirm('{% trans "Delete this fee structure?" %}');">
                                     {% csrf_token %}
                                     <button type="submit" class="fe-icon-btn fe-icon-danger" title="{% trans 'Delete' %}"><i class="fas fa-trash" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Delete' %}</span></button>

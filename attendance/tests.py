@@ -148,7 +148,9 @@ class AttendanceViewTests(DemoDataTestCase):
         self.assertEqual(response.url, reverse("home"))
 
     def test_teacher_can_mark_attendance_via_post(self):
-        self.client.force_login(self.teacher)
+        # The seeded register for today is locked to the class teacher who
+        # marked it, so sign in as that teacher to update it.
+        self.client.force_login(self.class_teacher)
         target_date = date.today()
 
         response = self.client.post(

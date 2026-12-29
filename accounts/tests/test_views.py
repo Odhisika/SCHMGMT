@@ -71,15 +71,19 @@ class ProfileSecurityViewTests(DemoDataTestCase):
 
         self.assertRedirects(response, reverse("profile"))
 
-    def test_teacher_cannot_open_the_admin_profile_viewer(self):
+    def test_teacher_can_view_in_school_student_profile_but_not_others(self):
         self.client.force_login(self.teacher)
 
         response = self.client.get(
             reverse("profile_single", args=[self.student_user.pk])
         )
+        self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, "/dashboard/")
+        outsider = User.objects.create_user(
+            username="profile.outsider", password=PASSWORD, is_student=True
+        )
+        response = self.client.get(reverse("profile_single", args=[outsider.pk]))
+        self.assertEqual(response.status_code, 404)
 
 
 class StaffManagementWorkflowTests(DemoDataTestCase):
@@ -442,9 +446,8 @@ class StaffAndStudentManagementViewTests(DemoDataTestCase):
         self.client.force_login(self.admin)
 
         response = self.client.post(
-            reverse("admin_panel"),
+            reverse("school_settings_student_ids"),
             {
-                "action": "save_student_id_formats",
                 "student_id_nursery_prefix": "NURS",
                 "student_id_nursery_pattern": "DIVISION_SEQUENCE",
                 "student_id_primary_prefix": "PRI",
@@ -454,7 +457,7 @@ class StaffAndStudentManagementViewTests(DemoDataTestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("admin_panel"))
+        self.assertRedirects(response, reverse("school_settings_student_ids"))
         self.school.refresh_from_db()
         self.assertEqual(self.school.student_id_nursery_prefix, "NURS")
         self.assertEqual(self.school.student_id_nursery_pattern, "DIVISION_SEQUENCE")
@@ -649,11 +652,11 @@ class ClassWorkspaceViewTests(DemoDataTestCase):
         response = self.client.get(reverse("class_list"))
         html = response.content.decode()
 
-        self.assertIn("classDivisionTabs", html)
+        self.assertIn("cl-tabs", html)
         self.assertIn("All divisions", html)
         self.assertIn("Nursery/Pre-School", html)
-        self.assertIn("plain-level-card", html)
-        self.assertLess(html.index("classDivisionTabs"), html.index("plain-level-card"))
+        self.assertIn("cl-level-card", html)
+        self.assertLess(html.index("cl-tabs"), html.index("cl-level-card"))
         self.assertEqual(
             [code for code, _ in response.context["active_levels"]],
             [code for code, _ in response.context["levels"]],

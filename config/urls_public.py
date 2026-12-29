@@ -40,6 +40,7 @@ urlpatterns += i18n_patterns(
     path("attendance/", include("attendance.urls")),  # Attendance system
     path("fees/", include("fees.urls")),  # Payment/Fees system
     path("timetable/", include("timetable.urls")),
+    path("tickets/", include("tickets.urls")),
 )
 
 if settings.DEBUG:

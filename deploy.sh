@@ -80,5 +80,10 @@ if [[ "$restarted" == false ]]; then
     echo 'No Passenger or active gunicorn/apache2 service was detected; restart the app server manually.'
 fi
 
+# Operational reminder: ticket attachments are stored outside MEDIA_ROOT at
+# TICKET_PRIVATE_MEDIA_ROOT (default: private_ticket_media/). Production backup
+# jobs must back up that directory alongside db.sqlite3/Postgres and media/,
+# and keep its filesystem permissions restricted to the app user. Never expose
+# it through the web server or media URL patterns.
 log_message DEPLOY 'Deployment completed successfully'
 printf 'Deployment completed at %s\n' "$(date)"

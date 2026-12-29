@@ -1,0 +1,214 @@
+{% load i18n %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold">{{ ticket.ticket_number }}</span>
+                        <h1 class="h4 mb-1">{{ ticket.subject }}</h1>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% include 'tickets/partials/badges.html' with kind='status' value=ticket.status %}
+                        {% include 'tickets/partials/badges.html' with kind='priority' value=ticket.priority %}
+                        {% include 'tickets/partials/badges.html' with kind='tier' value=ticket.tier %}
+                    </div>
+                </div>
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-3 text-muted">{% trans 'School' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.school_name|default:'-' }}</dd>
+                    <dt class="col-sm-3 text-muted">{% trans 'Category' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.get_category_display }}</dd>
+                    <dt class="col-sm-3 text-muted">{% trans 'Reporter' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.reporter_display }}{% if ticket.reporter_email %} &middot; {{ ticket.reporter_email }}{% endif %}</dd>
+                    <dt class="col-sm-3 text-muted">{% trans 'Logged' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.created_at|date:"M d, Y H:i" }}</dd>
+                    {% if ticket.escalated_at %}
+                    <dt class="col-sm-3 text-muted">{% trans 'Escalated' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.escalated_at|date:"M d, Y H:i" }} {% if ticket.escalated_by %}by {{ ticket.escalated_by.get_full_name|default:ticket.escalated_by.username }}{% endif %}</dd>
+                    {% endif %}
+                    {% if ticket.is_resolved %}
+                    <dt class="col-sm-3 text-muted">{% trans 'Resolved' %}</dt>
+                    <dd class="col-sm-9">{{ ticket.resolved_at|date:"M d, Y H:i" }} {% if ticket.resolved_by %}by {{ ticket.resolved_by.get_full_name|default:ticket.resolved_by.username }}{% endif %}</dd>
+                    {% endif %}
+                </dl>
+
+                <h2 class="h6 text-uppercase text-muted mb-2">{% trans 'Description' %}</h2>
+                <div class="p-3 bg-light rounded-3" style="white-space: pre-wrap;">{{ ticket.description }}</div>
+
+                {% if ticket.escalation_reason %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    <strong>{% trans 'Escalation reason' %}:</strong> {{ ticket.escalation_reason }}
+                </div>
+                {% endif %}
+                {% if ticket.resolution_summary %}
+                <div class="alert alert-success mt-3 mb-0">
+                    <strong>{% trans 'Resolution' %}:</strong>
+                    <div style="white-space: pre-wrap;">{{ ticket.resolution_summary }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3"><i class="fas fa-comments me-2" aria-hidden="true"></i>{% trans 'Conversation' %}</h2>
+                {% for msg in messages %}
+                <div class="border rounded-3 p-3 mb-3 {% if msg.is_internal_note %}bg-warning bg-opacity-10 border-warning{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="small">{{ msg.author_display }}</strong>
+                        <span class="text-muted small">{{ msg.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    {% if msg.is_internal_note %}
+                    <div class="small fw-semibold text-warning-emphasis mb-2"><i class="fas fa-lock me-1" aria-hidden="true"></i>{% trans 'Internal note — not visible to the reporter' %}</div>
+                    {% endif %}
+                    {% if msg.body %}<div style="white-space: pre-wrap;">{{ msg.body }}</div>{% endif %}
+                    {% if msg.attachments.all %}
+                    <div class="mt-2 d-flex flex-wrap gap-2">
+                        {% for att in msg.attachments.all %}
+                        <a href="{% url 'tickets:attachment_download' ticket.pk att.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-paperclip me-1" aria-hidden="true"></i>{{ att.original_filename }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-3">{% trans 'No replies yet.' %}</p>
+                {% endfor %}
+
+                {% if attachments %}
+                <h3 class="h6 mt-4 mb-2">{% trans 'Attachments' %}</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for att in attachments %}
+                    <a href="{% url 'tickets:attachment_download' ticket.pk att.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-paperclip me-1" aria-hidden="true"></i>{{ att.original_filename }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if not ticket.is_resolved %}
+                <form method="post" action="{% url 'tickets:reply' ticket.pk %}" enctype="multipart/form-data" class="mt-4 pt-3 border-top">
+                    {% csrf_token %}
+                    <label for="{{ reply_form.body.id_for_label }}" class="form-label">{% trans 'Add a reply' %}</label>
+                    {{ reply_form.body }}
+                    {% if reply_form.is_internal_note %}
+                    <div class="form-check mt-2">
+                        {{ reply_form.is_internal_note }}
+                        <label class="form-check-label small" for="{{ reply_form.is_internal_note.id_for_label }}">{{ reply_form.is_internal_note.label }}</label>
+                    </div>
+                    {% endif %}
+                    <div class="mt-2">
+                        <label for="reply-attachments" class="form-label small mb-1">{% trans 'Attach files (optional)' %}</label>
+                        <input id="reply-attachments" type="file" name="attachments" multiple class="form-control form-control-sm"
+                               accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip">
+                    </div>
+                    <button type="submit" class="app-btn-primary btn-sm mt-3"><i class="fas fa-reply me-1" aria-hidden="true"></i>{% trans 'Post Reply' %}</button>
+                </form>
+                {% else %}
+                <div class="alert alert-info mt-3 mb-0">{% trans 'This ticket is resolved. Reopen it to add a reply.' %}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        {% if can_manage and not ticket.is_resolved %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3"><i class="fas fa-sliders-h me-2" aria-hidden="true"></i>{% trans 'Manage Ticket' %}</h2>
+
+                <form method="post" action="{% url 'tickets:update' ticket.pk %}" class="mb-3 border-bottom pb-3">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label for="ticket-priority" class="form-label small fw-semibold">{% trans 'Priority' %}</label>
+                        <select id="ticket-priority" name="priority" class="form-select form-select-sm">
+                            {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if ticket.priority == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="ticket-assignee" class="form-label small fw-semibold">{% trans 'Assigned to' %}</label>
+                        <select id="ticket-assignee" name="assigned_to" class="form-select form-select-sm">
+                            <option value="">{% trans 'Unassigned' %}</option>
+                            {% for person in assignee_choices %}
+                            <option value="{{ person.pk }}" {% if ticket.assigned_to_id == person.pk %}selected{% endif %}>{{ person.get_full_name|default:person.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">{% trans 'Save Details' %}</button>
+                </form>
+
+                <form method="post" action="{% url 'tickets:status_action' ticket.pk 'in_progress' %}" class="mb-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="note" value="">
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">{% trans 'Mark In Progress' %}</button>
+                </form>
+                <form method="post" action="{% url 'tickets:status_action' ticket.pk 'awaiting_info' %}" class="mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="note" value="">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">{% trans 'Awaiting Information' %}</button>
+                </form>
+
+                {% if ticket.category == 'PASSWORD_RESET' and ticket.reported_on_behalf_of and not is_superadmin_view %}
+                <div class="border-top pt-3 mb-3">
+                    <a href="{% url 'reset_user_password' ticket.reported_on_behalf_of_id %}" class="btn btn-outline-info btn-sm w-100">
+                        <i class="fas fa-key me-1" aria-hidden="true"></i>{% trans 'Reset User Password' %}
+                    </a>
+                    <div class="form-text">{% trans 'Uses the existing audited password-reset flow. Never enter passwords in ticket replies.' %}</div>
+                </div>
+                {% endif %}
+
+                {% if can_escalate %}
+                <form method="post" action="{% url 'tickets:escalate' ticket.pk %}" class="border-top pt-3">
+                    {% csrf_token %}
+                    <label for="escalation-reason" class="form-label small fw-semibold">{% trans 'Escalate to Superadmin / System Owner' %}</label>
+                    <textarea id="escalation-reason" name="escalation_reason" rows="3" class="form-control form-control-sm mb-2" required placeholder="{% trans 'Why does this need system owner attention?' %}"></textarea>
+                    <button type="submit" class="btn btn-outline-warning btn-sm w-100"><i class="fas fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>{% trans 'Escalate Ticket' %}</button>
+                </form>
+                {% endif %}
+
+                <form method="post" action="{% url 'tickets:resolve' ticket.pk %}" class="border-top pt-3 mt-3">
+                    {% csrf_token %}
+                    <label for="resolution-summary" class="form-label small fw-semibold">{% trans 'Resolution Summary (required)' %}</label>
+                    <textarea id="resolution-summary" name="resolution_summary" rows="4" class="form-control form-control-sm mb-2" required placeholder="{% trans 'What was done to resolve this issue?' %}"></textarea>
+                    <button type="submit" class="btn btn-success btn-sm w-100"><i class="fas fa-check me-1" aria-hidden="true"></i>{% trans 'Mark Resolved' %}</button>
+                </form>
+            </div>
+        </div>
+        {% elif can_manage and ticket.is_resolved %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">{% trans 'Resolved Ticket' %}</h2>
+                <p class="text-muted small">{% trans 'Reopen this ticket if the issue returns.' %}</p>
+                <form method="post" action="{% url 'tickets:status_action' ticket.pk 'reopen' %}">
+                    {% csrf_token %}
+                    <label for="reopen-reason" class="form-label small fw-semibold">{% trans 'Reason for reopening' %}</label>
+                    <textarea id="reopen-reason" name="note" rows="3" class="form-control form-control-sm mb-2" required placeholder="{% trans 'What is still unresolved?' %}"></textarea>
+                    <button type="submit" class="btn btn-outline-warning btn-sm w-100"><i class="fas fa-rotate-left me-1" aria-hidden="true"></i>{% trans 'Reopen Ticket' %}</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if can_manage and events %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-muted mb-3">{% trans 'Activity Log' %}</h2>
+                <ul class="list-unstyled small mb-0">
+                    {% for event in events %}
+                    <li class="mb-3 pb-2 border-bottom">
+                        <div class="fw-semibold">{{ event.get_event_type_display }}</div>
+                        <div class="text-muted">{{ event.actor_display }} &middot; {{ event.created_at|date:"M d, Y H:i" }}</div>
+                        {% if event.note %}<div class="text-muted mt-1">{{ event.note|truncatechars:160 }}</div>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -106,6 +106,20 @@
             </section>
             {% endif %}
 
+            {% if user.is_student and student %}
+            <section class="ps-panel">
+                <div class="ps-panel-header">
+                    <div>
+                        <p class="ps-panel-eyebrow">{% trans 'History' %}</p>
+                        <h2>{% trans 'Academic & transfer history' %}</h2>
+                    </div>
+                </div>
+                <div class="ps-panel-body">
+                    {% include 'accounts/snippets/student_history.html' %}
+                </div>
+            </section>
+            {% endif %}
+
             {% if user.is_lecturer %}
             <section class="ps-panel">
                 <div class="ps-panel-header">
