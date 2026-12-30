@@ -51,6 +51,34 @@ class LoginRedirectTests(TestCase):
         PUBLIC_DOMAINS=["localhost"],
         MASTER_DOMAINS=["admin.localhost", "127.0.0.1"],
     )
+    def test_school_admin_login_on_master_host_does_not_crash(self):
+        school = School.objects.create(name="Master Host Academy")
+        User.objects.create_user(
+            username="school.admin",
+            password="Password123!",
+            is_school_admin=True,
+            school=school,
+        )
+
+        response = self.client.post(
+            "/en/accounts/login/",
+            {"username": "school.admin", "password": "Password123!"},
+            HTTP_HOST="127.0.0.1",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/")
+
+        # On the next request SchoolMiddleware switches the local master host
+        # to the public URLconf so the school admin can use the app.
+        follow_up = self.client.get("/", HTTP_HOST="127.0.0.1", follow=True)
+        self.assertEqual(follow_up.status_code, 200)
+        self.assertEqual(follow_up.redirect_chain[-1][0], "/en/")
+
+    @override_settings(
+        PUBLIC_DOMAINS=["localhost"],
+        MASTER_DOMAINS=["admin.localhost", "127.0.0.1"],
+    )
     def test_authenticated_user_visiting_login_is_sent_back_into_app(self):
         school = School.objects.create(name="Redirect Academy")
         user = User.objects.create_user(

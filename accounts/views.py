@@ -132,10 +132,9 @@ class RoleAwareLoginView(auth_views.LoginView):
         if self.request.user.is_superuser:
             return reverse("superadmin:dashboard")
 
-        if self.request.user.is_school_admin:
-            return reverse("dashboard")
-
         try:
+            if self.request.user.is_school_admin:
+                return reverse("dashboard")
             return reverse("home")
         except NoReverseMatch:
             # The master domain does not mount the school app. The middleware
